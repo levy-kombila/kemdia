@@ -1,7 +1,6 @@
 import {
   BadgeCheck,
   Clock,
-  Headset,
   Lock,
   Mail,
   PackageCheck,
@@ -69,19 +68,17 @@ export function Footer() {
             <Logo inverted />
             <p className="mt-4 max-w-sm text-sm leading-6">{siteDescription()}</p>
             <ul className="mt-5 space-y-2 text-sm">
-              {SITE.supportPhone && (
-                <li className="flex items-center gap-2">
+              <li>
+                <a
+                  href={`tel:${SITE.supportPhone.replaceAll(" ", "")}`}
+                  className="flex items-center gap-2 hover:text-white"
+                >
                   <Phone className="text-brand-500 size-4" aria-hidden /> {SITE.supportPhone}
-                </li>
-              )}
+                </a>
+              </li>
               <li className="flex items-center gap-2">
                 <Mail className="text-brand-500 size-4" aria-hidden /> {SITE.supportEmail}
               </li>
-              {SITE.supportPhone && (
-                <li className="flex items-center gap-2">
-                  <Headset className="text-brand-500 size-4" aria-hidden /> 7j/7, de 8 h à 20 h
-                </li>
-              )}
               {/* Bêta (S8-T02) : bouton visible sur toutes les pages. Fond opaque : le contraste ne dépend pas de ce qu'il y
                 a derrière (pied de page hors écran sur mobile, vu par axe) */}
               <li>
