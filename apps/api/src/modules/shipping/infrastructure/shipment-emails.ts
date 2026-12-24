@@ -7,9 +7,8 @@ import {
 } from "@nestjs/common";
 import { APP_CONFIG } from "../../../config/config.module.js";
 import type { AppConfig } from "../../../config/env.js";
+import { orderJobsEveryMs } from "../../../config/order-jobs.js";
 import { ShipmentNotifier } from "../application/shipment-notifier.service.js";
-
-const EVERY_MS = 60_000;
 
 /** Toutes les minutes : e-mails de livraison aux clients (S7-T02). Désactivé pendant les tests. */
 @Injectable()
@@ -25,7 +24,7 @@ export class ShipmentEmailScheduler implements OnApplicationBootstrap, OnModuleD
 
   onApplicationBootstrap(): void {
     if (this.config.NODE_ENV === "test") return;
-    this.timer = setInterval(() => void this.run(), EVERY_MS);
+    this.timer = setInterval(() => void this.run(), orderJobsEveryMs(this.config));
     this.timer.unref();
   }
 

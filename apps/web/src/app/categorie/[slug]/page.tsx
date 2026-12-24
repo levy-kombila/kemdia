@@ -1,3 +1,4 @@
+import { salesOpen } from "@/lib/sales";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!category) return { title: "Catégorie introuvable" };
   return {
     title: category.name,
-    description: `Achetez ${category.name} en ligne sur Kemdia : meilleurs prix au Gabon, paiement Mobile Money et livraison rapide.`,
+    description: salesOpen()
+      ? `Achetez ${category.name} en ligne sur Kemdia : meilleurs prix au Gabon, paiement Mobile Money et livraison rapide.`
+      : `${category.name} sur Kemdia : découvrez les produits et les prix des vendeurs du Gabon.`,
     alternates: { canonical: `/categorie/${category.slug}` },
   };
 }
@@ -84,7 +87,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">{category.name}</h1>
           <p className="text-ink-500 text-sm">
-            {total} produit{total > 1 ? "s" : ""}, livrés partout au Gabon
+            {total} produit{total > 1 ? "s" : ""}
+            {salesOpen() ? ", livrés partout au Gabon" : " au Gabon"}
           </p>
         </div>
       </header>

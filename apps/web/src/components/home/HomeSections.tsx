@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { HydrateWhenVisible } from "@/components/ui/HydrateWhenVisible";
@@ -53,6 +54,7 @@ async function TilesSection() {
 
 async function BestsellersSection() {
   const products = await getBestsellers(10);
+  if (products.length === 0) return null;
   return (
     <RailSection id="meilleures-ventes" title="Les plus vendus" href="/recherche?tri=note">
       <ProductRail label="Les plus vendus">
@@ -68,6 +70,7 @@ async function BestsellersSection() {
 
 async function FeaturedSection() {
   const products = await getFeaturedProducts(10);
+  if (products.length === 0) return null;
   return (
     <RailSection id="vedette" title="Choisis pour vous" href="/recherche">
       <ProductRail label="Choisis pour vous">
@@ -83,6 +86,7 @@ async function FeaturedSection() {
 
 async function NewSection() {
   const products = await getNewProducts(10);
+  if (products.length === 0) return null;
   return (
     <RailSection id="nouveautes" title="Nouveautés de la semaine" href="/recherche?tri=nouveautes">
       <ProductRail label="Nouveautés">
@@ -98,6 +102,25 @@ async function NewSection() {
 
 async function MoreSection() {
   const { items } = await listProducts({ pageSize: 12, sort: "nouveautes" });
+  if (items.length === 0) {
+    // Ouverture de la vitrine (S9-T05) : aucun produit validé pour l'instant
+    return (
+      <section className="rounded-xl bg-white px-6 py-12 text-center">
+        <h2 className="text-xl font-extrabold">Les premiers produits arrivent</h2>
+        <p className="text-ink-500 mx-auto mt-2 max-w-md text-sm">
+          Nos vendeurs préparent leurs boutiques. Vous vendez au Gabon ? Rejoignez-les dès
+          maintenant.
+        </p>
+        <Link
+          prefetch={false}
+          href="/vendre"
+          className="bg-brand-600 hover:bg-brand-700 mt-5 inline-flex h-12 items-center rounded-full px-6 font-semibold text-white"
+        >
+          Devenir vendeur
+        </Link>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="tous-produits" className="pt-2">
       <SectionHeader id="tous-produits" title="Encore plus de produits" href="/recherche" />

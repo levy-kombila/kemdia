@@ -3,6 +3,7 @@ import { ProductImage } from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { formatFCFA } from "@/lib/format";
+import { salesOpen } from "@/lib/sales";
 import type { Category, ProductSummary } from "@/lib/types";
 import { HeroCarousel } from "./HeroCarousel";
 
@@ -55,6 +56,7 @@ export function Hero({
   /** Compte connecté (S8-T08) : `null` pour un visiteur */
   account?: HeroAccount;
 }) {
+  const open = salesOpen();
   const slides = [
     <div key="tech" className={`${slideBase} bg-brand-600 text-white`}>
       <div className="relative z-10 max-w-[60%] self-center sm:max-w-md">
@@ -64,9 +66,12 @@ export function Hero({
         <h2 className="mt-1 text-2xl font-extrabold leading-[1.05] sm:text-4xl xl:text-5xl">
           Le high-tech au prix du marché
         </h2>
-        <p className="bg-accent-400 text-ink-900 font-price mt-3 inline-block -rotate-2 rounded-md px-2 py-1 text-lg sm:text-2xl">
-          dès {formatFCFA(cheapestTech)}
-        </p>
+        {/* Aucun produit encore dans ce rayon (ouverture de la vitrine) : pas de « dès 0 FCFA » */}
+        {cheapestTech > 0 && (
+          <p className="bg-accent-400 text-ink-900 font-price mt-3 inline-block -rotate-2 rounded-md px-2 py-1 text-lg sm:text-2xl">
+            dès {formatFCFA(cheapestTech)}
+          </p>
+        )}
         <div>
           <Link
             prefetch={false}
@@ -95,10 +100,10 @@ export function Hero({
     <div key="paiement" className={`${slideBase} bg-ink-900 text-white`}>
       <div className="relative z-10 max-w-xl self-center">
         <p className="hidden text-base font-semibold text-white sm:block">
-          Paiement 100 % sécurisé
+          {open ? "Paiement 100 % sécurisé" : "Bientôt disponible"}
         </p>
         <h2 className="mt-1 text-2xl font-extrabold leading-[1.05] sm:text-4xl xl:text-5xl">
-          Payez avec votre téléphone
+          {open ? "Payez avec votre téléphone" : "Bientôt : payez avec votre téléphone"}
         </h2>
         <ul className="mt-4 flex flex-wrap gap-2 text-sm font-bold sm:text-base">
           <li className="text-ink-900 rounded-full bg-white px-3 py-1.5">Airtel Money</li>
@@ -127,28 +132,37 @@ export function Hero({
 
     <div key="livraison" className={`${slideBase} bg-accent-400 text-ink-900`}>
       <div className="relative z-10 max-w-[62%] self-center sm:max-w-lg">
-        <p className="hidden text-base font-semibold sm:block">Libreville, Owendo, Akanda</p>
+        <p className="hidden text-base font-semibold sm:block">
+          {open ? "Libreville, Owendo, Akanda" : "Vendeurs, commerçants, artisans"}
+        </p>
         <h2 className="mt-1 text-2xl font-extrabold leading-[1.05] sm:text-4xl xl:text-5xl">
-          Livraison offerte dès 25 000 FCFA
+          {open ? "Livraison offerte dès 25 000 FCFA" : "Ouvrez votre boutique sur Kemdia"}
         </h2>
         <p className="mt-2 hidden text-base sm:block">
-          Chez vous en 24 à 48 h. Partout au Gabon en 2 à 7 jours.
+          {open
+            ? "Chez vous en 24 à 48 h. Partout au Gabon en 2 à 7 jours."
+            : "Présentez dès maintenant vos produits à tout le Gabon."}
         </p>
         <div>
           <Link
             prefetch={false}
-            href="/infos/livraison"
+            href={open ? "/infos/livraison" : "/vendre"}
             className={`${ctaClass} bg-ink-900 hover:bg-ink-800 text-white`}
           >
-            Zones et délais
+            {open ? "Zones et délais" : "Devenir vendeur"}
           </Link>
         </div>
       </div>
-      <Truck
-        aria-hidden
-        strokeWidth={1.25}
-        className="text-ink-900/15 absolute -right-6 bottom-0 size-52 sm:right-6 sm:size-72"
-      />
+      {(() => {
+        const Icon = open ? Truck : Store;
+        return (
+          <Icon
+            aria-hidden
+            strokeWidth={1.25}
+            className="text-ink-900/15 absolute -right-6 bottom-0 size-52 sm:right-6 sm:size-72"
+          />
+        );
+      })()}
       {fashion[0] && (
         <ProductDisc product={fashion[0]} className="right-6 top-6 hidden size-36 lg:block" />
       )}
@@ -200,8 +214,8 @@ export function Hero({
         slides={slides}
         labels={[
           "Le high-tech au prix du marché",
-          "Payez avec votre téléphone",
-          "Livraison offerte dès 25 000 FCFA",
+          open ? "Payez avec votre téléphone" : "Bientôt : payez avec votre téléphone",
+          open ? "Livraison offerte dès 25 000 FCFA" : "Ouvrez votre boutique sur Kemdia",
         ]}
       />
 

@@ -28,6 +28,7 @@ import {
   COD_SETTINGS_REPOSITORY,
   COUPON_REPOSITORY,
   MOBILE_MONEY,
+  SALES,
   ORDER_COUNTERS,
   ORDER_RANDOM,
   ORDER_REPOSITORY,
@@ -36,6 +37,7 @@ import {
   type CodSettingsRepository,
   type CouponRepository,
   type MobileMoneyAvailability,
+  type SalesAvailability,
   type OrderCursor,
   type OrderRecord,
   type OrderRepository,
@@ -154,8 +156,19 @@ export class OrderService {
     private readonly cancelHooks: OrderCancelHooks,
     private readonly tariffs: DeliveryTariffs,
     @Inject(ORDER_COUNTERS) counters: SharedCounters,
+    @Inject(SALES) private readonly sales: SalesAvailability,
   ) {
     this.couponAttempts = new CouponAttempts(counters);
+  }
+
+  /** Vitrine (S9-T05) : l'API refuse elle-même, même si le site oubliait de griser la commande. */
+  private assertSalesOpen(): void {
+    if (!this.sales.open) {
+      throw new OrdersError(
+        "VENTES_FERMEES",
+        "les commandes ne sont pas encore ouvertes : elles arrivent bientôt sur Kemdia",
+      );
+    }
   }
 
   /**
@@ -190,6 +203,7 @@ export class OrderService {
 
   /** Total du panier pour une ville et un moyen de paiement (affiché avant de commander). */
   async quote(accountId: string, cityId: string, rawCoupon?: string): Promise<OrderQuoteView> {
+    this.assertSalesOpen();
     const estimate = estimateDelivery(cityId, 0);
     if (!estimate)
       throw new OrdersError("ADRESSE_INVALIDE", "ville : choisissez une ville de livraison");
@@ -265,6 +279,8 @@ export class OrderService {
         }
         return { order: existing, created: false };
       }
+      // Après la clé d'idempotence, comme ci-dessous : une commande déjà créée est toujours rendue telle quelle
+      this.assertSalesOpen();
       // Sans fournisseur, la commande ne pourrait jamais être payée : refusée avant de toucher au stock (S5-T07).
       // Après la clé d'idempotence : une commande déjà créée est toujours rendue telle quelle (relecture S5-T07)
       if (payment.method !== "cod" && !this.mobileMoney.available) {

@@ -7,7 +7,7 @@ import { Countdown } from "@/components/home/Countdown";
 export const metadata: Metadata = {
   title: "Promotions et ventes flash",
   description:
-    "Toutes les promotions Kemdia : jusqu'à -20 % sur une sélection d'articles, livrés partout au Gabon.",
+    "Toutes les promotions Kemdia : des prix réduits sur une sélection d'articles, au Gabon.",
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

@@ -1,10 +1,11 @@
 import { ProductImage } from "@/components/ui/ProductImage";
 import Link from "next/link";
-import { SlidersHorizontal, Truck } from "lucide-react";
+import { CircleCheck, SlidersHorizontal, Truck } from "lucide-react";
 import { DiscountSticker, Price } from "@/components/ui/Price";
 import { Rating } from "@/components/ui/Rating";
 import { cn } from "@/lib/cn";
 import { discountPercent, truncate } from "@/lib/format";
+import { salesOpen } from "@/lib/sales";
 import type { ProductSummary } from "@/lib/types";
 import { AddToCartButton } from "./AddToCartButton";
 import { FavoriteButton } from "./FavoriteButton";
@@ -153,11 +154,17 @@ export function ProductCard({
         </div>
         {product.inStock && (
           <p className="text-forest-700 flex min-w-0 items-center gap-1 text-[0.72rem] font-medium">
-            <Truck className="size-3.5 shrink-0" aria-hidden />
+            {salesOpen() ? (
+              <Truck className="size-3.5 shrink-0" aria-hidden />
+            ) : (
+              <CircleCheck className="size-3.5 shrink-0" aria-hidden />
+            )}
             <span className="truncate">
               {!choice && product.stock <= 5
                 ? `Plus que ${product.stock} en stock`
-                : "Livré en 24–48 h"}
+                : salesOpen()
+                  ? "Livré en 24–48 h"
+                  : "En stock"}
             </span>
           </p>
         )}

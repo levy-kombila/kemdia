@@ -1,12 +1,22 @@
-import { BadgeCheck, ShieldCheck, Smartphone, Truck } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, Smartphone, Store, Truck } from "lucide-react";
 import { ProductImage } from "@/components/ui/ProductImage";
 import type { ReactNode } from "react";
 import { getBestsellers, getFeaturedProducts } from "@/lib/catalog";
+import { salesOpen } from "@/lib/sales";
+import { siteTagline } from "@/lib/site";
 
 const BENEFITS = [
   { icon: Smartphone, text: "Airtel Money et Moov Money" },
   { icon: Truck, text: "Suivi de vos livraisons" },
   { icon: BadgeCheck, text: "Vendeurs vérifiés" },
+  { icon: ShieldCheck, text: "Données jamais revendues" },
+];
+
+/** Vitrine (S9-T05) : ce qui marche dès aujourd'hui. */
+const SHOWCASE_BENEFITS = [
+  { icon: Store, text: "Ouvrez votre boutique" },
+  { icon: Heart, text: "Gardez vos favoris" },
+  { icon: BadgeCheck, text: "Produits vérifiés" },
   { icon: ShieldCheck, text: "Données jamais revendues" },
 ];
 
@@ -47,10 +57,10 @@ export async function AuthShell({
           </ul>
           <div className="from-brand-800 via-brand-700/95 absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent px-8 pb-8 pt-24 text-white">
             <p className="font-display text-[1.7rem] font-extrabold leading-tight [font-stretch:112%]">
-              Le shopping en ligne, livré partout au Gabon.
+              {siteTagline()}.
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {BENEFITS.map(({ icon: Icon, text }) => (
+              {(salesOpen() ? BENEFITS : SHOWCASE_BENEFITS).map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2">
                   <Icon className="text-accent-400 size-4 shrink-0" aria-hidden />
                   {text}

@@ -44,6 +44,9 @@ export const orderPaths = {
         "200": json("OrderQuote", "Le total"),
         "400": problem("Corps invalide"),
         ...common,
+        "403": problem(
+          "`VENTES_FERMEES` : site en vitrine, aucune commande acceptée pour le moment",
+        ),
         "409": problem("`COUPON_EPUISE` ou `COUPON_DEJA_UTILISE`"),
         "429": problem("`COUPON_TROP_D_ESSAIS` (10 codes refusés en 15 min) ou `TROP_DE_REQUETES`"),
         "422": problem(
@@ -75,6 +78,9 @@ export const orderPaths = {
         "200": json("Order", "Commande déjà créée avec cette clé"),
         "400": problem("Corps invalide (aucun article ni prix accepté)"),
         ...common,
+        "403": problem(
+          "`VENTES_FERMEES` : site en vitrine, aucune commande acceptée pour le moment",
+        ),
         "409": problem(
           "`PANIER_VIDE`, `PANIER_A_VERIFIER` (stock ou produit indisponible), `PRIX_MODIFIE` (le total a changé : relire le total), `CLE_DEJA_UTILISEE` (clé déjà servie pour une autre commande), `TROP_DE_COMMANDES_OUVERTES` (3 commandes non expédiées au plus) ou `PANIER_OCCUPE` (réessayer)",
         ),

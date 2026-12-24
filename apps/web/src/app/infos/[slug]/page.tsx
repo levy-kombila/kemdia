@@ -5,6 +5,8 @@ import { LegalNotice } from "@/components/legal/LegalNotice";
 import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy";
 import { CITIES, formatDelay } from "@/lib/delivery";
 import { formatFCFA } from "@/lib/format";
+import { SalesClosedNotice } from "@/components/layout/SalesClosedNotice";
+import { salesOpen } from "@/lib/sales";
 import { deliveryTariffs } from "@/lib/shipping/tariffs";
 import { INFO_PAGES, SITE, type InfoSlug } from "@/lib/site";
 
@@ -63,16 +65,15 @@ const CONTENT: Record<InfoSlug, React.ReactNode> = {
     <>
       <p>
         {SITE.name} est une plateforme de commerce en ligne gabonaise. Notre mission : rendre le
-        shopping en ligne simple, sûr et accessible partout au Gabon, avec des moyens de paiement
-        adaptés (Mobile Money) et une livraison fiable, de Libreville à Makokou.
+        shopping en ligne simple, sûr et accessible partout au Gabon, de Libreville à Makokou.
       </p>
     </>
   ),
   contact: (
     <>
-      <p>Notre service client est disponible 7j/7, de 8 h à 20 h.</p>
+      {SITE.supportPhone && <p>Notre service client est disponible 7j/7, de 8 h à 20 h.</p>}
       <ul>
-        <li>Téléphone / WhatsApp : {SITE.supportPhone}</li>
+        {SITE.supportPhone && <li>Téléphone / WhatsApp : {SITE.supportPhone}</li>}
         <li>E-mail : {SITE.supportEmail}</li>
       </ul>
     </>
@@ -110,6 +111,9 @@ const CONTENT: Record<InfoSlug, React.ReactNode> = {
   "mentions-legales": <LegalNotice />,
 };
 
+/** Pages qui décrivent la vente : remplacées par un avis tant que les ventes sont fermées. */
+const SALES_PAGES: ReadonlySet<InfoSlug> = new Set(["livraison", "paiement"]);
+
 export default async function InfoPage({ params }: Props) {
   const { slug } = await params;
   if (!isInfoSlug(slug)) notFound();
@@ -119,7 +123,15 @@ export default async function InfoPage({ params }: Props) {
       <article className="max-w-3xl rounded-xl bg-white p-6 sm:p-10">
         <h1 className="mb-6 text-3xl font-extrabold">{INFO_PAGES[slug]}</h1>
         <div className="text-ink-700 space-y-4 leading-7 [&_li]:ml-5 [&_ul]:list-disc [&_ul]:space-y-1">
-          {CONTENT[slug]}
+          {/* Vitrine (S9-T05) : le barème et les moyens de paiement ne sont pas décidés, on ne les annonce pas */}
+          {!salesOpen() && SALES_PAGES.has(slug) ? (
+            <SalesClosedNotice>
+              Les conditions de cette rubrique seront publiées ici avant l&apos;ouverture des
+              commandes.
+            </SalesClosedNotice>
+          ) : (
+            CONTENT[slug]
+          )}
         </div>
       </article>
     </div>

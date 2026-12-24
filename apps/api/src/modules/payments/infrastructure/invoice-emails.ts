@@ -7,9 +7,8 @@ import {
 } from "@nestjs/common";
 import { APP_CONFIG } from "../../../config/config.module.js";
 import type { AppConfig } from "../../../config/env.js";
+import { orderJobsEveryMs } from "../../../config/order-jobs.js";
 import { InvoiceService } from "../application/invoice.service.js";
-
-const EVERY_MS = 60_000;
 
 /**
  * Toutes les minutes : rattrapage des factures en attente, puis envoi par e-mail de celles dont c'est l'heure
@@ -28,7 +27,7 @@ export class InvoiceEmailScheduler implements OnApplicationBootstrap, OnModuleDe
 
   onApplicationBootstrap(): void {
     if (this.config.NODE_ENV === "test") return;
-    this.timer = setInterval(() => void this.run(), EVERY_MS);
+    this.timer = setInterval(() => void this.run(), orderJobsEveryMs(this.config));
     this.timer.unref();
   }
 

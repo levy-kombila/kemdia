@@ -1126,7 +1126,12 @@ jobs:
             echo "::error::Le site de démo ne lit pas l'API (catalogue : $source). Vérifier API_URL et API_INTERNAL_KEY sur Render."
             exit 1
           fi
-          get --max-time 90 "$DEMO_URL/produit/apple-google-pixel-modern-blanc" | grep -q "Apple Google Pixel Modern Blanc"
+          # Produit de démonstration : seulement en démo. En production (S9-T05), les produits sont ceux des vendeurs.
+          if [ "$(echo "$health" | jq -r '.environment // "inconnu"')" = "demo" ]; then
+            get --max-time 90 "$DEMO_URL/produit/apple-google-pixel-modern-blanc" | grep -q "Apple Google Pixel Modern Blanc"
+          else
+            get --max-time 90 "$DEMO_URL/categories" | grep -q "/categorie/"
+          fi
           {
             echo "### Démo publique en ligne : $DEMO_URL (\`$VERSION\`)"
             echo "- Catalogue lu dans : **$source**"

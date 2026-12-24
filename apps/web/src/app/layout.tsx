@@ -14,7 +14,8 @@ import { deliveryTariffs } from "@/lib/shipping/tariffs";
 import { Providers } from "@/components/providers/Providers";
 import { SESSION_COOKIE } from "@/lib/auth/cookies";
 import { sandboxPageEnabled } from "@/lib/payments/sandbox";
-import { SITE, siteUrl } from "@/lib/site";
+import { salesOpen } from "@/lib/sales";
+import { SITE, siteDescription, siteTagline, siteUrl } from "@/lib/site";
 
 /**
  * Archivo à largeur variable (licence OFL, fichier dans app/fonts) : texte normal, titres élargis, prix condensés.
@@ -36,24 +37,18 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: `${SITE.name} — ${SITE.tagline}`,
+      default: `${SITE.name} — ${siteTagline()}`,
       template: `%s | ${SITE.name}`,
     },
-    description: SITE.description,
+    description: siteDescription(),
     applicationName: SITE.name,
-    keywords: [
-      "e-commerce Gabon",
-      "boutique en ligne Libreville",
-      "Mobile Money",
-      "livraison Gabon",
-      "Kemdia",
-    ],
+    keywords: ["e-commerce Gabon", "boutique en ligne Libreville", "vendeurs Gabon", "Kemdia"],
     openGraph: {
       type: "website",
       locale: SITE.locale,
       siteName: SITE.name,
-      title: `${SITE.name} — ${SITE.tagline}`,
-      description: SITE.description,
+      title: `${SITE.name} — ${siteTagline()}`,
+      description: siteDescription(),
     },
     twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false },
@@ -86,7 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Aller au contenu
         </a>
-        <Providers signedIn={signedIn} tariffs={tariffs}>
+        <Providers signedIn={signedIn} tariffs={tariffs} salesOpen={salesOpen()}>
           {/* Bac à sable (S5-T08) : démo, poste de développement et tests seulement */}
           {sandboxPageEnabled() && <DemoBanner />}
           {demo ? (

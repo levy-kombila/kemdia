@@ -83,6 +83,8 @@ TOTP_ENCRYPTION_KEY=$TOTP_KEY
 KYC_ENCRYPTION_KEY=$KYC_KEY
 CORS_ORIGINS=https://$DOMAIN
 LOG_LEVEL=info
+# Vitrine (ADR-0068) : aucune commande acceptée. « true » pour ouvrir les ventes, ICI ET dans le fichier web.
+SALES_OPEN=false
 # E-mails : « none » tant que Brevo n'est pas configuré. Pour l'activer : EMAIL_TRANSPORT=brevo, BREVO_API_KEY et
 # EMAIL_FROM (adresse vérifiée dans Brevo), puis redéployer.
 EMAIL_TRANSPORT=none
@@ -92,6 +94,8 @@ stage WEB_TMP <<SECRETS
 # Kemdia $ENVNAME — site. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
 API_INTERNAL_KEY=$INTERNAL_KEY
 SITE_URL=https://$DOMAIN
+# Vitrine (ADR-0068) : même valeur que dans le fichier api
+SALES_OPEN=false
 SECRETS
 
 for pair in "$DB_TMP:$DB_FILE" "$API_TMP:$API_FILE" "$WEB_TMP:$WEB_FILE"; do

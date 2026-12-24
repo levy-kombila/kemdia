@@ -2,13 +2,15 @@ import { BadgeCheck, ChevronDown, Package, Smartphone, Store, Truck, Users } fro
 import type { Metadata } from "next";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
+import { SalesClosedNotice } from "@/components/layout/SalesClosedNotice";
 import { getCategoryTiles } from "@/lib/catalog";
+import { salesOpen } from "@/lib/sales";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Vendre sur Kemdia",
   description:
-    "Ouvrez votre boutique sur Kemdia : vos produits visibles partout au Gabon, paiements Airtel Money et Moov Money, livraison organisée par Kemdia.",
+    "Ouvrez votre boutique sur Kemdia : vos produits visibles partout au Gabon, gérés depuis votre téléphone.",
   alternates: { canonical: "/vendre" },
 };
 
@@ -54,6 +56,20 @@ const STEPS = [
   },
 ];
 
+/** Vitrine (S9-T05) : publier d'abord ; la vérification d'identité est demandée avant l'ouverture des ventes. */
+const SHOWCASE_STEPS = [
+  STEPS[0]!,
+  STEPS[2]!,
+  {
+    title: "Soyez vu dans tout le Gabon",
+    text: "Vos produits et vos prix apparaissent sur Kemdia et se partagent sur WhatsApp en un geste.",
+  },
+  {
+    title: "Bientôt : vendez en ligne",
+    text: "Avant l'ouverture des ventes, nous vous demanderons de faire vérifier votre boutique (identité et compte de versement).",
+  },
+];
+
 const FAQ = [
   {
     q: "Combien coûte la vente sur Kemdia ?",
@@ -74,7 +90,7 @@ const FAQ = [
   },
   {
     q: "Qui s'occupe du service client ?",
-    a: "Kemdia répond aux clients (WhatsApp, téléphone) et vous contacte si une commande vous concerne.",
+    a: "Kemdia répond aux clients et vous contacte si une commande vous concerne.",
   },
 ];
 
@@ -96,8 +112,10 @@ export default async function SellPage() {
             Vendez partout au Gabon avec Kemdia
           </h1>
           <p className="mt-4 max-w-lg text-lg text-white">
-            Vos produits en ligne, payés par Mobile Money et livrés jusque chez vos clients. Nous
-            recherchons nos premiers vendeurs partenaires pour le lancement.
+            {salesOpen()
+              ? "Vos produits en ligne, payés par Mobile Money et livrés jusque chez vos clients."
+              : "Vos produits en ligne, visibles dans tout le pays dès leur validation."}{" "}
+            Nous recherchons nos premiers vendeurs partenaires pour le lancement.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -132,6 +150,15 @@ export default async function SellPage() {
         </ul>
       </section>
 
+      {/* Vitrine (S9-T05) : le vendeur sait ce qui marche dès aujourd'hui et ce qui vient ensuite */}
+      {!salesOpen() && (
+        <SalesClosedNotice>
+          Dès aujourd&apos;hui, ouvrez votre boutique et mettez vos produits en ligne : ils sont
+          visibles par tous. La commande, le paiement et la livraison décrits ci-dessous ouvriront
+          ensuite ; vous serez prévenu avant.
+        </SalesClosedNotice>
+      )}
+
       <section aria-labelledby="avantages" className="rounded-xl bg-white px-5 py-6 sm:px-8">
         <h2 id="avantages" className="text-xl font-extrabold sm:text-2xl">
           Pourquoi vendre sur Kemdia
@@ -154,7 +181,7 @@ export default async function SellPage() {
           Comment ça marche
         </h2>
         <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
+          {(salesOpen() ? STEPS : SHOWCASE_STEPS).map((s, i) => (
             <li key={s.title} className="border-ink-100 relative rounded-xl border p-4">
               <span
                 className="font-price bg-brand-600 grid size-9 place-items-center rounded-full text-lg text-white"

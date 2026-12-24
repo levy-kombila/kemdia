@@ -18,6 +18,7 @@ const MESSAGES: Record<OrderFailureCode, string> = {
     "Ce numéro ne correspond pas à l'opérateur choisi (07… Airtel, 06… Moov).",
   PAIEMENT_A_LA_LIVRAISON_INDISPONIBLE:
     "Le paiement à la livraison n'est pas possible pour cette ville ou ce montant.",
+  VENTES_FERMEES: "Les commandes ne sont pas encore ouvertes : elles arrivent bientôt sur Kemdia.",
   MOBILE_MONEY_INDISPONIBLE:
     "Le paiement Mobile Money n'est pas encore disponible : choisissez le paiement à la livraison.",
   COMMANDE_INTROUVABLE: "Cette commande est introuvable.",

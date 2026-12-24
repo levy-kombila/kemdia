@@ -412,6 +412,8 @@ export const ORDER_ERROR_CODES = [
   "TROP_DE_COMMANDES_OUVERTES",
   // Aucun fournisseur Mobile Money sur cet environnement (S5-T07) : seul le paiement à la livraison est possible
   "MOBILE_MONEY_INDISPONIBLE",
+  // Site en vitrine (S9-T05) : produits visibles, aucune commande acceptée pour le moment
+  "VENTES_FERMEES",
   // Commandes des vendeurs (S6-T07) : la commande n'attend plus la décision de cette boutique (déjà décidée, annulée,
   // délai passé)
   "DECISION_IMPOSSIBLE",

@@ -304,6 +304,12 @@ export interface MobileMoneyAvailability {
 }
 export const MOBILE_MONEY = Symbol("MOBILE_MONEY");
 
+/** Ventes ouvertes (S9-T05, ADR-0068) ? `false` : vitrine, ni devis ni nouvelle commande. */
+export interface SalesAvailability {
+  open: boolean;
+}
+export const SALES = Symbol("SALES");
+
 /**
  * Compteurs partagés par toutes les instances de l'API (S8-T07, ADR-0064) : fenêtre fixe ouverte par le premier appel.
  * Branché sur `platform.rate_counters` (ou sur la mémoire dans les tests).

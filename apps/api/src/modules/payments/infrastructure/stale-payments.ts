@@ -7,9 +7,8 @@ import {
 } from "@nestjs/common";
 import { APP_CONFIG } from "../../../config/config.module.js";
 import type { AppConfig } from "../../../config/env.js";
+import { orderJobsEveryMs } from "../../../config/order-jobs.js";
 import { PaymentService } from "../application/payment.service.js";
-
-const EVERY_MS = 60_000;
 
 /**
  * Toutes les minutes : les essais Mobile Money restés sans réponse au-delà de leur délai sont notés expirés.
@@ -28,7 +27,7 @@ export class StalePaymentsScheduler implements OnApplicationBootstrap, OnModuleD
 
   onApplicationBootstrap(): void {
     if (this.config.NODE_ENV === "test") return;
-    this.timer = setInterval(() => void this.run(), EVERY_MS);
+    this.timer = setInterval(() => void this.run(), orderJobsEveryMs(this.config));
     this.timer.unref();
   }
 

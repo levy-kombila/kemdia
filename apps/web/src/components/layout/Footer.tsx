@@ -1,4 +1,6 @@
 import {
+  BadgeCheck,
+  Clock,
   Headset,
   Lock,
   Mail,
@@ -7,13 +9,15 @@ import {
   RotateCcw,
   Smartphone,
   Star,
+  Store,
   Truck,
 } from "lucide-react";
 import Link from "next/link";
 import { ReportProblemLink } from "@/components/feedback/ReportProblemLink";
 import { HydrateWhenVisible } from "@/components/ui/HydrateWhenVisible";
 import { Logo } from "@/components/ui/Logo";
-import { INFO_PAGES, SITE, type InfoSlug } from "@/lib/site";
+import { salesOpen } from "@/lib/sales";
+import { INFO_PAGES, SITE, siteDescription, type InfoSlug } from "@/lib/site";
 
 const COLUMNS: { title: string; links: InfoSlug[] }[] = [
   { title: "À propos", links: ["a-propos", "contact"] },
@@ -28,7 +32,17 @@ const BADGES = [
   { icon: Star, text: "Avis clients vérifiés" },
 ];
 
+/** Vitrine (S9-T05) : ni paiement, ni livraison, ni retour promis. */
+const SHOWCASE_BADGES = [
+  { icon: BadgeCheck, text: "Produits vérifiés par Kemdia" },
+  { icon: Store, text: "Vendeurs du Gabon" },
+  { icon: Star, text: "Avis clients vérifiés" },
+  { icon: Clock, text: "Commande bientôt disponible" },
+];
+
 export function Footer() {
+  const open = salesOpen();
+  const badges = open ? BADGES : SHOWCASE_BADGES;
   return (
     // Hors écran à l'ouverture de toutes les pages : mise en page calculée à l'approche (S3-T08). Hauteur réservée
     // au moins égale à celle du pied de page sur mobile (74rem depuis le bouton « Signaler un problème », S8-T02) :
@@ -39,7 +53,7 @@ export function Footer() {
       <HydrateWhenVisible>
         <div className="border-b border-white/10">
           <div className="container-page grid grid-cols-2 gap-4 py-6 md:grid-cols-4">
-            {BADGES.map(({ icon: Icon, text }) => (
+            {badges.map(({ icon: Icon, text }) => (
               <div key={text} className="flex items-center gap-3 text-sm">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/5">
                   <Icon className="text-accent-400 size-5" aria-hidden />
@@ -53,17 +67,21 @@ export function Footer() {
         <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <Logo inverted />
-            <p className="mt-4 max-w-sm text-sm leading-6">{SITE.description}</p>
+            <p className="mt-4 max-w-sm text-sm leading-6">{siteDescription()}</p>
             <ul className="mt-5 space-y-2 text-sm">
-              <li className="flex items-center gap-2">
-                <Phone className="text-brand-500 size-4" aria-hidden /> {SITE.supportPhone}
-              </li>
+              {SITE.supportPhone && (
+                <li className="flex items-center gap-2">
+                  <Phone className="text-brand-500 size-4" aria-hidden /> {SITE.supportPhone}
+                </li>
+              )}
               <li className="flex items-center gap-2">
                 <Mail className="text-brand-500 size-4" aria-hidden /> {SITE.supportEmail}
               </li>
-              <li className="flex items-center gap-2">
-                <Headset className="text-brand-500 size-4" aria-hidden /> 7j/7, de 8 h à 20 h
-              </li>
+              {SITE.supportPhone && (
+                <li className="flex items-center gap-2">
+                  <Headset className="text-brand-500 size-4" aria-hidden /> 7j/7, de 8 h à 20 h
+                </li>
+              )}
               {/* Bêta (S8-T02) : bouton visible sur toutes les pages. Fond opaque : le contraste ne dépend pas de ce qu'il y
                 a derrière (pied de page hors écran sur mobile, vu par axe) */}
               <li>
@@ -98,7 +116,9 @@ export function Footer() {
         <div className="border-t border-white/10">
           <div className="container-page flex flex-col items-center justify-between gap-4 py-6 text-xs md:flex-row">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1">Moyens de paiement :</span>
+              <span className="mr-1">
+                {open ? "Moyens de paiement :" : "Bientôt disponibles :"}
+              </span>
               {[
                 { icon: Smartphone, label: "Airtel Money" },
                 { icon: Smartphone, label: "Moov Money" },

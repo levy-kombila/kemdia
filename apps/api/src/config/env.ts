@@ -96,6 +96,12 @@ const envSchema = z
      */
     SMS_ENABLED: z.enum(["true", "false"]).default("false"),
     /**
+     * Ventes ouvertes (S9-T05, ADR-0068). `false` : vitrine — produits visibles, aucune commande acceptée
+     * (`VENTES_FERMEES`). Absente : fermées en production (rien ne se vend par oubli), ouvertes ailleurs.
+     * Même valeur à mettre sur le site.
+     */
+    SALES_OPEN: z.enum(["true", "false"]).optional(),
+    /**
      * Envoi des e-mails (codes, alertes — ADR-0016) :
      * - `console` : écrits dans le terminal (poste de développement SEULEMENT) ;
      * - `mailpit` : boîte de test locale (docker compose), http://localhost:8025 ;
@@ -218,8 +224,14 @@ export type EmailTransport = NonNullable<ParsedEnv["EMAIL_TRANSPORT"]>;
 export type AppConfig = Readonly<
   Omit<
     ParsedEnv,
-    "API_DOCS" | "SMS_ENABLED" | "EMAIL_TRANSPORT" | "EMAIL_FROM" | "RATE_LIMIT_STORE"
+    | "API_DOCS"
+    | "SMS_ENABLED"
+    | "SALES_OPEN"
+    | "EMAIL_TRANSPORT"
+    | "EMAIL_FROM"
+    | "RATE_LIMIT_STORE"
   > & {
+    SALES_OPEN: boolean;
     API_DOCS: boolean;
     RATE_LIMIT_STORE: "database" | "memory";
     SMS_ENABLED: boolean;
@@ -264,12 +276,20 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     });
     throw new ConfigError(problems);
   }
-  const { API_DOCS, SMS_ENABLED, EMAIL_TRANSPORT, EMAIL_FROM, RATE_LIMIT_STORE, ...rest } =
-    result.data;
+  const {
+    API_DOCS,
+    SMS_ENABLED,
+    SALES_OPEN,
+    EMAIL_TRANSPORT,
+    EMAIL_FROM,
+    RATE_LIMIT_STORE,
+    ...rest
+  } = result.data;
   const onDevMachine = rest.APP_ENV === "local" && rest.NODE_ENV !== "production";
   return Object.freeze({
     ...rest,
     SMS_ENABLED: SMS_ENABLED === "true",
+    SALES_OPEN: SALES_OPEN === undefined ? rest.APP_ENV !== "production" : SALES_OPEN === "true",
     EMAIL_TRANSPORT: EMAIL_TRANSPORT ?? (onDevMachine ? "console" : "none"),
     EMAIL_FROM: EMAIL_FROM ?? DEFAULT_EMAIL_FROM,
     API_DOCS: API_DOCS === undefined ? rest.NODE_ENV !== "production" : API_DOCS === "true",

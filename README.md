@@ -65,4 +65,5 @@ docs/         Planning, rapports de sprint, cahier d'architecture, ADR, guides, 
 - 🗄️ [Base de données locale (PostgreSQL, migrations)](docs/guides/base-de-donnees.md)
 - 🔀 [Workflow Git](docs/guides/workflow-git.md)
 - 🚀 [Déploiement (CI/CD, serveur, mise en production)](docs/guides/deploiement.md)
+- 🟢 [Production en vitrine (Render + Neon), pas à pas](docs/guides/production-render.md)
 - 🌍 [Démo publique gratuite (Render + Neon : site, API et base)](docs/guides/demo-gratuite.md)

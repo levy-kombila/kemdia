@@ -30,11 +30,26 @@ describe("loadConfig", () => {
       RATE_LIMIT_STORE: "database",
       API_DOCS: true,
       SMS_ENABLED: false,
+      SALES_OPEN: true,
       EMAIL_TRANSPORT: "console",
       MAILPIT_URL: "http://localhost:8025",
       EMAIL_FROM: "no-reply@kemdia.local",
       EMAIL_FROM_NAME: "Kemdia",
     });
+  });
+
+  it("SALES_OPEN : ventes fermées en production sauf « true » explicite, ouvertes ailleurs (S9-T05)", () => {
+    const production = {
+      NODE_ENV: "production",
+      APP_ENV: "production",
+      APP_VERSION: "v1",
+      DATABASE_URL: "postgresql://u:p@base.example:5432/kemdia",
+    };
+    expect(loadConfig(production).SALES_OPEN).toBe(false);
+    expect(loadConfig({ ...production, SALES_OPEN: "true" }).SALES_OPEN).toBe(true);
+    expect(loadConfig({ APP_ENV: "demo" }).SALES_OPEN).toBe(true);
+    expect(loadConfig({ APP_ENV: "demo", SALES_OPEN: "false" }).SALES_OPEN).toBe(false);
+    expect(problems({ SALES_OPEN: "oui" })).toEqual([expect.stringMatching(/^SALES_OPEN : /)]);
   });
 
   it("convertit les nombres et découpe la liste des origines", () => {

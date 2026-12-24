@@ -1,3 +1,4 @@
+import { salesOpen } from "@/lib/sales";
 import { ImageResponse } from "next/og";
 import { getBestsellers } from "@/lib/catalog";
 import { ogFonts, publicImageAsPng } from "@/lib/og-image";
@@ -5,7 +6,7 @@ import { ogFonts, publicImageAsPng } from "@/lib/og-image";
 // Aperçu du site (accueil et pages sans aperçu propre) quand on partage kemdia.com
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Kemdia, le shopping en ligne livré partout au Gabon";
+export const alt = "Kemdia, le shopping en ligne au Gabon";
 
 export default async function Image() {
   const bestsellers = await getBestsellers(6);
@@ -52,14 +53,22 @@ export default async function Image() {
             lineHeight: 1.05,
           }}
         >
-          Le shopping en ligne, livré partout au Gabon
+          {salesOpen()
+            ? "Le shopping en ligne, livré partout au Gabon"
+            : "Les produits des vendeurs du Gabon, en ligne"}
         </div>
         <div style={{ display: "flex", marginTop: "auto", gap: 12, fontSize: 26, fontWeight: 600 }}>
-          {[
-            ["Airtel Money", "#ffffff"],
-            ["Moov Money", "#ffffff"],
-            ["Livraison 24–48 h", "#ffc629"],
-          ].map(([label, bg]) => (
+          {(salesOpen()
+            ? [
+                ["Airtel Money", "#ffffff"],
+                ["Moov Money", "#ffffff"],
+                ["Livraison 24–48 h", "#ffc629"],
+              ]
+            : [
+                ["Vendeurs du Gabon", "#ffffff"],
+                ["Commande : bientôt", "#ffc629"],
+              ]
+          ).map(([label, bg]) => (
             <div
               key={label}
               style={{

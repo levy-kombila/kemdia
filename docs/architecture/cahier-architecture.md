@@ -47,6 +47,7 @@
 | **4.36** | 2026-10-28 | S9     | Double authentification, étape du mot de passe expliquée (ADR-0065) : §3.39 (nouvelle) message si le champ est vide, aide permanente                                                                                                                                                                                                                                          |
 | **4.37** | 2026-10-28 | S9     | Vignettes des produits dans les listes de l'équipe (ADR-0066) : §3.40 (nouvelle) Fiches produits et Avis clients ; `AdminReview.listing.image`, contrat 2.9.0                                                                                                                                                                                                                 |
 | **4.38** | 2026-12-24 | S9     | Correctifs de sécurité des sous-dépendances de Prisma (ADR-0067) : §3.41 (nouvelle) `cross-spawn`, `effect` et `mysql2` imposés en versions corrigées                                                                                                                                                                                                                         |
+| **4.39** | 2026-12-24 | S9     | Production en vitrine (ADR-0068) : §3.42 (nouvelle) `SALES_OPEN`, commandes refusées, `/api/health/live`, préparation de la base ; contrat 2.10.0                                                                                                                                                                                                                             |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1338,6 +1339,20 @@ Décision : [ADR-0067](adr/0067-correctifs-dependances-prisma.md). Aucun changem
 Trois paquets amenés par l'outil de migration de Prisma sont imposés en version corrigée dans `pnpm-workspace.yaml`
 (`overrides`) : `cross-spawn` ^7.1.1, `effect` ^3.22.1, `mysql2` ^3.25.0. Plages `^` : jamais de version majeure
 suivante. À retirer quand Prisma livrera ces versions.
+
+### 3.42 Production en vitrine, ventes fermées (S9-T05)
+
+Décision : [ADR-0068](adr/0068-vitrine-production-render.md) ; guide : [production-render.md](../guides/production-render.md).
+Contrat **2.10.0** ; aucune migration.
+
+| Élément                               | Règle                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `SALES_OPEN` (API et site)            | `false` : vitrine ; absente : fermées en production, ouvertes ailleurs                                             |
+| `POST /orders/quote`, `POST /orders`  | Ventes fermées : 403 `VENTES_FERMEES` ; une commande déjà créée reste rendue avec sa clé                           |
+| Site                                  | `salesOpen()` côté serveur, `useSalesOpen()` dans le navigateur ; ni frais, ni délai, ni moyen de paiement annoncé |
+| `GET /api/health/live`                | L'API seule, sans interroger la base : sonde de l'hébergeur                                                        |
+| `dist/database/prepare-production.js` | Avant chaque déploiement : migrations, puis 112 catégories sans produit ; refusé hors préproduction et production  |
+| Tâches des commandes                  | Chaque minute ventes ouvertes, chaque heure en vitrine ; ménage des compteurs chaque heure (§3.38)                 |
 
 ## 4. Choix technologiques
 
