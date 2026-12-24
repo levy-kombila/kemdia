@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getBestsellers } from "@/lib/catalog";
 import { ogFonts, publicImageAsPng } from "@/lib/og-image";
 
-// Aperçu du site (accueil et pages sans aperçu propre) quand on partage kemdia.ga
+// Aperçu du site (accueil et pages sans aperçu propre) quand on partage kemdia.com
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Kemdia, le shopping en ligne livré partout au Gabon";

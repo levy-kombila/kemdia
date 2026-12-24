@@ -198,7 +198,7 @@ describe("API — socle HTTP", () => {
 describe("API — CORS configuré", () => {
   let app: NestExpressApplication;
   beforeAll(async () => {
-    app = await startApp({ CORS_ORIGINS: "https://kemdia.ga" });
+    app = await startApp({ CORS_ORIGINS: "https://kemdia.com" });
   });
   afterAll(async () => {
     await app.close();
@@ -207,8 +207,8 @@ describe("API — CORS configuré", () => {
   it("autorise uniquement les origines listées", async () => {
     const ok = await request(app.getHttpServer())
       .get("/api/health")
-      .set("Origin", "https://kemdia.ga");
-    expect(ok.headers["access-control-allow-origin"]).toBe("https://kemdia.ga");
+      .set("Origin", "https://kemdia.com");
+    expect(ok.headers["access-control-allow-origin"]).toBe("https://kemdia.com");
     const ko = await request(app.getHttpServer())
       .get("/api/health")
       .set("Origin", "https://site-malveillant.example");

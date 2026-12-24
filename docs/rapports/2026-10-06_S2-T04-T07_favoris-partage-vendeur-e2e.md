@@ -90,7 +90,7 @@ Dans la CI : nouveau job **« Tests de bout en bout »** entre la qualité et l'
 ## 6. Action requise
 
 Sur Render, ajouter la variable d'environnement **`SITE_URL`** = l'adresse de la démo (ex. `https://kemdia.onrender.com`),
-sinon les aperçus WhatsApp pointeront vers `https://kemdia.ga`. Le guide [`demo-gratuite.md`](../guides/demo-gratuite.md) est à jour.
+sinon les aperçus WhatsApp pointeront vers `https://kemdia.com`. Le guide [`demo-gratuite.md`](../guides/demo-gratuite.md) est à jour.
 
 ## 7. Limites connues
 

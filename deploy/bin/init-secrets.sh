@@ -3,8 +3,8 @@
 # init-secrets.sh — secrets d'un environnement Kemdia, tirés au hasard SUR LE SERVEUR (S7-T04, ADR-0043).
 # À lancer UNE fois par environnement, en root :
 #
-#   sudo /opt/kemdia/bin/init-secrets.sh production kemdia.ga
-#   sudo /opt/kemdia/bin/init-secrets.sh staging staging.kemdia.ga
+#   sudo /opt/kemdia/bin/init-secrets.sh production kemdia.com
+#   sudo /opt/kemdia/bin/init-secrets.sh staging staging.kemdia.com
 #
 # Écrit trois fichiers, chacun lisible seulement par root et le groupe « deploy » (0640) :
 #   /opt/kemdia/secrets/<env>.db.env   mot de passe de PostgreSQL

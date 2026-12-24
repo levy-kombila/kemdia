@@ -101,7 +101,7 @@ describe("messages de l'équipe", () => {
 
 describe("QR code dessiné par le serveur", () => {
   const URI =
-    "otpauth://totp/Kemdia:ines%40kemdia.ga?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Kemdia";
+    "otpauth://totp/Kemdia:ines%40kemdia.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Kemdia";
 
   it("le tracé ne contient que des rectangles et redonne exactement la matrice du QR code", () => {
     const { size, path } = qrDrawing(URI);

@@ -52,7 +52,7 @@ describe("normalizeEmail", () => {
 
 describe("parseIdentifier", () => {
   it("reconnaît un e-mail ou un téléphone", () => {
-    expect(parseIdentifier("paul@kemdia.ga")).toEqual({ kind: "email", value: "paul@kemdia.ga" });
+    expect(parseIdentifier("paul@kemdia.com")).toEqual({ kind: "email", value: "paul@kemdia.com" });
     expect(parseIdentifier("065 00 11 22")).toEqual({
       kind: "phone",
       value: "+241065001122",

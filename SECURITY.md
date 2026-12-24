@@ -3,7 +3,7 @@
 ## Signaler une vulnérabilité
 
 Merci de **ne pas** ouvrir d'issue publique. Utilisez l'onglet _Security → Report a vulnerability_
-du dépôt GitHub (signalement privé), ou écrivez à security@kemdia.ga.
+du dépôt GitHub (signalement privé), ou écrivez à security@kemdia.com.
 Nous accusons réception sous 72 h.
 
 ## Règles appliquées dans ce dépôt

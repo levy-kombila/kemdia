@@ -23,10 +23,10 @@ describe("Commande admin-role (premier administrateur, S4-T06)", () => {
   it("accorde le rôle : code 0, seul l'UUID du compte est affiché", async () => {
     const grant = vi.fn(() => Promise.resolve({ accountId: ID, changed: true }));
     const h = harness({ grantAdminFromServer: grant });
-    await expect(h.run(["grant", "awa@exemple.ga"])).resolves.toBe(0);
-    expect(grant).toHaveBeenCalledWith("awa@exemple.ga");
+    await expect(h.run(["grant", "awa@exemple.com"])).resolves.toBe(0);
+    expect(grant).toHaveBeenCalledWith("awa@exemple.com");
     expect(h.out.join()).toContain(ID);
-    expect(h.out.join()).not.toContain("awa@exemple.ga");
+    expect(h.out.join()).not.toContain("awa@exemple.com");
     expect(h.close).toHaveBeenCalled();
   });
 
@@ -34,7 +34,7 @@ describe("Commande admin-role (premier administrateur, S4-T06)", () => {
     const h = harness({
       grantAdminFromServer: () => Promise.resolve({ accountId: ID, changed: false }),
     });
-    await expect(h.run(["grant", "awa@exemple.ga"])).resolves.toBe(0);
+    await expect(h.run(["grant", "awa@exemple.com"])).resolves.toBe(0);
     expect(h.out.join()).toContain("Rien à faire");
   });
 
@@ -43,7 +43,7 @@ describe("Commande admin-role (premier administrateur, S4-T06)", () => {
       revokeAdminFromServer: () =>
         Promise.reject(new IdentityError("COMPTE_INTROUVABLE", "aucun compte ne correspond")),
     });
-    await expect(h.run(["revoke", "x@exemple.ga"])).resolves.toBe(1);
+    await expect(h.run(["revoke", "x@exemple.com"])).resolves.toBe(1);
     expect(h.err.join()).toContain("COMPTE_INTROUVABLE");
     expect(h.close).toHaveBeenCalled();
   });
@@ -53,16 +53,16 @@ describe("Commande admin-role (premier administrateur, S4-T06)", () => {
       grantAdminFromServer: () =>
         Promise.reject(new Error("connect postgresql://kemdia:secret@db/kemdia")),
     });
-    await expect(h.run(["grant", "awa@exemple.ga"])).resolves.toBe(1);
+    await expect(h.run(["grant", "awa@exemple.com"])).resolves.toBe(1);
     expect(h.err.join()).not.toContain("secret");
   });
 
   it("mauvais usage ou configuration fausse : refus avant toute connexion", async () => {
     const h = harness({});
     await expect(h.run([])).resolves.toBe(2);
-    await expect(h.run(["delete", "awa@exemple.ga"])).resolves.toBe(2);
-    await expect(h.run(["grant", "a@b.ga", "en-trop"])).resolves.toBe(2);
-    await expect(h.run(["grant", "a@b.ga"], { DATABASE_URL: "mysql://x" })).resolves.toBe(1);
+    await expect(h.run(["delete", "awa@exemple.com"])).resolves.toBe(2);
+    await expect(h.run(["grant", "a@b.com", "en-trop"])).resolves.toBe(2);
+    await expect(h.run(["grant", "a@b.com"], { DATABASE_URL: "mysql://x" })).resolves.toBe(1);
     expect(h.close).not.toHaveBeenCalled();
   });
 

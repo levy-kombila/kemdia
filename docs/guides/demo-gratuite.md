@@ -307,5 +307,5 @@ Neon → **Roles → Reset password**, puis mettre la nouvelle adresse dans `DAT
 
 ## Et ensuite ?
 
-La démo sert à montrer le site. Pour la vraie production (pas de mise en veille, domaine `kemdia.ga`,
+La démo sert à montrer le site. Pour la vraie production (pas de mise en veille, domaine `kemdia.com`,
 données réelles, migrations lancées **avant** l'API), suivez [deploiement.md](deploiement.md) avec un VPS (S7).

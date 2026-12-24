@@ -18,7 +18,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 FROM base AS build
 WORKDIR /repo
 # URL canonique du site (SEO). Identique pour staging et production : staging est protégé et non indexé.
-ARG NEXT_PUBLIC_SITE_URL=https://kemdia.ga
+ARG NEXT_PUBLIC_SITE_URL=https://kemdia.com
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY --from=deps /repo/node_modules ./node_modules
 COPY --from=deps /repo/apps/web/node_modules ./apps/web/node_modules

@@ -41,11 +41,11 @@ describe("loadConfig", () => {
     const config = loadConfig({
       PORT: "8080",
       TRUST_PROXY: "1",
-      CORS_ORIGINS: " https://kemdia.ga , https://www.kemdia.ga,",
+      CORS_ORIGINS: " https://kemdia.com , https://www.kemdia.com,",
     });
     expect(config.PORT).toBe(8080);
     expect(config.TRUST_PROXY).toBe(1);
-    expect(config.CORS_ORIGINS).toEqual(["https://kemdia.ga", "https://www.kemdia.ga"]);
+    expect(config.CORS_ORIGINS).toEqual(["https://kemdia.com", "https://www.kemdia.com"]);
   });
 
   it("traite une variable vide comme absente", () => {
@@ -74,7 +74,7 @@ describe("loadConfig", () => {
   });
 
   it("refuse une origine CORS qui n'est pas une adresse web", () => {
-    expect(problems({ CORS_ORIGINS: "https://kemdia.ga,javascript:alert(1)" })).toEqual([
+    expect(problems({ CORS_ORIGINS: "https://kemdia.com,javascript:alert(1)" })).toEqual([
       expect.stringMatching(/^CORS_ORIGINS\[1\] : /),
     ]);
   });
@@ -189,7 +189,9 @@ describe("loadConfig", () => {
     } as const;
 
     it("accepte une configuration complète", () => {
-      expect(loadConfig({ ...prod, CORS_ORIGINS: "https://kemdia.ga" }).APP_VERSION).toBe("v0.3.0");
+      expect(loadConfig({ ...prod, CORS_ORIGINS: "https://kemdia.com" }).APP_VERSION).toBe(
+        "v0.3.0",
+      );
     });
 
     it("exige la version de l'image et une vraie base de données", () => {
@@ -200,7 +202,7 @@ describe("loadConfig", () => {
     });
 
     it("exige HTTPS pour les origines CORS", () => {
-      expect(problems({ ...prod, CORS_ORIGINS: "http://kemdia.ga" })).toEqual([
+      expect(problems({ ...prod, CORS_ORIGINS: "http://kemdia.com" })).toEqual([
         "CORS_ORIGINS[0] : HTTPS obligatoire en production",
       ]);
     });

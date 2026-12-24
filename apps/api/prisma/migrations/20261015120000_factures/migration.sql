@@ -82,7 +82,7 @@ ALTER TABLE "payments"."billing_settings"
 INSERT INTO "payments"."billing_settings"
     ("id", "legal_name", "address", "city", "phone", "email", "tax_id", "trade_register", "vat_mention")
 VALUES (1, 'Kemdia (raison sociale à compléter)', 'Adresse à compléter', 'Libreville', '+241 00 00 00 00',
-        'support@kemdia.ga', 'NIF à compléter', 'RCCM à compléter', 'TVA non applicable');
+        'support@kemdia.com', 'NIF à compléter', 'RCCM à compléter', 'TVA non applicable');
 
 -- Compteurs : un par type et par année ; le numéro ne fait qu'avancer d'un (aucun trou, aucun retour en arrière).
 ALTER TABLE "payments"."invoice_counters"

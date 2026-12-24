@@ -354,7 +354,7 @@ jobs:
           push: false
           tags: kemdia-web:scan
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://kemdia.ga' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://kemdia.com' }}
             APP_VERSION=sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -407,7 +407,7 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://kemdia.ga' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://kemdia.com' }}
             APP_VERSION=sha-${{ github.sha }}
           cache-from: type=gha
 

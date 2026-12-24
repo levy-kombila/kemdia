@@ -57,9 +57,9 @@ describe("Configuration du catalogue au démarrage (S3-T05, mode fichier retiré
     expect(list.join("\n")).toMatch(/^API_URL : /m);
     expect(list.join("\n")).toMatch(/^API_INTERNAL_KEY : /m);
     expect(list.join()).not.toMatch(/motdepasse|courte-et-secrete/);
-    expect(problems({ API_URL: "https://user:pass@api.kemdia.ga", API_INTERNAL_KEY: KEY })).toEqual(
-      [expect.stringMatching(/^API_URL : sans identifiants/)],
-    );
+    expect(
+      problems({ API_URL: "https://user:pass@api.kemdia.com", API_INTERNAL_KEY: KEY }),
+    ).toEqual([expect.stringMatching(/^API_URL : sans identifiants/)]);
   });
 
   it("délai de réponse borné", () => {

@@ -73,7 +73,7 @@ const SHOP = "11111111-1111-4111-8111-111111111111";
 const PRODUCT = "22222222-2222-4222-8222-222222222222";
 const SUBMITTED = "2026-10-16T18:00:00.000Z";
 const URI =
-  "otpauth://totp/Kemdia:ines%40kemdia.ga?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Kemdia";
+  "otpauth://totp/Kemdia:ines%40kemdia.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Kemdia";
 
 const form = (entries: Record<string, string>) => {
   const f = new FormData();

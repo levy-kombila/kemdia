@@ -1870,8 +1870,8 @@ flowchart TB
       end
       prod -->|app| papi[production-api] -->|private, sans Internet| pdb[(production-db)]
       stg -->|app| sapi[staging-api] -->|private, sans Internet| sdb[(staging-db)]
-      caddy -->|kemdia.ga| prod
-      caddy -->|staging.kemdia.ga| stg
+      caddy -->|kemdia.com| prod
+      caddy -->|staging.kemdia.com| stg
       deploy[/opt/kemdia/bin/deploy.sh/]
     end
     gha[GitHub Actions] -->|SSH clé restreinte<br/>forced command| deploy

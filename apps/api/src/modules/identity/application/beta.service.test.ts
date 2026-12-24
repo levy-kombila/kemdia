@@ -49,7 +49,7 @@ function setup(options: { siteUrl?: string | null; channels?: ("email" | "sms")[
     accounts,
     directTransactions,
     clock,
-    { siteUrl: options.siteUrl === undefined ? "https://kemdia.ga" : options.siteUrl },
+    { siteUrl: options.siteUrl === undefined ? "https://kemdia.com" : options.siteUrl },
     otp,
     audit,
   );
@@ -104,7 +104,7 @@ describe("Bêta fermée : invitations (S8-T02)", () => {
       expect.objectContaining({
         kind: "beta-invitation",
         to: "awa@exemple.ga",
-        link: "https://kemdia.ga/inscription",
+        link: "https://kemdia.com/inscription",
       }),
     ]);
   });

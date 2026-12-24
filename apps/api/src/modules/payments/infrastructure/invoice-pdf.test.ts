@@ -24,7 +24,7 @@ export const SAMPLE: InvoiceRecord = {
     address: "Adresse à compléter",
     city: "Libreville",
     phone: "+241 00 00 00 00",
-    email: "support@kemdia.ga",
+    email: "support@kemdia.com",
     taxId: "NIF à compléter",
     tradeRegister: "RCCM à compléter",
   },

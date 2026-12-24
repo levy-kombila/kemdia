@@ -16,10 +16,10 @@ Ce guide met en ligne Kemdia selon les pratiques DevOps standard :
 flowchart LR
     dev[Poste dev] -->|PR| ci[CI : qualité + image scannée]
     ci -->|fusion dans main| img[(GHCR<br/>web:sha-…)]
-    img -->|auto| stg[STAGING<br/>staging.kemdia.ga]
+    img -->|auto| stg[STAGING<br/>staging.kemdia.com]
     stg -->|test de fumée OK| ok{Validation<br/>manuelle}
     ok -->|git tag v0.1.0| rel[Release :<br/>même image → web:v0.1.0]
-    rel --> prod[PRODUCTION<br/>kemdia.ga]
+    rel --> prod[PRODUCTION<br/>kemdia.com]
     prod -->|échec du test| rb[Retour arrière auto]
 ```
 
@@ -53,11 +53,11 @@ Internet ─► Caddy (80/443) ─► site ──(réseau app)──► API ─�
 | Élément        | Recommandation                                                                                                                                                                                                                                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Serveur        | VPS **Ubuntu 24.04**, 2 vCPU, 4 Go RAM, 40 Go SSD — suffisant pour staging + production au début. Région Europe de l'Ouest (Paris, Marseille, Francfort…) : bonne latence vers le Gabon via les câbles sous-marins. Exemples : OVHcloud, Scaleway, Hetzner, DigitalOcean. |
-| Nom de domaine | `kemdia.ga` (auprès d'un registraire qui propose le `.ga`) ou `kemdia.com`                                                                                                                                                                                                |
-| DNS            | 3 enregistrements **A** vers l'IP du serveur : `kemdia.ga`, `www.kemdia.ga`, `staging.kemdia.ga`                                                                                                                                                                          |
+| Nom de domaine | `kemdia.com` (auprès d'un registraire qui propose le `.ga`) ou `kemdia.com`                                                                                                                                                                                               |
+| DNS            | 3 enregistrements **A** vers l'IP du serveur : `kemdia.com`, `www.kemdia.com`, `staging.kemdia.com`                                                                                                                                                                       |
 | GitHub         | Votre dépôt `levy-kombila/kemdia` (privé)                                                                                                                                                                                                                                 |
 
-> Dans ce guide, remplacez `kemdia.ga` par votre domaine réel et `IP` par l'adresse du serveur.
+> Dans ce guide, remplacez `kemdia.com` par votre domaine réel et `IP` par l'adresse du serveur.
 
 ## 3. Créer les deux clés SSH (sur votre PC Windows, PowerShell)
 
@@ -95,8 +95,8 @@ Puis, **une fois par environnement**, les secrets (tirés au hasard sur le serve
 ni dans GitHub) :
 
 ```bash
-sudo /opt/kemdia/bin/init-secrets.sh production kemdia.ga
-sudo /opt/kemdia/bin/init-secrets.sh staging staging.kemdia.ga
+sudo /opt/kemdia/bin/init-secrets.sh production kemdia.com
+sudo /opt/kemdia/bin/init-secrets.sh staging staging.kemdia.com
 ```
 
 Ils sont écrits dans `/opt/kemdia/secrets/<env>.{db,api,web}.env` (0640, root et le groupe `deploy`). Le site ne reçoit
@@ -131,8 +131,8 @@ sudo nano /opt/kemdia/proxy/.env
 
 ```ini
 ACME_EMAIL=votre-email@exemple.com
-PROD_DOMAIN=kemdia.ga
-STAGING_DOMAIN=staging.kemdia.ga
+PROD_DOMAIN=kemdia.com
+STAGING_DOMAIN=staging.kemdia.com
 STAGING_USER=equipe
 STAGING_PASSWORD_HASH='$2a$14$...collez le hash entre apostrophes...'
 ```
@@ -157,14 +157,14 @@ sudo docker logs kemdia-caddy --tail 20     # certificats obtenus une fois les D
 
 **Onglet _Variables_ → New repository variable**
 
-| Variable   | Valeur              |
-| ---------- | ------------------- |
-| `SITE_URL` | `https://kemdia.ga` |
+| Variable   | Valeur               |
+| ---------- | -------------------- |
+| `SITE_URL` | `https://kemdia.com` |
 
 > `SITE_URL` (variable GitHub) est l'adresse inscrite à la construction de l'image. Chaque serveur peut la remplacer
 > au démarrage par sa propre variable d'environnement `SITE_URL` (utilisée pour les aperçus WhatsApp, le sitemap et robots.txt).
-> | `STAGING_URL` | `https://staging.kemdia.ga` |
-> | `PRODUCTION_URL` | `https://kemdia.ga` |
+> | `STAGING_URL` | `https://staging.kemdia.com` |
+> | `PRODUCTION_URL` | `https://kemdia.com` |
 
 Tant que `DEPLOY_SSH_HOST` n'est pas défini, l'étape de déploiement est simplement ignorée (la CI reste verte).
 
@@ -180,7 +180,7 @@ Fusionnez une PR dans `main` (ou _Actions → CI/CD → Run workflow_ sur `main`
 4. attend que tout soit sain, vérifie `/api/health` (bonne version), la page d'accueil et les en-têtes de sécurité ;
 5. en cas d'échec : revient automatiquement à la version précédente.
 
-Ouvrez <https://staging.kemdia.ga> (identifiants de l'étape 5) et testez.
+Ouvrez <https://staging.kemdia.com> (identifiants de l'étape 5) et testez.
 
 ## 8. Mise en production
 
@@ -218,7 +218,7 @@ Historique des déploiements : `/opt/kemdia/deploy.log`.
 
 | Besoin           | Commande / action                                                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voir l'état      | `docker ps` · `curl -s https://kemdia.ga/api/health`                                                                                        |
+| Voir l'état      | `docker ps` · `curl -s https://kemdia.com/api/health`                                                                                       |
 | Logs applicatifs | JSON (S7-T06) : `docker logs kemdia-production-web --since 1h \| grep '^{' \| jq` · idem pour `kemdia-production-api`                       |
 | Base de données  | `sudo docker exec -it kemdia-production-db psql -U kemdia` (aucun port ouvert : seulement depuis le serveur)                                |
 | Logs HTTP        | `docker logs kemdia-caddy --since 1h`                                                                                                       |
@@ -244,7 +244,7 @@ Telegram et d'autres canaux.
    normale. Seuils réglables dans le même fichier : `DISK_MAX_PCT=85`, `MEM_MIN_PCT=10`, `CERT_MIN_DAYS=14`,
    `BACKUP_MAX_HOURS=26`, `RESTORE_CHECK_MAX_DAYS=8`.
 
-2. **UptimeRobot** (ce que voit un visiteur) : moniteur HTTP(S) sur `https://kemdia.ga/api/health?complet=1`, toutes
+2. **UptimeRobot** (ce que voit un visiteur) : moniteur HTTP(S) sur `https://kemdia.com/api/health?complet=1`, toutes
    les 5 minutes. La réponse est 503 si l'API ou la base est en panne, et rien ne répond si le serveur est éteint.
 
 | Alerte (Healthchecks)                     | Première chose à regarder                                                        |
