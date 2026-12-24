@@ -35,6 +35,7 @@ describe("Description OpenAPI", () => {
   it("documente toutes les routes", () => {
     expect(Object.keys(document.paths as object).sort()).toEqual([
       "/api/health",
+      "/api/health/live",
       "/api/v1/account/data",
       "/api/v1/account/delete",
       "/api/v1/account/deletion",

@@ -4,6 +4,7 @@ import { MapPin, Truck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useDeliveryLocation } from "@/components/providers/LocationProvider";
+import { useSalesOpen } from "@/components/providers/SalesProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useDeliveryEstimate } from "@/components/providers/DeliveryTariffsProvider";
 import { CITIES, COUNTRY, formatDelay, getCity } from "@/lib/delivery";
@@ -29,6 +30,7 @@ export function LocationModal() {
 function LocationDialog() {
   const { isModalOpen, closeModal, location, setLocation } = useDeliveryLocation();
   const { subtotal } = useCart();
+  const salesOpen = useSalesOpen();
   const { notify } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [cityId, setCityId] = useState(location?.cityId ?? "");
@@ -48,13 +50,15 @@ function LocationDialog() {
 
   const estimateDelivery = useDeliveryEstimate();
   const city = getCity(cityId);
-  const estimate = city ? estimateDelivery(city.id, subtotal) : null;
+  const estimate = city && salesOpen ? estimateDelivery(city.id, subtotal) : null;
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!city) return;
     setLocation({ cityId: city.id, neighborhood: neighborhood || null });
-    notify(`Livraison à ${city.name}${neighborhood ? ` (${neighborhood})` : ""}`);
+    notify(
+      `${salesOpen ? "Livraison à" : "Votre ville :"} ${city.name}${neighborhood ? ` (${neighborhood})` : ""}`,
+    );
     closeModal();
   }
 
@@ -70,11 +74,13 @@ function LocationDialog() {
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="location-title" className="flex items-center gap-2 text-xl font-bold">
-              <MapPin className="text-brand-600 size-5" aria-hidden /> Où souhaitez-vous être livré
-              ?
+              <MapPin className="text-brand-600 size-5" aria-hidden />{" "}
+              {salesOpen ? "Où souhaitez-vous être livré ?" : "Quelle est votre ville ?"}
             </h2>
             <p className="text-ink-500 mt-1 text-sm">
-              Nous livrons actuellement partout au {COUNTRY.name} 🇬🇦
+              {salesOpen
+                ? `Nous livrons actuellement partout au ${COUNTRY.name} 🇬🇦`
+                : "Livraison bientôt disponible. À prix égal, une boutique de votre ville est affichée d'abord."}
             </p>
           </div>
           <button

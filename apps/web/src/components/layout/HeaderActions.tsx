@@ -2,6 +2,7 @@
 
 import { Heart, MapPin } from "lucide-react";
 import Link from "next/link";
+import { useSalesOpen } from "@/components/providers/SalesProvider";
 import { useDeliveryLocation } from "@/components/providers/LocationProvider";
 import { MiniCart } from "@/components/cart/MiniCart";
 import { useFavorites } from "@/components/providers/FavoritesProvider";
@@ -9,6 +10,7 @@ import { AccountMenu, type HeaderAccount } from "./AccountMenu";
 
 export function LocationButton() {
   const { city, location, openModal } = useDeliveryLocation();
+  const salesOpen = useSalesOpen();
   return (
     <button
       type="button"
@@ -18,14 +20,18 @@ export function LocationButton() {
     >
       <MapPin className="text-brand-600 size-5 shrink-0" aria-hidden />
       <span className="hidden leading-tight xl:block">
-        <span className="text-ink-500 block text-[0.7rem]">Livrer à</span>
+        <span className="text-ink-500 block text-[0.7rem]">
+          {salesOpen ? "Livrer à" : "Ma ville"}
+        </span>
         <span className="block max-w-36 truncate text-sm font-semibold">
           {city
             ? `${city.name}${location?.neighborhood ? `, ${location.neighborhood}` : ""}`
             : "Choisir ma ville"}
         </span>
       </span>
-      <span className="sr-only xl:hidden">Choisir ma ville de livraison</span>
+      <span className="sr-only xl:hidden">
+        {salesOpen ? "Choisir ma ville de livraison" : "Choisir ma ville"}
+      </span>
     </button>
   );
 }

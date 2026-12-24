@@ -21,7 +21,7 @@ import {
 } from "../modules/vendors/interface/vendors.openapi.js";
 
 /** Version du contrat HTTP (indépendante de la version de l'image) : à augmenter à chaque changement de l'API. */
-export const API_CONTRACT_VERSION = "2.9.0";
+export const API_CONTRACT_VERSION = "2.10.0";
 
 /** Document OpenAPI complet de l'API, généré à partir des schémas réellement utilisés. */
 export function buildOpenApiDocument(): Record<string, unknown> {
@@ -51,6 +51,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         "- Produits des vendeurs (S6-T02) : invisibles jusqu'à leur validation par la modération (BR-003) ; cachés si la boutique est suspendue.",
         "- Photos des vendeurs (S6-T04) : fichier envoyé tel quel (JPEG, PNG, WebP, 5 Mo), réencodé en WebP sans métadonnées ; publiques seulement pour un produit visible.",
         "- Commandes des vendeurs (S6-T07) : chaque boutique accepte ou refuse sa part dans les 24 h (BR-013) ; un refus ou l'absence de réponse annule la commande entière.",
+        "- Vitrine (S9-T05) : ventes fermées (`SALES_OPEN`), ni devis ni nouvelle commande (403 `VENTES_FERMEES`) ; tout le reste fonctionne.",
         "- Données personnelles (S7-T08) : copie JSON, suppression du compte par le titulaire, comptes effacés après 3 ans sans connexion (prévenus 30 jours avant).",
       ].join("\n"),
     },
@@ -161,6 +162,27 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             "503": {
               description: "Base de données indisponible",
               content: { "application/json": { schema: { $ref: "#/components/schemas/Health" } } },
+            },
+          },
+        },
+      },
+      "/api/health/live": {
+        get: {
+          tags: ["Supervision"],
+          summary: "L'API tourne-t-elle ? (sans interroger la base)",
+          operationId: "healthLive",
+          responses: {
+            "200": {
+              description: "L'API répond",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["status", "version"],
+                    properties: { status: { const: "ok" }, version: { type: "string" } },
+                  },
+                },
+              },
             },
           },
         },

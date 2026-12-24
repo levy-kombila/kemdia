@@ -26,6 +26,7 @@ import {
   detailFavorite,
   selectVariant,
 } from "@/lib/product-view";
+import { salesOpen } from "@/lib/sales";
 import { first } from "@/lib/search-params";
 import { SITE, siteUrl } from "@/lib/site";
 
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const price = formatFCFA(product.price);
   const discount = discountPercent(product.price, product.compareAtPrice);
   // Texte affiché sous l'image dans WhatsApp : le prix d'abord, c'est ce qui fait cliquer
-  const description = `${price}${discount ? ` (-${discount} %)` : ""} · Livraison partout au Gabon · Paiement Airtel Money et Moov Money`;
+  const description = `${price}${discount ? ` (-${discount} %)` : ""} · ${salesOpen() ? "Livraison partout au Gabon · Paiement Airtel Money et Moov Money" : "À découvrir sur Kemdia, commande bientôt disponible"}`;
   return {
     title: product.title,
     description: product.description.slice(0, 155),
@@ -62,7 +63,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     other: {
       "product:price:amount": String(product.price),
       "product:price:currency": "XAF",
-      "product:availability": product.inStock ? "in stock" : "out of stock",
+      // Vitrine (S9-T05) : rien ne se commande encore, on n'annonce pas de disponibilité
+      ...(salesOpen()
+        ? { "product:availability": product.inStock ? "in stock" : "out of stock" }
+        : {}),
     },
   };
 }
@@ -109,7 +113,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
       sku: v.sku,
       priceCurrency: "XAF",
       price: v.price,
-      availability: v.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability: salesOpen()
+        ? v.available
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock"
+        : undefined,
       url:
         product.variants.length > 1
           ? `${productUrl}?variante=${encodeURIComponent(v.sku)}`

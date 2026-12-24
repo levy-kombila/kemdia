@@ -4,12 +4,14 @@ import { ShoppingCart, Trash2 } from "lucide-react";
 import { ProductImage } from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useSalesOpen } from "@/components/providers/SalesProvider";
 import { useCart } from "@/components/providers/CartProvider";
 import { formatFCFA, truncate } from "@/lib/format";
 
 export function MiniCart() {
   const { state, count, subtotal, remove } = useCart();
   const [open, setOpen] = useState(false);
+  const salesOpen = useSalesOpen();
   const ref = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
 
@@ -26,6 +28,23 @@ export function MiniCart() {
       document.removeEventListener("mousedown", onClick);
     };
   }, [open]);
+
+  // Vitrine (S9-T05) : pas de nombre ni de total, même si un ancien panier reste dans le navigateur
+  if (!salesOpen) {
+    return (
+      <Link
+        href="/panier"
+        className="hover:bg-ink-50 flex items-center gap-2 rounded-lg px-2 py-1"
+        aria-label="Panier : bientôt disponible"
+      >
+        <ShoppingCart className="text-ink-400 size-6" aria-hidden />
+        <span className="hidden leading-tight lg:block">
+          <span className="text-ink-500 block text-[0.7rem]">Panier</span>
+          <span className="text-ink-500 block text-sm font-bold">Bientôt</span>
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <div

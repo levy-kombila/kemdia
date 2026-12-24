@@ -7,10 +7,9 @@ import {
 } from "@nestjs/common";
 import { APP_CONFIG } from "../../../config/config.module.js";
 import type { AppConfig } from "../../../config/env.js";
+import { orderJobsEveryMs } from "../../../config/order-jobs.js";
 import { OrderService } from "../application/order.service.js";
 import { VendorOrders } from "../application/vendor-orders.service.js";
-
-const EVERY_MS = 60_000;
 
 /**
  * Toutes les minutes : les commandes Mobile Money non payées dans les 30 minutes sont annulées et leur stock remis en
@@ -31,7 +30,7 @@ export class OverdueOrdersScheduler implements OnApplicationBootstrap, OnModuleD
 
   onApplicationBootstrap(): void {
     if (this.config.NODE_ENV === "test") return;
-    this.timer = setInterval(() => void this.run(), EVERY_MS);
+    this.timer = setInterval(() => void this.run(), orderJobsEveryMs(this.config));
     this.timer.unref();
   }
 

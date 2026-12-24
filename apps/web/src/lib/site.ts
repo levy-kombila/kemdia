@@ -1,3 +1,5 @@
+import { salesOpen } from "./sales";
+
 export const SITE = {
   name: "Kemdia",
   domainSuffix: ".ga",
@@ -5,10 +7,23 @@ export const SITE = {
   description:
     "Kemdia, votre boutique en ligne au Gabon : high-tech, mode, maison, beauté et sport. Paiement Mobile Money, livraison à Libreville et dans tout le pays.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  supportPhone: "+241 00 00 00 00",
+  /** Numéro du service client : EN ATTENTE DU CLIENT ; absent, rien n'est affiché (jamais de faux numéro) */
+  supportPhone: null as string | null,
   supportEmail: "support@kemdia.com",
   locale: "fr_GA",
 } as const;
+
+/** Accroche du site ; en vitrine (S9-T05), sans promesse de livraison. */
+export function siteTagline(): string {
+  return salesOpen() ? SITE.tagline : "Les produits des vendeurs du Gabon, en ligne";
+}
+
+/** Description du site ; en vitrine (S9-T05), sans promesse de paiement ni de livraison. */
+export function siteDescription(): string {
+  return salesOpen()
+    ? SITE.description
+    : "Kemdia, la place de marché en ligne du Gabon : découvrez les produits des vendeurs gabonais — high-tech, mode, maison, beauté et sport. Commande en ligne bientôt disponible.";
+}
 
 /**
  * Adresse publique du site, lue AU DÉMARRAGE du serveur (variable SITE_URL), pas à la construction de l'image.

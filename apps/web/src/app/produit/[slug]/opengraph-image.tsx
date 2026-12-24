@@ -1,3 +1,4 @@
+import { salesOpen } from "@/lib/sales";
 import { ImageResponse } from "next/og";
 import { getProduct } from "@/lib/catalog";
 import { discountPercent } from "@/lib/format";
@@ -6,7 +7,7 @@ import { ogAmount, ogFonts, publicImageAsPng } from "@/lib/og-image";
 // Aperçu affiché quand on partage un produit sur WhatsApp, Facebook… (1200 × 630, format recommandé)
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Produit Kemdia : photo, prix et livraison au Gabon";
+export const alt = "Produit Kemdia : photo et prix";
 
 // Généré à la demande (le catalogue n'est jamais lu pendant la construction, S3-T05).
 // WhatsApp et Facebook gardent l'aperçu en cache de leur côté : il n'est calculé qu'au premier partage.
@@ -126,10 +127,12 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             fontWeight: 600,
           }}
         >
-          Livraison partout au Gabon
+          {salesOpen() ? "Livraison partout au Gabon" : "À découvrir sur Kemdia"}
         </div>
         <div style={{ display: "flex", marginTop: 8, fontSize: 26, color: "#333a45" }}>
-          Airtel Money · Moov Money · à la livraison
+          {salesOpen()
+            ? "Airtel Money · Moov Money · à la livraison"
+            : "Commande en ligne bientôt disponible"}
         </div>
       </div>
     </div>,

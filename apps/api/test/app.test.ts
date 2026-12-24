@@ -96,6 +96,14 @@ describe("API — socle HTTP", () => {
       database.status = "ok";
     });
 
+    it("/api/health/live : l'API seule, sans interroger la base (S9-T05)", async () => {
+      database.status = "indisponible";
+      const res = await request(app.getHttpServer()).get("/api/health/live").expect(200);
+      expect(res.body).toEqual({ status: "ok", version: "sha-test" });
+      expect(res.headers["cache-control"]).toBe("no-store");
+      database.status = "ok";
+    });
+
     it("n'existe pas sous /api/v1 (route sans version)", async () => {
       await request(app.getHttpServer()).get("/api/v1/health").expect(404);
     });

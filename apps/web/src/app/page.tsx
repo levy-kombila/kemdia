@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CategoryBubbles } from "@/components/home/CategoryBubbles";
 import { FlashSales } from "@/components/home/FlashSales";
 import { Hero } from "@/components/home/Hero";
@@ -8,6 +9,9 @@ import { getCategoryHighlights, getDeals, getRootCategories, listProducts } from
 
 // Rendu à la demande : les liens absolus (aperçus WhatsApp) utilisent l'adresse du serveur (SITE_URL)
 export const dynamic = "force-dynamic";
+
+// Une seule adresse pour l'accueil dans Google, même ouvert depuis l'adresse de l'hébergeur (S9-T05)
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   // Haut de la page seulement (visible à l'ouverture) : le reste arrive zone par zone (HomeSections, S3-T08)

@@ -5,6 +5,7 @@ import type { CategoryTile } from "@/lib/catalog";
 
 /** Tuiles « un rayon, quatre produits » : un coup d'œil sur chaque univers sans quitter l'accueil. */
 export function CategoryTiles({ tiles }: { tiles: CategoryTile[] }) {
+  if (tiles.length === 0) return null;
   return (
     <section
       aria-label="Nos univers"

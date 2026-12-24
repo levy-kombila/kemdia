@@ -24,6 +24,16 @@ export class HealthController {
     private readonly database: DatabaseHealth,
   ) {}
 
+  /**
+   * L'API tourne-t-elle ? Sans toucher à la base (S9-T05) : pour la sonde de l'hébergeur, qui passe toutes les quelques
+   * secondes et empêcherait une base Neon gratuite de s'endormir. `/api/health` reste le contrôle complet.
+   */
+  @Get("live")
+  @Header("Cache-Control", "no-store")
+  live(): { status: "ok"; version: string } {
+    return { status: "ok", version: this.config.APP_VERSION };
+  }
+
   @Get()
   @Header("Cache-Control", "no-store")
   async check(@Res({ passthrough: true }) res: Response): Promise<HealthStatus> {

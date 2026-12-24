@@ -27,7 +27,7 @@ import { SessionService } from "../src/modules/identity/index.js";
 import { Account } from "../src/modules/identity/domain/account.js";
 import { requireIdentifier } from "../src/modules/identity/domain/identifier.js";
 import { PrismaAccountRepository } from "../src/modules/identity/infrastructure/prisma-account.repository.js";
-import { MOBILE_MONEY } from "../src/modules/orders/application/ports.js";
+import { MOBILE_MONEY, SALES } from "../src/modules/orders/application/ports.js";
 import { ensureDemoCoupon } from "../src/modules/orders/infrastructure/demo-coupon.js";
 import { OverdueOrdersScheduler } from "../src/modules/orders/infrastructure/overdue-orders.js";
 import { testDatabaseUrl } from "./integration-db.js";
@@ -526,6 +526,31 @@ describe("Commandes (PostgreSQL, HTTP)", () => {
     } finally {
       mobileMoney.available = true;
     }
+  });
+
+  it("vitrine (S9-T05) : ni devis ni nouvelle commande (403), rien n'est réservé ; une commande déjà passée reste rendue", async () => {
+    const sales = app.get<{ open: boolean }>(SALES);
+    const [a, b] = variants;
+    await addToCart(b!.id, 1);
+    const before = orderBody((await quote()).total);
+    const first = (await call("post", "/api/v1/orders").send(before).expect(201)).body as Order;
+    await addToCart(a!.id, 1);
+    const { total } = await quote();
+    sales.open = false;
+    try {
+      const refusedQuote = await call("post", "/api/v1/orders/quote")
+        .send({ cityId: "libreville" })
+        .expect(403);
+      expect(codeOf(refusedQuote.body)).toBe("VENTES_FERMEES");
+      const refused = await call("post", "/api/v1/orders").send(orderBody(total)).expect(403);
+      expect(codeOf(refused.body)).toBe("VENTES_FERMEES");
+      expect(await stockOf(a!.id)).toBe(50);
+      const replay = await call("post", "/api/v1/orders").send(before).expect(200);
+      expect((replay.body as Order).reference).toBe(first.reference);
+    } finally {
+      sales.open = true;
+    }
+    await call("post", "/api/v1/orders").send(orderBody(total)).expect(201);
   });
 
   it("code promo de démonstration DEMO10 : créé une fois, jamais modifié, 10 % plafonnés à 10 000 FCFA (S5-T08)", async () => {

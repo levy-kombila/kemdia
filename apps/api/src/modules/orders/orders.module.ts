@@ -26,6 +26,7 @@ import {
   ORDER_REPOSITORY,
   ORDER_STOCK,
   ORDERS_TRANSACTION,
+  SALES,
 } from "./application/ports.js";
 import { sharedCountersProvider } from "./infrastructure/shared-counters.js";
 import { OrdersTransactionRunner } from "./infrastructure/orders-transaction.js";
@@ -90,6 +91,12 @@ import { SupportOrderController } from "./interface/support-order.controller.js"
       provide: MOBILE_MONEY,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => ({ available: mobileMoneyAvailable(config) }),
+    },
+    // Vitrine (S9-T05, ADR-0068)
+    {
+      provide: SALES,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => ({ open: config.SALES_OPEN }),
     },
   ],
   exports: [

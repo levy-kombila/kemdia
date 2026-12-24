@@ -322,10 +322,13 @@ réel). Le détail des tâches sera établi à l'ouverture du S9.
 Décisions : [ADR-0065](architecture/adr/0065-2fa-mot-de-passe-explique.md) (étape du mot de passe de la double
 authentification),
 [ADR-0066](architecture/adr/0066-vignettes-listes-equipe.md) (vignettes des listes de l'équipe),
-[ADR-0067](architecture/adr/0067-correctifs-dependances-prisma.md) (correctifs des sous-dépendances de Prisma).
+[ADR-0067](architecture/adr/0067-correctifs-dependances-prisma.md) (correctifs des sous-dépendances de Prisma),
+[ADR-0068](architecture/adr/0068-vitrine-production-render.md) (production en vitrine).
 Choix du 2026-10-28 (S9-T01) : champ vide → **message sous le champ** plutôt qu'un bouton désactivé.
 Choix du 2026-10-28 (S9-T02) : vignette **publique (480 px)** pour une fiche publiée, **relais de l'équipe** sinon.
 Choix du 2026-12-24 (S9-T04) : versions corrigées imposées avec **`^`**, jamais `>=` (pas de version majeure suivante).
+Choix du 2026-12-24 (S9-T05) : ventes **fermées par défaut** en production ; base Neon neuve ; livraison grisée tant que
+le client n'a pas décidé.
 
 | ID     | Tâche                                                                                                                                                             | Statut                   |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -333,6 +336,7 @@ Choix du 2026-12-24 (S9-T04) : versions corrigées imposées avec **`^`**, jamai
 | S9-T02 | Vignette (première photo) dans les listes Fiches produits et Avis clients de l'équipe ; contrat 2.9.0 — ADR-0066 — Choix du 2026-10-28                            | ✅                       |
 | S9-T03 | Espace de l'équipe et des vendeurs au niveau des back-offices de référence (Seller Central, Jumia Vendor Center) : mise en page dédiée, tableaux, indicateurs     | ⏳ recommandé            |
 | S9-T04 | Correctifs de sécurité des sous-dépendances de Prisma (`cross-spawn`, `effect`, `mysql2`) : audit et scan Trivy bloquaient la CI — ADR-0067 — Choix du 2026-12-24 | ✅                       |
+| S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |

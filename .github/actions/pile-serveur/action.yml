@@ -47,6 +47,9 @@ runs:
       run: |
         sudo GITHUB_ACTIONS=true IMAGE_REPO="$REPO" KEMDIA_GROUP=docker bash deploy/bin/setup-server.sh --fichiers-seulement
         sudo KEMDIA_SECRETS_GROUP=docker /opt/kemdia/bin/init-secrets.sh production localhost
+        # Ventes ouvertes dans la CI : la commande reste couverte par ZAP (fermées par défaut en production, ADR-0068)
+        sudo sed -i 's/^SALES_OPEN=false$/SALES_OPEN=true/' /opt/kemdia/secrets/production.api.env /opt/kemdia/secrets/production.web.env
+        [ "$(sudo cat /opt/kemdia/secrets/production.api.env /opt/kemdia/secrets/production.web.env | grep -c '^SALES_OPEN=true$')" = 2 ]
         hash=$(docker run --rm caddy:2-alpine caddy hash-password --plaintext "ci-$RANDOM-$RANDOM")
         printf 'ACME_EMAIL=ci@example.com\nPROD_DOMAIN=localhost\nSTAGING_DOMAIN=staging.localhost\nSTAGING_USER=ci\nSTAGING_PASSWORD_HASH=%s\n' \
           "${hash//\$/\$\$}" | sudo tee /opt/kemdia/proxy/.env >/dev/null

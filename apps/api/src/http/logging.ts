@@ -39,7 +39,9 @@ export function loggerParams(config: AppConfig): Params {
         return id;
       },
       // Le contrôle de santé est appelé toutes les 30 s : on ne le journalise pas
-      autoLogging: { ignore: (req) => pathOnly(req.url) === "/api/health" },
+      autoLogging: {
+        ignore: (req) => ["/api/health", "/api/health/live"].includes(pathOnly(req.url)),
+      },
       customLogLevel: (_req, res, error) =>
         error || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
       serializers: {

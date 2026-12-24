@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { loadConfig, type AppConfig } from "../src/config/env.js";
 import { PrismaService } from "../src/database/prisma.service.js";
+import { hasDemoData } from "../src/database/prepare-production.js";
+import { ensureDemoCoupon } from "../src/modules/orders/infrastructure/demo-coupon.js";
 import { configureApp } from "../src/http/configure-app.js";
 import { testDatabaseUrl } from "./integration-db.js";
 
@@ -44,6 +46,11 @@ describe("PostgreSQL (intégration)", () => {
   });
   afterAll(async () => {
     await app.close();
+  });
+
+  it("production : reconnaît une base qui contient les données de démonstration (S9-T05)", async () => {
+    await ensureDemoCoupon(prisma);
+    expect(await hasDemoData({ NODE_ENV: "test", DATABASE_URL })).toBe(true);
   });
 
   it("/api/health : 200 et base « ok »", async () => {
