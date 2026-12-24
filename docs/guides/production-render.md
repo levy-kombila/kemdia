@@ -13,7 +13,9 @@ Les clés et mots de passe restent dans Render et ton gestionnaire de mots de pa
 
 1. Sur le site actuel, inscris-toi avec une adresse neuve. Le code arrive (regarde les indésirables) ? Passe à l'étape 1.
 2. Sinon : Render → `kemdia-api` → **Logs**, cherche `Brevo : réponse HTTP` et suis [emails.md](emails.md), étape E.
-   Pour 401, regarde aussi Brevo → **Security → Authorized IPs** : l'adresse de Render peut être bloquée.
+   Pour 401, l'adresse de Render est sans doute bloquée (vu le 2026-12-24) : Render → `kemdia-api` → **Connect → Outbound**,
+   copie **toutes** les plages d'adresses, puis Brevo → **Sécurité → IP autorisées** : ajoute-les. N'autoriser qu'une seule
+   adresse ne suffit pas, Render en change.
 
 « Mot de passe oublié » n'envoie rien à une adresse **sans compte** : c'est voulu.
 

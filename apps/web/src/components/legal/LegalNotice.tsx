@@ -22,8 +22,7 @@ export function LegalNotice() {
           Directeur de la publication : <LegalValue value={LEGAL.publisher} />
         </li>
         <li>
-          Contact : {SITE.supportEmail}
-          {SITE.supportPhone && ` — ${SITE.supportPhone}`}
+          Contact : {SITE.supportEmail}— {SITE.supportPhone}
         </li>
       </ul>
       <h2 className="text-xl font-bold">Hébergement</h2>

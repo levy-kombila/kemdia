@@ -71,9 +71,9 @@ const CONTENT: Record<InfoSlug, React.ReactNode> = {
   ),
   contact: (
     <>
-      {SITE.supportPhone && <p>Notre service client est disponible 7j/7, de 8 h à 20 h.</p>}
+      <p>Une question ? Contactez-nous :</p>
       <ul>
-        {SITE.supportPhone && <li>Téléphone / WhatsApp : {SITE.supportPhone}</li>}
+        <li>Téléphone : {SITE.supportPhone}</li>
         <li>E-mail : {SITE.supportEmail}</li>
       </ul>
     </>
