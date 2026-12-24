@@ -24,7 +24,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
           Kem<span className="text-brand-600">dia</span>
         </span>
         <span className="bg-accent-400 text-ink-900 ml-1 rounded px-1 text-[0.65rem] font-bold">
-          .ga
+          .com
         </span>
       </span>
     </Link>
