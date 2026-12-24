@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Kemdia",
-  domainSuffix: ".ga",
+  domainSuffix: ".com",
   tagline: "Le shopping en ligne, livré partout au Gabon",
   description:
     "Kemdia, votre boutique en ligne au Gabon : high-tech, mode, maison, beauté et sport. Paiement Mobile Money, livraison à Libreville et dans tout le pays.",
