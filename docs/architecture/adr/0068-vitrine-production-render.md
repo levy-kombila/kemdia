@@ -17,7 +17,8 @@ Render. Le site en ligne est la démo : produits fictifs, paiements simulés, in
 2. L'**API refuse elle-même** devis et nouvelles commandes (403 `VENTES_FERMEES`) ; une commande déjà créée reste rendue
    avec la même clé d'idempotence. Le site grise, mais n'est pas la protection. Contrat **2.10.0**.
 3. En vitrine, le site **ne promet rien qui n'est pas décidé** : frais et délais de livraison, moyens de paiement et retours
-   sont masqués ou annoncés « bientôt ». Le faux numéro de téléphone est retiré partout.
+   sont masqués ou annoncés « bientôt ». Le faux numéro de téléphone est remplacé
+   par celui du propriétaire ; les horaires « 7j/7, 8 h à 20 h » ne sont plus annoncés.
 4. Production sur les **services Render existants**, avec une **base Neon neuve**. `prepare-production.js` (Pre-Deploy
    Command) applique les migrations et crée les 112 rayons, sans produit ; en production, il
    refuse une base qui contient des données de démonstration.

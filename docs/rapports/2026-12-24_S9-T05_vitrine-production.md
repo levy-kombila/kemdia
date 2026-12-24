@@ -34,7 +34,8 @@ Choix du 2026-12-24 : options recommandées retenues sans t'être reposées.
 - même hébergement Render, **base Neon neuve** ;
 - ventes **fermées par défaut** en production ;
 - vérification d'identité des vendeurs coupée pendant la vitrine ;
-- faux numéro `+241 00 00 00 00` retiré : le vrai est **en attente du client**.
+- faux numéro `+241 00 00 00 00` remplacé par celui donné par le propriétaire ; horaires « 7j/7 » et mention WhatsApp
+  retirés, faute de confirmation.
 
 Décision complète : [ADR-0068](../architecture/adr/0068-vitrine-production-render.md).
 
@@ -79,7 +80,7 @@ Mode production, ventes fermées (produit de démonstration, base de test) :
 
 - Base gratuite : quota mensuel et 6 heures d'historique (voir le guide).
 - La commande `prepare-production.js` n'a été essayée ici que pour les rayons ; les migrations Prisma passent par la CI.
-- En attente du client : règles et tarifs de livraison, commissions, CGV, mentions légales, numéro de téléphone, adresse
+- En attente du client : règles et tarifs de livraison, commissions, CGV, mentions légales, adresse
   `support@kemdia.com` (vérifier qu'elle existe).
 
 ## 8. Prochaines étapes
