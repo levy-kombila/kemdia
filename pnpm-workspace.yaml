@@ -18,11 +18,12 @@ ignoredBuiltDependencies:
   - "@scarf/scarf"
 
 # Correctifs de sécurité imposés à des sous-dépendances (pnpm audit) :
-# - outil Prisma 7.10 (CLI uniquement, absent de l'exécution de l'API) : mysql2 3.15 et deepmerge-ts 7
-#   ont des failles corrigées (GHSA-3f6p-5ww8-9rcr, GHSA-rgwj-5xj2-c3m3, GHSA-ggr8-5vv4-36mx).
+# - outil Prisma 7.10 (CLI des migrations : présent dans l'image de l'API, non importé par son code) : mysql2 et
+#   deepmerge-ts 7 ont des failles corrigées (GHSA-3f6p-5ww8-9rcr, GHSA-rgwj-5xj2-c3m3, GHSA-ggr8-5vv4-36mx).
 #   À retirer quand Prisma livrera ces versions lui-même.
 overrides:
-  mysql2: ^3.24.5
+  # GHSA-f763-mv98-7rv9 (S9-T04) : mysql2 < 3.25.0, injection SQL (mode NO_BACKSLASH_ESCAPES)
+  mysql2: ^3.25.0
   deepmerge-ts: ^8.0.2
   # GHSA-27r3-jxmh-p828 (2026-10-23) : body-parser < 2.4.0, déni de service ; express ne le relève pas encore
   body-parser: ^2.4.0
@@ -31,3 +32,8 @@ overrides:
   multer: ^2.5.0
   # GHSA-w74x-v6f9-j3xg et suivantes (S8-T04) : fast-uri < 3.1.9, outil Prisma (CLI) seulement
   fast-uri: ^3.1.9
+  # GHSA-7589-6fvf-x4pw (S9-T04) : effect < 3.22.1, déni de service ; @prisma/config impose 3.20.0
+  effect: ^3.22.1
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (S9-T04) : cross-spawn < 7.1.1, injection de
+  # commandes et d'arguments sous Windows. « ^ » et non « >= » : jamais de version majeure suivante (effect 4, cross-spawn 8)
+  cross-spawn: ^7.1.1

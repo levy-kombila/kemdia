@@ -46,6 +46,7 @@
 | **4.35** | 2026-10-28 | S8     | Clôture du Sprint 8 (v0.9.0) : aucun changement d'architecture ; versions des paquets 0.9.0, contrat de l'API 2.8.1 inchangé                                                                                                                                                                                                                                                  |
 | **4.36** | 2026-10-28 | S9     | Double authentification, étape du mot de passe expliquée (ADR-0065) : §3.39 (nouvelle) message si le champ est vide, aide permanente                                                                                                                                                                                                                                          |
 | **4.37** | 2026-10-28 | S9     | Vignettes des produits dans les listes de l'équipe (ADR-0066) : §3.40 (nouvelle) Fiches produits et Avis clients ; `AdminReview.listing.image`, contrat 2.9.0                                                                                                                                                                                                                 |
+| **4.38** | 2026-12-24 | S9     | Correctifs de sécurité des sous-dépendances de Prisma (ADR-0067) : §3.41 (nouvelle) `cross-spawn`, `effect` et `mysql2` imposés en versions corrigées                                                                                                                                                                                                                         |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1329,6 +1330,14 @@ Décision : [ADR-0066](adr/0066-vignettes-listes-equipe.md). Contrat **2.9.0** ;
 | Fiches produits          | Fiche publiée : vignette publique 480 px ; sinon relais de l'équipe (`/equipe/moderation/…/photos/…`) |
 | Avis clients             | `AdminReview.listing.image` (première photo de la fiche), vignette publique                           |
 | Modération, mes produits | Déjà en place (S6)                                                                                    |
+
+### 3.41 Correctifs de sécurité des sous-dépendances de Prisma (S9-T04)
+
+Décision : [ADR-0067](adr/0067-correctifs-dependances-prisma.md). Aucun changement de l'API, du site ni de la base.
+
+Trois paquets amenés par l'outil de migration de Prisma sont imposés en version corrigée dans `pnpm-workspace.yaml`
+(`overrides`) : `cross-spawn` ^7.1.1, `effect` ^3.22.1, `mysql2` ^3.25.0. Plages `^` : jamais de version majeure
+suivante. À retirer quand Prisma livrera ces versions.
 
 ## 4. Choix technologiques
 
