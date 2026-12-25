@@ -3,9 +3,12 @@ import Link from "next/link";
 import { bannerImageSrc } from "@/lib/banners/banner-image";
 import { BannerDecor } from "./BannerDecor";
 
-/** Pleine largeur, 1600 × 500 sur ordinateur (S9-T10) ; plus haute sur téléphone et tablette, pour que le texte tienne. */
-export const WIDE_SLIDE =
-  "relative flex aspect-[5/2] min-h-40 w-full overflow-hidden lg:aspect-[16/5]";
+/**
+ * Pleine largeur, au format 1600 × 500 sur TOUS les écrans (S9-T14) : une image à la bonne taille touche les quatre
+ * bords, sur téléphone aussi. Les publicités sans image s'adaptent à cette hauteur.
+ * `overflow-clip` et non `hidden` : le cadre grandit si le visiteur agrandit le texte, au lieu de le couper.
+ */
+export const WIDE_SLIDE = "relative flex aspect-[16/5] w-full overflow-clip";
 
 export interface BannerView {
   id: string;
@@ -101,20 +104,20 @@ export function BannerSlide({
 
   const { slide, button } = THEMES[banner.theme];
   return (
-    <div className={`${className} @container px-5 pb-8 pt-3 sm:px-12 ${slide}`}>
+    <div className={`${className} @container px-5 pb-5 pt-1 sm:px-12 sm:pb-8 sm:pt-3 ${slide}`}>
       <BannerDecor theme={banner.theme} />
       <div className="relative z-10 max-w-[58%] self-center sm:max-w-[52%]">
-        <h2 className="line-clamp-3 text-[clamp(1.125rem,4cqw,3rem)] font-extrabold leading-[1.05]">
+        <h2 className="@min-[310px]:line-clamp-3 line-clamp-2 text-[clamp(1rem,4cqw,3rem)] font-extrabold leading-[1.05]">
           {banner.title}
         </h2>
         {banner.subtitle && (
-          <p className="mt-2 line-clamp-2 text-sm max-sm:hidden lg:text-xl">{banner.subtitle}</p>
+          <p className="mt-2 line-clamp-2 text-sm max-md:hidden lg:text-xl">{banner.subtitle}</p>
         )}
         {banner.link && (
           <Link
             prefetch={false}
             href={banner.link}
-            className={`mt-2 inline-flex h-8 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition sm:mt-4 sm:h-10 sm:text-sm lg:mt-6 lg:h-12 lg:px-7 lg:text-base ${button}`}
+            className={`mt-1 inline-flex h-7 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition sm:mt-4 sm:h-10 sm:text-sm lg:mt-6 lg:h-12 lg:px-7 lg:text-base ${button}`}
           >
             {banner.buttonLabel ?? "Découvrir"}
           </Link>

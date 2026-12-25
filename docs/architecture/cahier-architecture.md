@@ -56,6 +56,7 @@
 | **4.45** | 2026-12-25 | S9     | `next` 16.4.6 et outils de développement corrigés (ADR-0074) : §3.48 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **4.46** | 2026-12-25 | S9     | Logo et photo de couverture des boutiques (ADR-0075) : §3.49 (nouvelle), table `vendors.shop_images`, contrat 2.12.0                                                                                                                                                                                                                                                          |
 | **4.47** | 2026-12-25 | S9     | Images : une seule file pour toute l'API et limites de taille par format (ADR-0076) : §3.50 (nouvelle), contrat 2.12.1                                                                                                                                                                                                                                                        |
+| **4.48** | 2026-12-26 | S9     | Publicités : même format 16:5 sur tous les écrans (ADR-0077) : §3.51 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1430,6 +1431,11 @@ Décision : [ADR-0076](adr/0076-file-commune-images.md). `apps/api/src/images/im
 | En cours ou en attente        | 5 au plus, dont 2 photos de profil ; attente de 15 s au plus                         |
 | File pleine                   | 429 `TROP_DE_REQUETES` et `Retry-After: 5`                                           |
 | Taille au plus                | JPEG ordinaire 40 mégapixels ; JPEG progressif et PNG 12,5 ; WebP et PNG entrelacé 4 |
+
+### 3.51 Publicités au même format partout (S9-T14)
+
+Décision : [ADR-0077](adr/0077-format-publicites-telephone.md). `WIDE_SLIDE` (`BannerSlide.tsx`) garde le rapport 16:5 sur
+tous les écrans ; complète §3.46. Sans image, la bannière grandit seulement si le visiteur agrandit le texte.
 
 ## 4. Choix technologiques
 

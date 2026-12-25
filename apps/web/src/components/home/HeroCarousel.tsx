@@ -15,12 +15,15 @@ export function HeroCarousel({
   labels,
   label = "Offres du moment",
   autoplay = true,
+  lowDots = false,
 }: {
   slides: ReactNode[];
   labels: string[];
   label?: string;
   /** Faux quand un autre carrousel défile déjà sur la page (S9-T10) */
   autoplay?: boolean;
+  /** Bannières basses sur téléphone (S9-T14) : les points se rapprochent du bord */
+  lowDots?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -93,7 +96,12 @@ export function HeroCarousel({
           >
             <ChevronRight className="size-5" aria-hidden />
           </button>
-          <div className="absolute inset-x-0 bottom-3 flex gap-1.5 pl-5 sm:pl-10">
+          <div
+            className={cn(
+              "absolute inset-x-0 flex gap-1.5 pl-5 sm:pl-10",
+              lowDots ? "bottom-1.5 sm:bottom-3" : "bottom-3",
+            )}
+          >
             {labels.map((name, i) => (
               <button
                 key={`${i}-${name}`}
