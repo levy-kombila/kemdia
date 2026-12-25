@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BannerSlide, type BannerView } from "./BannerSlide";
+import { BannerSlide, WIDE_SLIDE, type BannerView } from "./BannerSlide";
 import { TopBanners } from "./TopBanners";
 
 const banner: BannerView = {
@@ -34,6 +34,10 @@ describe("<BannerSlide />", () => {
 });
 
 describe("<TopBanners /> (S9-T10)", () => {
+  it("même format que les images (1600 × 500) sur tous les écrans (S9-T14)", () => {
+    expect(WIDE_SLIDE).toContain("aspect-[16/5]");
+    expect(WIDE_SLIDE).not.toMatch(/(sm|md|lg|xl):aspect|min-h-/);
+  });
   it("aucune publicité : rien, l'accueil garde ses bannières habituelles", () => {
     const { container } = render(<TopBanners banners={[]} />);
     expect(container).toBeEmptyDOMElement();

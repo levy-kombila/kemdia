@@ -82,8 +82,9 @@ export function BannerImageUpload({
         />
       </label>
       <p className="text-ink-500 text-sm">
-        Idéal : 1600 × 500 pixels, elle remplit alors toute la bannière sur ordinateur. Au moins{" "}
-        {BANNER_LIMITS.minWidth} × {BANNER_LIMITS.minHeight}. JPEG, PNG ou WebP, 5 Mo au plus.
+        Idéal : 1600 × 500 pixels, elle remplit alors toute la bannière, sur ordinateur et sur
+        téléphone. Un autre format laisse des bords flous. Au moins {BANNER_LIMITS.minWidth} ×{" "}
+        {BANNER_LIMITS.minHeight}. JPEG, PNG ou WebP, 5 Mo au plus.
       </p>
       {!busy && children}
     </div>

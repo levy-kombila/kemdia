@@ -7,6 +7,7 @@ export function TopBanners({ banners }: { banners: BannerView[] }) {
   return (
     <HeroCarousel
       label="À la une"
+      lowDots
       slides={banners.map((banner, i) => (
         <BannerSlide key={banner.id} banner={banner} className={WIDE_SLIDE} eager={i === 0} />
       ))}

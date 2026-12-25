@@ -68,7 +68,7 @@ export function BannerForm({ id, draft }: { id?: string; draft: BannerDraft }) {
         minLength={BANNER_LIMITS.titleMin}
         maxLength={BANNER_LIMITS.titleMax}
         defaultValue={draft.title}
-        hint="Avec une image, il est lu aux personnes qui ne la voient pas."
+        hint="35 caractères au plus pour être lu en entier sur téléphone. Avec une image, il est lu aux personnes qui ne la voient pas."
       />
       <Field
         label="Texte (facultatif)"
