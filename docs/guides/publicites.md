@@ -16,3 +16,9 @@ Pour un administrateur ou un membre « Catalogue », avec la double authentifica
 
 Avec une image, seule l'image s'affiche : elle doit porter son texte. Le titre reste lu aux personnes malvoyantes.
 N'utiliser que des images dont on a les droits (Canva, photos de l'équipe).
+
+## Si le site ne répond pas
+
+Pendant une mise en ligne ou un réveil du site, l'image est renvoyée toute seule : laisser la page ouverte.
+Pour le texte, attendre une minute puis « Enregistrer » de nouveau. Si le message dit que le site vient d'être mis à
+jour, copier son texte, recharger la page et recommencer.

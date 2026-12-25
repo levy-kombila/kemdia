@@ -55,7 +55,14 @@ export async function relayUpload(
   const token = await sessionToken();
   if (!token || !SESSION_TOKEN_PATTERN.test(token)) return signedOut(null);
   // Session réelle (mémoire de 10 s du site) avant de lire le moindre octet du corps
-  if ((await getCurrentAccount()).status !== "signed-in") return signedOut(token);
+  const { status } = await getCurrentAccount();
+  if (status === "stale") return signedOut(token);
+  // Jeton présent mais API injoignable : une panne ne déconnecte personne (relecture S9-T09)
+  if (status !== "signed-in")
+    return reply(503, {
+      ok: false,
+      message: "Kemdia ne répond pas pour le moment. Réessayez dans une minute.",
+    });
 
   // Taille annoncée trop grande : refusé sans rien lire ; sinon lu en flux et arrêté au-delà de 5 Mo
   const announced = Number(request.headers.get("content-length"));
@@ -82,7 +89,7 @@ export async function relayUpload(
       return reply(503, {
         ok: false,
         message:
-          "le serveur a mis trop de temps à répondre. Le fichier a peut-être été reçu : rechargez la page avant de le renvoyer.",
+          "le serveur a mis trop de temps à répondre. Le fichier a peut-être été reçu : vérifiez avant de le renvoyer.",
       });
     return reply(422, {
       ok: false,

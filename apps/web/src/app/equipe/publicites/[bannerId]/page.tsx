@@ -60,15 +60,16 @@ export default async function BannerPage({
               imageBase={`${page}/image`}
               className="relative flex h-64 max-w-3xl overflow-hidden rounded-xl px-5 py-6 sm:h-[26.5rem] sm:px-10"
             />
-            <BannerImageUpload id={banner.id} replace={banner.imageVersion !== null} />
-            {banner.imageVersion && (
-              <form action={removeBannerImageAction}>
-                <input type="hidden" name="bannerId" value={banner.id} />
-                <button type="submit" className={quietButton}>
-                  Retirer l&apos;image
-                </button>
-              </form>
-            )}
+            <BannerImageUpload id={banner.id} replace={banner.imageVersion !== null}>
+              {banner.imageVersion && (
+                <form action={removeBannerImageAction}>
+                  <input type="hidden" name="bannerId" value={banner.id} />
+                  <button type="submit" className={quietButton}>
+                    Retirer l&apos;image
+                  </button>
+                </form>
+              )}
+            </BannerImageUpload>
           </section>
           {/* Clé sans l'image : en ajouter une n'efface pas un texte pas encore enregistré */}
           <BannerForm key={formKey} id={banner.id} draft={banner} />
