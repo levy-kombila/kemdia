@@ -16,7 +16,7 @@ let instance: VendorApi | undefined;
 export function vendorApi(): VendorApi {
   instance ??= createVendorApi({
     ...catalogSource(),
-    // Envoi d'une photo : l'API en réencode 2 à la fois, 15 s au plus chacune ; une photo en attente peut dépasser 20 s
+    // Envoi d'une photo : l'API en traite une à la fois ; attente de 15 s au plus, puis le réencodage
     uploadTimeoutMs: 35_000,
     visitorIp: async () => {
       const name = clientIpHeaderName();

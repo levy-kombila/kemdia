@@ -245,9 +245,9 @@ describe("Images des boutiques (PostgreSQL, HTTP)", () => {
     const huge = await sharp({
       create: { width: 5000, height: 4000, channels: 3, background: "red" },
     })
-      .png()
+      .png({ progressive: true })
       .toBuffer();
-    await send("cover", huge, vendor.token, "image/png").expect(415);
+    await send("cover", huge, vendor.token, "image/png").expect(413);
     await send("banniere", await picture(700, 300, "red")).expect(400);
     await send("logo", await picture(300, 300, "red")).expect(200);
     const { version } = (await mine()).logo.draft!;

@@ -52,7 +52,8 @@ const MESSAGES: Record<VendorErrorCode, string> = {
   TROP_DE_PRODUITS_EN_ATTENTE:
     "Trop de produits attendent déjà la modération (50 au plus). Patientez avant d'en ajouter d'autres.",
   FORMAT_IMAGE_INVALIDE: "Format refusé : envoyez une photo JPEG, PNG ou WebP.",
-  IMAGE_TROP_GRANDE: "Photo trop lourde (5 Mo au plus).",
+  IMAGE_TROP_GRANDE:
+    "Photo trop lourde ou trop grande : 5 Mo au plus, sinon enregistrez-la en plus petit.",
   IMAGE_TROP_PETITE:
     "Photo trop petite : 200 pixels au moins de chaque côté (300 pour une pièce d'identité).",
   TROP_DE_PHOTOS: "10 photos au plus par produit : retirez-en une avant d'en ajouter.",

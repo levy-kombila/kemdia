@@ -32,6 +32,7 @@ const KNOWN: readonly AvatarFailure[] = [
   "TROP_DE_REQUETES",
 ];
 const MAX_IMAGE_BYTES = 256 * 1024;
+const UPLOAD_TIMEOUT_MS = 35_000;
 
 export function createAvatarApi(options: AvatarApiOptions) {
   const doFetch = options.fetch ?? fetch;
@@ -57,7 +58,8 @@ export function createAvatarApi(options: AvatarApiOptions) {
         headers: headersFor(token, init.headers),
         ...(init.body ? { body: init.body } : {}),
         cache: "no-store",
-        signal: AbortSignal.timeout(options.timeoutMs),
+        // Un envoi attend son tour derrière les autres images de l'API (S9-T13)
+        signal: AbortSignal.timeout(method === "POST" ? UPLOAD_TIMEOUT_MS : options.timeoutMs),
       });
     } catch {
       log.error("identité", `/avatar ${method} : API injoignable ou délai dépassé`);

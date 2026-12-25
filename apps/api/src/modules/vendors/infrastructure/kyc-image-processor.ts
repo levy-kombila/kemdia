@@ -1,23 +1,19 @@
 import { Injectable } from "@nestjs/common";
 import sharp, { type Metadata } from "sharp";
+import { IMAGE_INPUT, inImageQueue, isTooHeavy } from "../../../images/image-queue.js";
 import type { KycImageProcessor } from "../application/ports.js";
 import { VendorsError } from "../domain/vendors-error.js";
 
 /**
  * Photos des pièces (S6-T08, ADR-0039), même méthode que les photos de produits (S6-T04) :
  * - format reconnu par les premiers octets (JPEG, PNG, WebP) ET par le décodeur, qui doivent concorder ;
- * - 40 mégapixels au plus avant tout décodage (« bombe de décompression ») ; 300 px au moins de chaque côté (lisible) ;
+ * - trop de pixels (`isTooHeavy`) : refus avant tout décodage (« bombe de décompression ») ; 300 px au moins de chaque côté (lisible) ;
  * - première image seulement, orientation appliquée, 1 600 px au plus, WebP SANS métadonnée (ni EXIF ni GPS) ;
- * - deux réencodages à la fois au plus pour la vérification, 15 secondes au plus chacun.
+ * - file commune à toute l'API, 15 secondes au plus chacun.
  */
-const MAX_INPUT_PIXELS = 40_000_000;
 const MIN_SIDE = 300;
 const MAX_SIDE = 1600;
 const TIMEOUT_SECONDS = 15;
-const MAX_CONCURRENT = 2;
-/** Au-delà, refus tout de suite (« réessayez ») plutôt qu'une file qui grossit en mémoire (relecture S6-T08). */
-const MAX_WAITING = 8;
-
 type Format = "jpeg" | "png" | "webp";
 
 function formatOf(bytes: Uint8Array): Format | null {
@@ -45,46 +41,27 @@ const unreadable = () =>
 const tooBig = () =>
   new VendorsError(
     "IMAGE_TROP_GRANDE",
-    "photo refusée : image trop grande (40 mégapixels au plus)",
+    "photo refusée : image trop grande : enregistrez-la en plus petit",
   );
-
-let active = 0;
-const waiting: (() => void)[] = [];
-async function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
-  if (active >= MAX_CONCURRENT && waiting.length >= MAX_WAITING) {
-    throw new VendorsError(
-      "KYC_INDISPONIBLE",
-      "beaucoup de photos en cours de traitement : réessayez dans quelques secondes",
-    );
-  }
-  if (active >= MAX_CONCURRENT) await new Promise<void>((resolve) => waiting.push(resolve));
-  active += 1;
-  try {
-    return await work();
-  } finally {
-    active -= 1;
-    waiting.shift()?.();
-  }
-}
 
 @Injectable()
 export class SharpKycImageProcessor implements KycImageProcessor {
   process(bytes: Uint8Array): Promise<Uint8Array> {
     const format = formatOf(bytes);
     if (!format) return Promise.reject(unreadable());
-    return oneAtATime(() => this.encode(bytes, format));
+    return inImageQueue(() => this.encode(bytes, format));
   }
 
   private async encode(bytes: Uint8Array, format: Format): Promise<Uint8Array> {
     const input = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const options = { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", pages: 1 } as const;
     let meta: Metadata;
     try {
-      meta = await sharp(input, options).metadata();
+      meta = await sharp(input, IMAGE_INPUT).metadata();
     } catch (error) {
       throw isPixelLimit(error) ? tooBig() : unreadable();
     }
     if (meta.format !== format || !meta.width || !meta.height) throw unreadable();
+    if (isTooHeavy(meta)) throw tooBig();
     if (Math.min(meta.width, meta.height) < MIN_SIDE) {
       throw new VendorsError(
         "IMAGE_TROP_PETITE",
@@ -92,7 +69,7 @@ export class SharpKycImageProcessor implements KycImageProcessor {
       );
     }
     try {
-      const out = await sharp(input, options)
+      const out = await sharp(input, IMAGE_INPUT)
         .rotate()
         .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
         .webp({ quality: 82, effort: 4 })

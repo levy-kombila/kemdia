@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API Kemdia",
-    "version": "2.12.0",
+    "version": "2.12.1",
     "description": "API de la plateforme e-commerce Kemdia (Gabon). Montants en FCFA entiers (BR-004), identifiants UUID (BR-042).\n\n- Erreurs : format Problem Details (RFC 9457), message en français, identifiant de requête.\n- Limitation de débit : par adresse IP et par minute ; en cas de dépassement, 429 et en-tête `Retry-After`.\n- Cache : les lectures du catalogue peuvent être gardées 60 s (`Cache-Control`).\n- Erreurs métier : champ `code` stable (ex. `CODE_INVALIDE`), à utiliser plutôt que le texte du message.\n- Rôles (S4-T06) : `client`, `vendor`, `moderator`, `admin`, cumulables ; voir le tag Administration.\n- Limites par compte (S4-T07) : sur chaque route connectée (120/min par défaut), 429 `TROP_DE_REQUETES` + `Retry-After`.\n- Le serveur du site transmet l'adresse du visiteur (`X-Kemdia-Client-IP`), crue seulement avec sa clé interne.\n- Panier (S5-T01) : un panier par compte connecté, revérifié dans le catalogue à chaque réponse ; jamais de prix reçu du site.\n- Commandes (S5-T02) : créées depuis le panier du compte, stock réservé dans la même transaction, idempotentes (`idempotencyKey`).\n- Coupons (S5-T03) : un par commande, sur les articles seulement, utilisation comptée avec la commande et rendue si elle est annulée.\n- Paiements (S5-T04) : Mobile Money en 3 essais au plus ; paiement à la livraison réglé par l'administrateur ; remboursements suivis à la main.\n- Factures (S5-T06) : établies au paiement reçu, avoir à l'annulation, numéros par année sans trou, PDF et e-mail.\n- Notifications de l'opérateur (S5-T05) : signées (HMAC-SHA256, 5 minutes), rejeu ignoré ; bac à sable avec téléphone simulé en local et en démo.\n- Boutiques (S6-T01) : un client demande à ouvrir sa boutique ; un administrateur la valide (rôle vendeur accordé), la refuse ou la suspend.\n- Double authentification (S6-T03) : obligatoire pour les modérateurs et administrateurs sur les routes d'équipe (`DEUX_FACTEURS_A_ACTIVER`, `DEUX_FACTEURS_REQUIS`).\n- Produits des vendeurs (S6-T02) : invisibles jusqu'à leur validation par la modération (BR-003) ; cachés si la boutique est suspendue.\n- Photos des vendeurs (S6-T04) : fichier envoyé tel quel (JPEG, PNG, WebP, 5 Mo), réencodé en WebP sans métadonnées ; publiques seulement pour un produit visible.\n- Commandes des vendeurs (S6-T07) : chaque boutique accepte ou refuse sa part dans les 24 h (BR-013) ; un refus ou l'absence de réponse annule la commande entière.\n- Vitrine (S9-T05) : ventes fermées (`SALES_OPEN`), ni devis ni nouvelle commande (403 `VENTES_FERMEES`) ; tout le reste fonctionne.\n- Données personnelles (S7-T08) : copie JSON, suppression du compte par le titulaire, comptes effacés après 3 ans sans connexion (prévenus 30 jours avant)."
   },
   "servers": [
@@ -7231,7 +7231,7 @@
             }
           },
           "429": {
-            "description": "Plus de 10 envois par minute",
+            "description": "Plus de 10 envois par minute, ou trop d'images en même temps sur toute l'API (`TROP_DE_REQUETES`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11551,7 +11551,7 @@
       "post": {
         "tags": ["Produits des vendeurs"],
         "summary": "Ajouter une photo (le produit repasse en modération)",
-        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nCorps : **le fichier lui-même** (pas de formulaire ni de JSON), avec l'en-tête `Content-Type` `image/jpeg`, `image/png` ou `image/webp`. 20 envois par minute et par compte.",
+        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus en JPEG ordinaire, 12,5 en PNG ou JPEG progressif, 4 en WebP ou PNG entrelacé.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nCorps : **le fichier lui-même** (pas de formulaire ni de JSON), avec l'en-tête `Content-Type` `image/jpeg`, `image/png` ou `image/webp`. 20 envois par minute et par compte.",
         "operationId": "addVendorProductImage",
         "security": [
           {
@@ -11655,7 +11655,7 @@
             }
           },
           "413": {
-            "description": "Fichier de plus de 5 Mo, image de plus de 40 mégapixels ou trop longue à traiter (`IMAGE_TROP_GRANDE`)",
+            "description": "Fichier de plus de 5 Mo, image de trop de pixels ou trop longue à traiter (`IMAGE_TROP_GRANDE`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11685,17 +11685,7 @@
             }
           },
           "429": {
-            "description": "Trop de requêtes pour ce compte (`TROP_DE_REQUETES`)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Trop d'envois de photos en même temps sur toute l'API : réessayer après `Retry-After` secondes",
+            "description": "Trop d'envois de photos par minute pour ce compte, ou en même temps (`TROP_DE_REQUETES`) sur toute l'API : réessayer après `Retry-After` secondes",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11709,7 +11699,7 @@
       "put": {
         "tags": ["Produits des vendeurs"],
         "summary": "Changer l'ordre des photos (sans nouvelle modération)",
-        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nToutes les photos du produit, chacune une fois ; la première devient la principale.",
+        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus en JPEG ordinaire, 12,5 en PNG ou JPEG progressif, 4 en WebP ou PNG entrelacé.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nToutes les photos du produit, chacune une fois ; la première devient la principale.",
         "operationId": "reorderVendorProductImages",
         "security": [
           {
@@ -11826,7 +11816,7 @@
       "get": {
         "tags": ["Produits des vendeurs"],
         "summary": "Voir une photo (quel que soit le statut du produit)",
-        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.",
+        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus en JPEG ordinaire, 12,5 en PNG ou JPEG progressif, 4 en WebP ou PNG entrelacé.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.",
         "operationId": "getVendorProductImage",
         "security": [
           {
@@ -11939,7 +11929,7 @@
       "delete": {
         "tags": ["Produits des vendeurs"],
         "summary": "Retirer une photo (tout de suite, effacée)",
-        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nLa photo est effacée et n'est plus jamais servie (les copies en cache disparaissent en quelques minutes). Inscrit au journal d'audit.",
+        "description": "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus en JPEG ordinaire, 12,5 en PNG ou JPEG progressif, 4 en WebP ou PNG entrelacé.\n\nLe fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.\n\nAjouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.\n\nLa photo est effacée et n'est plus jamais servie (les copies en cache disparaissent en quelques minutes). Inscrit au journal d'audit.",
         "operationId": "deleteVendorProductImage",
         "security": [
           {
@@ -15411,17 +15401,7 @@
             }
           },
           "429": {
-            "description": "Trop de requêtes (voir l'en-tête Retry-After)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Trop de fichiers envoyés en même temps (voir l'en-tête Retry-After)",
+            "description": "Trop de requêtes, ou de fichiers envoyés en même temps (`TROP_DE_REQUETES`, voir l'en-tête Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -15528,17 +15508,7 @@
             }
           },
           "429": {
-            "description": "Trop de requêtes (voir l'en-tête Retry-After)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Trop de fichiers envoyés en même temps (voir l'en-tête Retry-After)",
+            "description": "Trop de requêtes, ou de fichiers envoyés en même temps (`TROP_DE_REQUETES`, voir l'en-tête Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {

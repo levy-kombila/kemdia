@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import sharp, { type Metadata } from "sharp";
+import { IMAGE_INPUT, inImageQueue, isTooHeavy } from "../../../images/image-queue.js";
 import type { ImageProcessor } from "../application/ports.js";
 import { CatalogError } from "../domain/catalog-error.js";
 import {
@@ -12,39 +13,13 @@ import {
   type UploadFormat,
 } from "../domain/product-image.js";
 
-/**
- * Plus grand nombre de pixels décodés (≈ 40 mégapixels, la photo d'un très bon téléphone) : au-delà, refus avant de
- * tout décoder. Un petit fichier qui annonce une image gigantesque (« bombe de décompression ») ne remplit pas la mémoire.
- */
-const MAX_INPUT_PIXELS = 40_000_000;
-/** Réencodages en même temps au plus, pour toute l'API (le calcul occupe un cœur) : les autres attendent leur tour. */
-const MAX_CONCURRENT = 2;
 /** Au-delà, le réencodage est abandonné (fichier piégé très coûteux à décoder). */
 const TIMEOUT_SECONDS = 15;
-
-/** File d'attente minimale : `MAX_CONCURRENT` tâches à la fois. */
-class Semaphore {
-  private active = 0;
-  private readonly waiting: (() => void)[] = [];
-  constructor(private readonly max: number) {}
-
-  async run<T>(work: () => Promise<T>): Promise<T> {
-    if (this.active >= this.max) await new Promise<void>((resolve) => this.waiting.push(resolve));
-    this.active += 1;
-    try {
-      return await work();
-    } finally {
-      this.active -= 1;
-      this.waiting.shift()?.();
-    }
-  }
-}
-const slots = new Semaphore(MAX_CONCURRENT);
 
 const tooBig = () =>
   new CatalogError(
     "IMAGE_TROP_GRANDE",
-    "photo refusée : image trop grande (40 mégapixels au plus)",
+    "photo refusée : image trop grande : enregistrez-la en plus petit",
   );
 const unreadable = () =>
   new CatalogError(
@@ -60,31 +35,31 @@ const unreadable = () =>
  *   (ni EXIF, ni position GPS, ni profil) : rien de ce que le téléphone a mis dans le fichier n'est servi ;
  * - la vignette est tirée de la GRANDE image déjà encodée, celle que voit la modération : elle ne peut pas montrer
  *   autre chose (relecture S6-T04) ;
- * - deux réencodages à la fois au plus dans toute l'API, 15 secondes au plus chacun.
+ * - file commune à toute l'API (`image-queue.ts`), 15 secondes au plus chacun.
  */
 @Injectable()
 export class SharpImageProcessor implements ImageProcessor {
   process(bytes: Uint8Array): Promise<ProcessedImage> {
     const format = checkUpload(bytes);
-    return slots.run(() => this.encode(bytes, format));
+    return inImageQueue(() => this.encode(bytes, format));
   }
 
   private async encode(bytes: Uint8Array, format: UploadFormat): Promise<ProcessedImage> {
     const input = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const options = { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", pages: 1 } as const;
     let meta: Metadata;
     try {
-      meta = await sharp(input, options).metadata();
+      meta = await sharp(input, IMAGE_INPUT).metadata();
     } catch (error) {
       throw isPixelLimit(error) ? tooBig() : unreadable();
     }
     if (meta.format !== format || !meta.width || !meta.height) throw unreadable();
+    if (isTooHeavy(meta)) throw tooBig();
     // Orientation EXIF : un portrait pris de côté a ses dimensions inversées une fois redressé
     const turned = (meta.orientation ?? 1) >= 5;
     checkDimensions(turned ? meta.height : meta.width, turned ? meta.width : meta.height);
     try {
       const encode = (source: Buffer, side: number, quality: number) =>
-        sharp(source, options)
+        sharp(source, IMAGE_INPUT)
           .rotate()
           .resize({ width: side, height: side, fit: "inside", withoutEnlargement: true })
           .webp({ quality, effort: 4 })
