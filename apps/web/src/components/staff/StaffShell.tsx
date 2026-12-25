@@ -79,7 +79,7 @@ const LINKS: {
   {
     id: "publicites",
     label: "Publicités",
-    href: "/equipe/publicites",
+    href: "/equipe/a-la-une",
     icon: Megaphone,
     role: "catalog",
   },

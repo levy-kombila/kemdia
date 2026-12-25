@@ -38,7 +38,7 @@ export default async function BannersPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { account, token } = await requireVerifiedStaff("/equipe/publicites", "catalog");
+  const { account, token } = await requireVerifiedStaff("/equipe/a-la-une", "catalog");
   const list = await staffApi().banners(token);
   const wanted = first(params.modele);
   const model = BANNER_THEMES.find((theme: BannerTheme) => theme === wanted);
@@ -53,9 +53,8 @@ export default async function BannersPage({
       error={staffErrorFromParam(first(params.erreur))}
     >
       <p className="text-ink-600 text-sm">
-        Elles passent en premier dans le carrousel de l&apos;accueil, les plus récentes d&apos;abord
-        ({BANNER_LIMITS.maxVisible} au plus). Les bannières habituelles de Kemdia complètent
-        jusqu&apos;à 4.
+        Elles s&apos;affichent en grand, tout en haut de l&apos;accueil, les plus récentes
+        d&apos;abord ({BANNER_LIMITS.maxVisible} au plus).
       </p>
       {!list.ok ? (
         <FormAlert>{staffErrorMessage(list.code)}</FormAlert>
@@ -68,7 +67,7 @@ export default async function BannersPage({
           {list.data.items.map((banner) => (
             <li key={banner.id}>
               <Link
-                href={`/equipe/publicites/${banner.id}`}
+                href={`/equipe/a-la-une/${banner.id}`}
                 className="hover:bg-ink-50 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-white p-4"
               >
                 <span
@@ -99,7 +98,7 @@ export default async function BannersPage({
           {BANNER_THEMES.map((theme: BannerTheme) => (
             <Link
               key={theme}
-              href={`/equipe/publicites?modele=${theme}#nouvelle`}
+              href={`/equipe/a-la-une?modele=${theme}#nouvelle`}
               aria-current={theme === model ? "true" : undefined}
               className={
                 theme === model

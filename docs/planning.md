@@ -341,6 +341,7 @@ le client n'a pas décidé.
 | S9-T07 | Publicités de l'accueil gérées par l'équipe : images, événements, dates (demande du client) — ADR-0070 — Choix du 2026-12-25                                      | ✅                       |
 | S9-T08 | Mise à jour de `next` en 16.4.5 ou plus, et des outils `vite`, `undici`, `parse5`                                                                                 | ⏳ suivante              |
 | S9-T09 | Publicités : nouveaux essais et saisie gardée quand le site redémarre (erreurs vues en production) — ADR-0071 — Choix du 2026-12-25                               | ✅                       |
+| S9-T10 | Publicités : adresse acceptée par les bloqueurs de publicité, bannière pleine largeur, dessins par événement — ADR-0072 — Choix du 2026-12-25                     | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |

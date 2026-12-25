@@ -3,6 +3,7 @@
 - **Statut** : Accepté
 - **Date** : 2026-12-25
 - **Tâche** : S9-T09 (erreurs vues en production)
+- **Précision** : la vraie cause était un bloqueur de publicité, voir [ADR-0072](0072-publicites-pleine-largeur.md)
 
 ## Contexte
 

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BannerSlide, type BannerView } from "./BannerSlide";
-import { Hero } from "./Hero";
+import { TopBanners } from "./TopBanners";
 
 const banner: BannerView = {
   id: "3f1c0c58-8f0e-4a55-9d2b-0d5a3f5b7c11",
@@ -33,28 +33,14 @@ describe("<BannerSlide />", () => {
   });
 });
 
-describe("<Hero /> avec des publicités", () => {
-  const count = (n: number) => {
-    const { unmount } = render(
-      <Hero
-        categories={[]}
-        techDeals={[]}
-        cheapestTech={0}
-        fashion={[]}
-        banners={Array.from({ length: n }, (_, i) => ({ ...banner, id: String(i) }))}
-      />,
-    );
-    const labels = screen
-      .getAllByRole("button", { name: /^Afficher la bannière/ })
-      .map((b) => b.getAttribute("aria-label"));
-    unmount();
-    return labels;
-  };
-  it("publicités d'abord, complétées jusqu'à 4 par les bannières habituelles", () => {
-    expect(count(0)).toHaveLength(3);
-    expect(count(1)).toHaveLength(4);
-    expect(count(1)[0]).toContain("Joyeux Noël");
-    expect(count(3)).toHaveLength(4);
-    expect(count(5)).toHaveLength(5);
+describe("<TopBanners /> (S9-T10)", () => {
+  it("aucune publicité : rien, l'accueil garde ses bannières habituelles", () => {
+    const { container } = render(<TopBanners banners={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it("les publicités seules, dans leur propre carrousel", () => {
+    render(<TopBanners banners={[banner, { ...banner, id: "2", title: "Soldes" }]} />);
+    expect(screen.getByRole("region", { name: "À la une" })).toBeVisible();
+    expect(screen.getAllByRole("button", { name: /^Afficher la bannière/ })).toHaveLength(2);
   });
 });

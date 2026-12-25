@@ -51,6 +51,7 @@
 | **4.40** | 2026-12-25 | S9     | « Devenir vendeur » visible sur tous les écrans (ADR-0069) : §3.43 (nouvelle)                                                                                                                                                                                                                                                                                                 |
 | **4.41** | 2026-12-25 | S9     | Publicités de l'accueil (ADR-0070) : §3.44 (nouvelle), module et schéma `marketing`, contrat 2.11.0                                                                                                                                                                                                                                                                           |
 | **4.42** | 2026-12-25 | S9     | Publicités : supporter une coupure du site (ADR-0071) : §3.45 (nouvelle) nouveaux essais, saisie gardée, relais des photos                                                                                                                                                                                                                                                    |
+| **4.43** | 2026-12-25 | S9     | Publicités en pleine largeur, à une adresse que les bloqueurs laissent passer (ADR-0072) : §3.46 (nouvelle)                                                                                                                                                                                                                                                                   |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1368,13 +1369,20 @@ Décision : [ADR-0070](adr/0070-publicites-accueil.md). Module `marketing`, tabl
 `marketing.banner_images` (octets à part). Public : `GET /banners` et `GET /banners/{id}/image/{taille}`, seulement pour
 une publicité en ligne. Équipe (rôle `catalog`, double authentification) : `/admin/banners` (créer, modifier, supprimer,
 image). Site : `lib/banners` (mémoire de 60 s), relais `/images/b/…`, `BannerSlide` dans le carrousel, page
-`/equipe/publicites`. Mode d'emploi : [publicites.md](../guides/publicites.md).
+`/equipe/publicites` (adresse et affichage changés : §3.46). Mode d'emploi : [publicites.md](../guides/publicites.md).
 
 ### 3.45 Coupure du site pendant un envoi (S9-T09)
 
 Décision : [ADR-0071](adr/0071-coupures-publicites.md). `lib/banners/send-image.ts` renvoie l'image d'une publicité après
 3, 10 et 20 s quand la réponse vient de l'hébergeur (502 ou plus, sans JSON). `BannerForm` garde la saisie et distingue
 un site absent d'une page trop ancienne. `upload-relay.ts` ne ferme plus la session quand l'API est injoignable.
+
+### 3.46 Publicités en grand, adresse neutre (S9-T10)
+
+Décision : [ADR-0072](adr/0072-publicites-pleine-largeur.md). La page de l'équipe passe de `/equipe/publicites` à
+`/equipe/a-la-une` (l'ancienne redirige). Accueil : `TopBanners` affiche les publicités sur toute la largeur, au-dessus de
+`Hero`, qui garde ses bannières habituelles ; `BannerDecor` dessine chaque événement. Le test `app/adresses.test.ts`
+refuse tout dossier de page dont le nom ressemble à une adresse de publicité.
 
 ## 4. Choix technologiques
 
@@ -1545,13 +1553,13 @@ avec une signature propre : le prix affiché comme une **étiquette de marché**
 
 ### 5.6 Structure des pages principales
 
-| Page          | Organisation                                                                                                                                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accueil       | Catégories à gauche · carrousel de bannières · raccourcis compte / vendeur ; ronds des rayons ; ventes flash (stock restant, compte à rebours) ; tuiles « un rayon, 4 produits » ; rangées de produits                |
-| Fiche produit | Galerie · informations et prix (économie en FCFA) · encadré d'achat (date de livraison selon la ville, 2 boutons, garanties) ; sections Description / Caractéristiques / Avis                                         |
-| Listes        | Catégorie, recherche, promotions : même gabarit `CatalogView` — filtres à gauche (prix, marque, promotion, stock, note ; panneau qui monte du bas sur mobile), filtres actifs en pastilles, tri, 20 produits par page |
-| Panier        | Barre « livraison offerte » (reste à ajouter), lignes détaillées, récapitulatif collé à droite (en bas sur mobile), suggestions                                                                                       |
-| Mobile        | Barre d'onglets en bas (Accueil, Rayons, Promos, Panier, Compte) ; sur la fiche produit, remplacée par une barre d'achat                                                                                              |
+| Page          | Organisation                                                                                                                                                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accueil       | Publicités de l'équipe en pleine largeur, s'il y en a (§3.46) ; catégories à gauche · carrousel de bannières · raccourcis compte / vendeur ; ronds des rayons ; ventes flash (stock restant, compte à rebours) ; tuiles « un rayon, 4 produits » ; rangées de produits |
+| Fiche produit | Galerie · informations et prix (économie en FCFA) · encadré d'achat (date de livraison selon la ville, 2 boutons, garanties) ; sections Description / Caractéristiques / Avis                                                                                          |
+| Listes        | Catégorie, recherche, promotions : même gabarit `CatalogView` — filtres à gauche (prix, marque, promotion, stock, note ; panneau qui monte du bas sur mobile), filtres actifs en pastilles, tri, 20 produits par page                                                  |
+| Panier        | Barre « livraison offerte » (reste à ajouter), lignes détaillées, récapitulatif collé à droite (en bas sur mobile), suggestions                                                                                                                                        |
+| Mobile        | Barre d'onglets en bas (Accueil, Rayons, Promos, Panier, Compte) ; sur la fiche produit, remplacée par une barre d'achat                                                                                                                                               |
 
 Accessibilité du carrousel : pause au survol et au focus, aucun défilement automatique si l'utilisateur réduit les animations,
 bannières masquées rendues inactives (`inert`).

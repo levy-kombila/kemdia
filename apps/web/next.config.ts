@@ -38,6 +38,16 @@ const nextConfig: NextConfig = {
     ],
     minimumCacheTTL: 86400,
   },
+  // Ancienne adresse (S9-T07) : les bloqueurs de publicité refusent « /publicites/ » (S9-T10, ADR-0072)
+  async redirects() {
+    return [
+      {
+        source: "/equipe/publicites/:path*",
+        destination: "/equipe/a-la-une/:path*",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

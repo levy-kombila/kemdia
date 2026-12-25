@@ -1,7 +1,11 @@
 import type { BannerTheme } from "@kemdia/contracts/constants";
-import { BadgePercent, Flag, Megaphone, PartyPopper, TreePine } from "lucide-react";
 import Link from "next/link";
 import { bannerImageSrc } from "@/lib/banners/banner-image";
+import { BannerDecor } from "./BannerDecor";
+
+/** Pleine largeur, 1600 × 500 sur ordinateur (S9-T10) ; plus haute sur téléphone et tablette, pour que le texte tienne. */
+export const WIDE_SLIDE =
+  "relative flex aspect-[5/2] min-h-40 w-full overflow-hidden lg:aspect-[16/5]";
 
 export interface BannerView {
   id: string;
@@ -13,31 +17,26 @@ export interface BannerView {
   imageVersion: string | null;
 }
 
-const THEMES: Record<BannerTheme, { slide: string; button: string; icon: typeof Flag }> = {
+const THEMES: Record<BannerTheme, { slide: string; button: string }> = {
   christmas: {
-    slide: "bg-forest-700 text-white",
+    slide: "from-forest-700 to-ink-900 bg-linear-to-r text-white",
     button: "bg-white text-forest-700 hover:bg-white/90",
-    icon: TreePine,
   },
   new_year: {
     slide: "bg-ink-900 text-white",
     button: "bg-accent-400 text-ink-900 hover:bg-accent-300",
-    icon: PartyPopper,
   },
   independence: {
     slide: "bg-forest-700 text-white",
     button: "bg-accent-400 text-ink-900 hover:bg-accent-300",
-    icon: Flag,
   },
   sales: {
     slide: "bg-brand-600 text-white",
     button: "text-brand-700 bg-white hover:bg-white/90",
-    icon: BadgePercent,
   },
   announcement: {
     slide: "bg-accent-400 text-ink-900",
     button: "bg-ink-900 hover:bg-ink-800 text-white",
-    icon: Megaphone,
   },
 };
 
@@ -81,7 +80,7 @@ export function BannerSlide({
         <img
           src={src(false)}
           srcSet={`${src(true)} 800w, ${src(false)} 1600w`}
-          sizes="(min-width: 1280px) 720px, 100vw"
+          sizes="(min-width: 1280px) 1216px, 100vw"
           alt={banner.title}
           loading={loading}
           fetchPriority={eager ? "high" : undefined}
@@ -100,31 +99,27 @@ export function BannerSlide({
     );
   }
 
-  const { slide, button, icon: Icon } = THEMES[banner.theme];
+  const { slide, button } = THEMES[banner.theme];
   return (
-    <div className={`${className} ${slide}`}>
-      <div className="relative z-10 max-w-[75%] self-center sm:max-w-lg">
-        <h2 className="line-clamp-3 text-xl font-extrabold leading-[1.05] sm:text-4xl xl:text-5xl">
+    <div className={`${className} @container px-5 pb-8 pt-3 sm:px-12 ${slide}`}>
+      <BannerDecor theme={banner.theme} />
+      <div className="relative z-10 max-w-[58%] self-center sm:max-w-[52%]">
+        <h2 className="line-clamp-3 text-[clamp(1.125rem,4cqw,3rem)] font-extrabold leading-[1.05]">
           {banner.title}
         </h2>
         {banner.subtitle && (
-          <p className="mt-2 line-clamp-2 text-sm sm:text-base">{banner.subtitle}</p>
+          <p className="mt-2 line-clamp-2 text-sm max-sm:hidden lg:text-xl">{banner.subtitle}</p>
         )}
         {banner.link && (
           <Link
             prefetch={false}
             href={banner.link}
-            className={`mt-4 inline-flex h-10 items-center whitespace-nowrap rounded-full px-5 text-sm font-bold transition sm:mt-5 sm:h-12 sm:px-6 sm:text-base ${button}`}
+            className={`mt-2 inline-flex h-8 items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition sm:mt-4 sm:h-10 sm:text-sm lg:mt-6 lg:h-12 lg:px-7 lg:text-base ${button}`}
           >
             {banner.buttonLabel ?? "Découvrir"}
           </Link>
         )}
       </div>
-      <Icon
-        aria-hidden
-        strokeWidth={1.25}
-        className="absolute -right-6 bottom-0 size-44 opacity-20 sm:right-6 sm:size-72"
-      />
     </div>
   );
 }

@@ -756,7 +756,7 @@ export async function setProblemStatusAction(form: FormData): Promise<never> {
 
 // --- Publicités de l'accueil (S9-T07, ADR-0070 ; équipe Catalogue) ---
 
-const BANNERS_PAGE = "/equipe/publicites";
+const BANNERS_PAGE = "/equipe/a-la-une";
 
 /** Créer (sans `bannerId`) ou modifier une publicité. Un refus revient au formulaire, qui garde la saisie. */
 export async function saveBannerAction(form: FormData): Promise<StaffActionFailure> {
@@ -781,7 +781,7 @@ export async function saveBannerAction(form: FormData): Promise<StaffActionFailu
   // Même en cas de délai dépassé : l'API a pu enregistrer
   forgetBanners();
   if (!result.ok) return failure(token, result);
-  const notice: StaffNotice = bannerId ? "publicite-enregistree" : "publicite-creee";
+  const notice: StaffNotice = bannerId ? "a-la-une-enregistree" : "a-la-une-creee";
   redirect(`${BANNERS_PAGE}/${result.data.id}?ok=${notice}`);
 }
 
@@ -804,7 +804,7 @@ export async function removeBannerAction(form: FormData): Promise<never> {
   return onBanner(
     form,
     (token, id) => staffApi().removeBanner(token, id),
-    () => `${BANNERS_PAGE}?ok=publicite-supprimee`,
+    () => `${BANNERS_PAGE}?ok=a-la-une-supprimee`,
   );
 }
 
@@ -812,6 +812,6 @@ export async function removeBannerImageAction(form: FormData): Promise<never> {
   return onBanner(
     form,
     (token, id) => staffApi().removeBannerImage(token, id),
-    (id) => `${BANNERS_PAGE}/${id}?ok=publicite-image-retiree`,
+    (id) => `${BANNERS_PAGE}/${id}?ok=a-la-une-image-retiree`,
   );
 }
