@@ -1,7 +1,9 @@
-import { BadgeCheck, MapPin, Store } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import Link from "next/link";
 import type { PublicShop } from "@kemdia/contracts";
+import { shopImageSrc } from "@/lib/shop-images";
 import { productCountLabel } from "@/lib/shops";
+import { ShopLogo } from "./ShopLogo";
 
 /** Carte d'une boutique dans l'annuaire (S7.5-T07) : textes affichés par React (échappés). */
 export function ShopCard({ shop }: { shop: PublicShop }) {
@@ -9,10 +11,21 @@ export function ShopCard({ shop }: { shop: PublicShop }) {
     <Link
       prefetch={false}
       href={`/boutique/${shop.slug}`}
-      className="hover:ring-brand-100 flex h-full flex-col gap-2 rounded-xl bg-white p-4 transition hover:ring-4"
+      className="hover:ring-brand-100 flex h-full flex-col gap-2 overflow-hidden rounded-xl bg-white p-4 transition hover:ring-4"
     >
-      <span className="flex items-start gap-2">
-        <Store className="text-brand-600 mt-0.5 size-5 shrink-0" aria-hidden />
+      {shop.coverVersion && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={shopImageSrc(shop.slug, "cover", shop.coverVersion)}
+          alt=""
+          width={1600}
+          height={400}
+          loading="lazy"
+          className="-mx-4 -mt-4 mb-1 aspect-[4/1] w-[calc(100%+2rem)] max-w-none object-cover"
+        />
+      )}
+      <span className="flex items-center gap-3">
+        <ShopLogo shop={shop} className="size-12 rounded-xl" />
         <span className="min-w-0 flex-1 font-bold">{shop.name}</span>
         {shop.official && (
           <span className="bg-brand-50 text-brand-800 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold">

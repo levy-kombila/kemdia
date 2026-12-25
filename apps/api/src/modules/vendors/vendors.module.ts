@@ -20,6 +20,8 @@ import {
   KYC_IMAGE_PROCESSOR,
   KYC_REPOSITORY,
   LISTING_REVIEWS,
+  SHOP_IMAGE_PROCESSOR,
+  SHOP_IMAGE_REPOSITORY,
   SHOP_LISTING,
   SHOP_REPOSITORY,
   VENDOR_ORDER_MAILER,
@@ -48,6 +50,14 @@ import { ModerationImageController } from "./interface/moderation-image.controll
 import { VendorProductImageController } from "./interface/vendor-product-image.controller.js";
 import { VendorProductController } from "./interface/vendor-product.controller.js";
 import { ShopController } from "./interface/shop.controller.js";
+import { ShopImageService } from "./application/shop-image.service.js";
+import { PrismaShopImageRepository } from "./infrastructure/prisma-shop-image.repository.js";
+import { SharpShopImageProcessor } from "./infrastructure/sharp-shop-image-processor.js";
+import {
+  AdminShopImageController,
+  PublicShopImageController,
+  VendorShopImageController,
+} from "./interface/shop-image.controller.js";
 import { VendorsPersonalData } from "./infrastructure/vendors-personal-data.js";
 import { CatalogImportService } from "./application/catalog-import.service.js";
 import { CatalogImportController } from "./interface/catalog-import.controller.js";
@@ -68,6 +78,10 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     CatalogImportController,
     ShopController,
     AdminShopController,
+    // Logo et couverture (S9-T12, ADR-0075)
+    VendorShopImageController,
+    AdminShopImageController,
+    PublicShopImageController,
     VendorProductController,
     ModerationController,
     // Fiches communes et offres (S7.5-T02)
@@ -84,6 +98,9 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
     VendorsPersonalData,
     ShopService,
+    ShopImageService,
+    { provide: SHOP_IMAGE_REPOSITORY, useClass: PrismaShopImageRepository },
+    { provide: SHOP_IMAGE_PROCESSOR, useClass: SharpShopImageProcessor },
     VendorProductService,
     CatalogImportService,
     ProductModerationService,

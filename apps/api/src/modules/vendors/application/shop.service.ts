@@ -91,7 +91,7 @@ export class ShopService {
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(RoleService) private readonly roles: Pick<RoleService, "grant" | "revoke">,
     @Inject(VENDORS_RANDOM) private readonly random: VendorsRandom,
-    @Inject(SHOP_LISTING) private readonly listing: ShopListing,
+    @Inject(SHOP_LISTING) private readonly listing: Omit<ShopListing, "setSellerImage">,
   ) {}
 
   /** Demande d'ouverture (ou nouvelle demande après un refus) par le compte connecté. */

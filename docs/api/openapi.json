@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API Kemdia",
-    "version": "2.11.0",
+    "version": "2.12.0",
     "description": "API de la plateforme e-commerce Kemdia (Gabon). Montants en FCFA entiers (BR-004), identifiants UUID (BR-042).\n\n- Erreurs : format Problem Details (RFC 9457), message en français, identifiant de requête.\n- Limitation de débit : par adresse IP et par minute ; en cas de dépassement, 429 et en-tête `Retry-After`.\n- Cache : les lectures du catalogue peuvent être gardées 60 s (`Cache-Control`).\n- Erreurs métier : champ `code` stable (ex. `CODE_INVALIDE`), à utiliser plutôt que le texte du message.\n- Rôles (S4-T06) : `client`, `vendor`, `moderator`, `admin`, cumulables ; voir le tag Administration.\n- Limites par compte (S4-T07) : sur chaque route connectée (120/min par défaut), 429 `TROP_DE_REQUETES` + `Retry-After`.\n- Le serveur du site transmet l'adresse du visiteur (`X-Kemdia-Client-IP`), crue seulement avec sa clé interne.\n- Panier (S5-T01) : un panier par compte connecté, revérifié dans le catalogue à chaque réponse ; jamais de prix reçu du site.\n- Commandes (S5-T02) : créées depuis le panier du compte, stock réservé dans la même transaction, idempotentes (`idempotencyKey`).\n- Coupons (S5-T03) : un par commande, sur les articles seulement, utilisation comptée avec la commande et rendue si elle est annulée.\n- Paiements (S5-T04) : Mobile Money en 3 essais au plus ; paiement à la livraison réglé par l'administrateur ; remboursements suivis à la main.\n- Factures (S5-T06) : établies au paiement reçu, avoir à l'annulation, numéros par année sans trou, PDF et e-mail.\n- Notifications de l'opérateur (S5-T05) : signées (HMAC-SHA256, 5 minutes), rejeu ignoré ; bac à sable avec téléphone simulé en local et en démo.\n- Boutiques (S6-T01) : un client demande à ouvrir sa boutique ; un administrateur la valide (rôle vendeur accordé), la refuse ou la suspend.\n- Double authentification (S6-T03) : obligatoire pour les modérateurs et administrateurs sur les routes d'équipe (`DEUX_FACTEURS_A_ACTIVER`, `DEUX_FACTEURS_REQUIS`).\n- Produits des vendeurs (S6-T02) : invisibles jusqu'à leur validation par la modération (BR-003) ; cachés si la boutique est suspendue.\n- Photos des vendeurs (S6-T04) : fichier envoyé tel quel (JPEG, PNG, WebP, 5 Mo), réencodé en WebP sans métadonnées ; publiques seulement pour un produit visible.\n- Commandes des vendeurs (S6-T07) : chaque boutique accepte ou refuse sa part dans les 24 h (BR-013) ; un refus ou l'absence de réponse annule la commande entière.\n- Vitrine (S9-T05) : ventes fermées (`SALES_OPEN`), ni devis ni nouvelle commande (403 `VENTES_FERMEES`) ; tout le reste fonctionne.\n- Données personnelles (S7-T08) : copie JSON, suppression du compte par le titulaire, comptes effacés après 3 ans sans connexion (prévenus 30 jours avant)."
   },
   "servers": [
@@ -7058,6 +7058,652 @@
           },
           "429": {
             "description": "Plus de 30 requêtes par minute, par adresse ou par compte (`TROP_DE_REQUETES`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/shop/images": {
+      "get": {
+        "tags": ["Boutiques"],
+        "summary": "Logo et couverture de sa boutique",
+        "operationId": "getMyShopImages",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Images publiques et proposées",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopImages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`BOUTIQUE_INTROUVABLE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/shop/images/{kind}": {
+      "post": {
+        "tags": ["Boutiques"],
+        "summary": "Proposer un logo ou une couverture",
+        "description": "Corps = le fichier (5 Mo au plus). Réencodé en WebP sans métadonnées. Boutique active seulement. **Publique après l'accord de l'équipe** ; l'ancienne image reste en ligne en attendant. Journalisé (`shop.image_changed`).",
+        "operationId": "proposeShopImage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Image reçue, à examiner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopImages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`BOUTIQUE_INACTIVE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`BOUTIQUE_INTROUVABLE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`IMAGE_TROP_GRANDE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`FORMAT_IMAGE_INVALIDE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`IMAGE_TROP_PETITE` : logo 200 × 200, couverture 800 × 200 au moins",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Plus de 10 envois par minute",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Boutiques"],
+        "summary": "Retirer le logo ou la couverture",
+        "description": "Retire l'image publique et l'image proposée.",
+        "operationId": "removeShopImage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image retirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopImages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Plus de 10 demandes par minute",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/shop/images/{kind}/{slot}": {
+      "get": {
+        "tags": ["Boutiques"],
+        "summary": "Voir son image, publique ou proposée",
+        "operationId": "getMyShopImage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "description": "live : publique ; draft : proposée",
+            "schema": {
+              "type": "string",
+              "enum": ["live", "draft"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'image (WebP)",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Image inchangée (If-None-Match)"
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shop-images": {
+      "get": {
+        "tags": ["Boutiques"],
+        "summary": "Logos et couvertures à examiner",
+        "description": "50 au plus, la plus ancienne d'abord ; boutiques actives seulement.",
+        "operationId": "listPendingShopImages",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Images en attente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingShopImageList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCES_REFUSE` (rôle catalogue ou administrateur requis), `DEUX_FACTEURS_A_ACTIVER` / `DEUX_FACTEURS_REQUIS` (double authentification à activer, ou à confirmer depuis 15 minutes) ou `BOUTIQUE_SUR_SOI_INTERDITE` (sa propre boutique)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Plus de 30 requêtes par minute, par adresse ou par compte (`TROP_DE_REQUETES`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shop-images/{shopId}/{kind}": {
+      "get": {
+        "tags": ["Boutiques"],
+        "summary": "Voir une image proposée",
+        "operationId": "getPendingShopImage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shopId",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant de la boutique",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'image (WebP)",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Image inchangée (If-None-Match)"
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCES_REFUSE` (rôle catalogue ou administrateur requis), `DEUX_FACTEURS_A_ACTIVER` / `DEUX_FACTEURS_REQUIS` (double authentification à activer, ou à confirmer depuis 15 minutes) ou `BOUTIQUE_SUR_SOI_INTERDITE` (sa propre boutique)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Plus de 30 requêtes par minute, par adresse ou par compte (`TROP_DE_REQUETES`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shop-images/{shopId}/{kind}/decision": {
+      "post": {
+        "tags": ["Boutiques"],
+        "summary": "Valider ou refuser une image",
+        "description": "Porte sur la **version vue** : une image changée entre-temps répond 409. Un refus a un motif, montré au vendeur.",
+        "operationId": "decideShopImage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shopId",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant de la boutique",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopImageDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Images encore en attente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingShopImageList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corps mal formé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`SESSION_INVALIDE` : jeton absent, inconnu, expiré ou fermé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCES_REFUSE` (rôle catalogue ou administrateur requis), `DEUX_FACTEURS_A_ACTIVER` / `DEUX_FACTEURS_REQUIS` (double authentification à activer, ou à confirmer depuis 15 minutes) ou `BOUTIQUE_SUR_SOI_INTERDITE` (sa propre boutique)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`IMAGE_BOUTIQUE_MODIFIEE` : changée ou déjà examinée",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`BOUTIQUE_INVALIDE` : motif de 5 à 300 caractères",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Plus de 30 requêtes par minute, par adresse ou par compte (`TROP_DE_REQUETES`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shop-images/{slug}/{kind}": {
+      "get": {
+        "tags": ["Boutiques"],
+        "summary": "Logo ou couverture publics",
+        "description": "Seulement une image validée d'une boutique active ; sinon 404, sans dire pourquoi.",
+        "operationId": "getShopImage",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Adresse de la boutique",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+            "schema": {
+              "type": "string",
+              "enum": ["logo", "cover"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'image (WebP)",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Image inchangée (If-None-Match)"
+          },
+          "404": {
+            "description": "`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -16114,6 +16760,7 @@
               "shop.rejected",
               "shop.suspended",
               "shop.profile_updated",
+              "shop.image_changed",
               "review.published",
               "review.rejected",
               "product.submitted",
@@ -19659,6 +20306,46 @@
         "required": ["received", "duplicate"],
         "additionalProperties": false
       },
+      "PendingShopImageList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shopId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifiant UUID (BR-042)"
+                },
+                "shopName": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["logo", "cover"]
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{16}$"
+                },
+                "submittedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["shopId", "shopName", "kind", "version", "submittedAt"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false,
+        "description": "Images à examiner, la plus ancienne d'abord"
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -19788,6 +20475,8 @@
               "STATUT_KYC_INCOMPATIBLE",
               "KYC_INDISPONIBLE",
               "DOCUMENT_INTROUVABLE",
+              "IMAGE_BOUTIQUE_INTROUVABLE",
+              "IMAGE_BOUTIQUE_MODIFIEE",
               "FICHIER_IMPORT_INVALIDE",
               "IMPORT_EN_COURS",
               "IMPORT_TROP_LONG",
@@ -20322,6 +21011,30 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "Produits en vente (fiches visibles)"
+          },
+          "logoVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change avec le logo ; null : pas de logo"
+          },
+          "coverVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change avec la photo de couverture ; null : aucune"
           }
         },
         "required": [
@@ -20332,7 +21045,9 @@
           "description",
           "official",
           "since",
-          "productCount"
+          "productCount",
+          "logoVersion",
+          "coverVersion"
         ],
         "additionalProperties": false,
         "description": "Boutique publique (annuaire et page de la boutique)"
@@ -21322,6 +22037,147 @@
         "required": ["reason"],
         "additionalProperties": false,
         "description": "Motif d'un refus ou d'une suspension"
+      },
+      "ShopImageDecision": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "const": "approve"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              }
+            },
+            "required": ["decision", "version"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "const": "reject"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 600
+              }
+            },
+            "required": ["decision", "version", "reason"],
+            "additionalProperties": false
+          }
+        ],
+        "description": "Valider, ou refuser avec un motif"
+      },
+      "ShopImages": {
+        "type": "object",
+        "properties": {
+          "logo": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Image publique ; null : aucune"
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$"
+                      },
+                      "reason": {
+                        "description": "Motif du refus ; null : en attente de l'équipe",
+                        "type": ["string", "null"]
+                      },
+                      "submittedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": ["version", "reason", "submittedAt"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Image proposée, pas encore publique"
+              }
+            },
+            "required": ["version", "draft"],
+            "additionalProperties": false
+          },
+          "cover": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Image publique ; null : aucune"
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$"
+                      },
+                      "reason": {
+                        "description": "Motif du refus ; null : en attente de l'équipe",
+                        "type": ["string", "null"]
+                      },
+                      "submittedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": ["version", "reason", "submittedAt"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Image proposée, pas encore publique"
+              }
+            },
+            "required": ["version", "draft"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["logo", "cover"],
+        "additionalProperties": false,
+        "description": "Logo et photo de couverture de sa boutique"
       },
       "ShopProfileRequest": {
         "type": "object",

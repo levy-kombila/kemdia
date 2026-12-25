@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { ShareButtons } from "@/components/product/ShareButtons";
+import { ShopLogo } from "@/components/shops/ShopLogo";
 import { getShop } from "@/lib/catalog";
+import { shopImageSrc } from "@/lib/shop-images";
 import { productCountLabel, sellingSince } from "@/lib/shops";
 import { SITE, shopUrl } from "@/lib/site";
 
@@ -47,29 +49,47 @@ export default async function ShopPage({ params, searchParams }: Props) {
   return (
     <div className="container-page space-y-3 py-4">
       <Breadcrumbs items={[{ label: "Boutiques", href: "/boutiques" }, { label: shop.name }]} />
-      <header className="space-y-2 rounded-xl bg-white px-5 py-4">
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold sm:text-3xl">
-          {shop.name}
-          {shop.official && (
-            <span className="bg-brand-50 text-brand-800 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold">
-              <BadgeCheck className="size-4" aria-hidden /> Boutique officielle
-            </span>
-          )}
-        </h1>
-        <p className="text-ink-500 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-4" aria-hidden />
-            {shop.city}
-            {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
-          </span>
-          <span>{sellingSince(shop.since)}</span>
-          <span>{productCountLabel(shop.productCount)}</span>
-        </p>
-        {shop.description && (
-          <p className="text-ink-700 max-w-3xl whitespace-pre-line text-sm">{shop.description}</p>
+      <header className="overflow-hidden rounded-xl bg-white">
+        {shop.coverVersion && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={shopImageSrc(shop.slug, "cover", shop.coverVersion)}
+            alt=""
+            width={1600}
+            height={400}
+            fetchPriority="high"
+            className="aspect-[4/1] w-full object-cover"
+          />
         )}
-        <div className="flex flex-wrap gap-2 pt-1">
-          <ShareButtons url={shopUrl(shop.slug)} title={`Boutique ${shop.name}`} />
+        <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-start">
+          <ShopLogo shop={shop} className="size-20 rounded-2xl sm:size-24" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+              {shop.name}
+              {shop.official && (
+                <span className="bg-brand-50 text-brand-800 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold">
+                  <BadgeCheck className="size-4" aria-hidden /> Boutique officielle
+                </span>
+              )}
+            </h1>
+            <p className="text-ink-500 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-4" aria-hidden />
+                {shop.city}
+                {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+              </span>
+              <span>{sellingSince(shop.since)}</span>
+              <span>{productCountLabel(shop.productCount)}</span>
+            </p>
+            {shop.description && (
+              <p className="text-ink-700 max-w-3xl whitespace-pre-line text-sm">
+                {shop.description}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <ShareButtons url={shopUrl(shop.slug)} title={`Boutique ${shop.name}`} />
+            </div>
+          </div>
         </div>
       </header>
       <CatalogView

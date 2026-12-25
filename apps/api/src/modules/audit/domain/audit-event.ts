@@ -55,6 +55,8 @@ export const AUDIT_ACTIONS = [
   "shop.suspended",
   /** « Ma boutique » : le vendeur change ville, quartier ou description (détails : city, neighborhood, previousCity, descriptionChanged) — S7.5-T07 */
   "shop.profile_updated",
+  /** Logo ou couverture proposés, validés, refusés ou retirés (détails : name, image, change, sha256, reason) — S9-T12 */
+  "shop.image_changed",
   /** Avis d'un client publié par l'équipe Catalogue (détails : rating) — S8-T01 */
   "review.published",
   /** Avis d'un client refusé par l'équipe Catalogue (détails : rating, reason) — S8-T01 */

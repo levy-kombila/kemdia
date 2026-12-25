@@ -48,6 +48,7 @@ export { MAX_PRICE_FCFA, MAX_STOCK } from "./domain/values.js";
 // Photos (S6-T04)
 export {
   PRODUCT_IMAGE_RULES,
+  checkUpload,
   type ImageSize,
   type ProcessedImage,
 } from "./domain/product-image.js";

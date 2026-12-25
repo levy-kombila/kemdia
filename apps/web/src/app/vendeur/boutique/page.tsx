@@ -2,9 +2,13 @@ import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShopPromotion } from "@/components/vendor/ShopPromotion";
+import { ShopImages } from "@/components/vendor/ShopImages";
 import { ShopProfileForm } from "@/components/vendor/ShopProfileForm";
 import { VendorShell } from "@/components/vendor/VendorShell";
-import { requireActiveVendor } from "@/lib/vendor/vendor";
+import { FormAlert } from "@/components/ui/Field";
+import { first } from "@/lib/search-params";
+import { vendorErrorFromParam, vendorErrorMessage, vendorNotice } from "@/lib/vendor/messages";
+import { requireActiveVendor, vendorApi } from "@/lib/vendor/vendor";
 
 export const metadata: Metadata = { title: "Ma boutique" };
 
@@ -12,10 +16,23 @@ export const metadata: Metadata = { title: "Ma boutique" };
  * « Ma boutique » (S7.5-T07, ADR-0054) : ville, quartier et description, modifiables sans nouvel examen ; lien vers la
  * page publique. Le nom et le mobile ne changent pas ici.
  */
-export default async function VendorShopPage() {
-  const { shop } = await requireActiveVendor("/vendeur/boutique");
+export default async function VendorShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const { shop, token } = await requireActiveVendor("/vendeur/boutique");
+  const images = await vendorApi().shopImages(token);
   return (
-    <VendorShell section="boutique" menu title="Ma boutique" crumbs={[{ label: "Ma boutique" }]}>
+    <VendorShell
+      section="boutique"
+      menu
+      title="Ma boutique"
+      crumbs={[{ label: "Ma boutique" }]}
+      notice={vendorNotice(first(params.ok))}
+      error={vendorErrorFromParam(first(params.erreur))}
+    >
       <section className="space-y-2 rounded-xl bg-white p-5 text-sm">
         <p>
           <strong className="text-base">{shop.name}</strong>
@@ -30,6 +47,11 @@ export default async function VendorShopPage() {
           Voir ma page publique <ExternalLink className="size-4" aria-hidden />
         </Link>
       </section>
+      {images.ok ? (
+        <ShopImages images={images.data} />
+      ) : (
+        <FormAlert>{vendorErrorMessage(images.code)}</FormAlert>
+      )}
       <ShopPromotion name={shop.name} slug={shop.slug} />
       <ShopProfileForm
         initial={{

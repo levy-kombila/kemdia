@@ -15,6 +15,8 @@ const shop = (slug: string, productCount: number): PublicShop => ({
   official: false,
   since: "2026-12-25T00:00:00.000Z",
   productCount,
+  logoVersion: null,
+  coverVersion: null,
 });
 
 it("accueil : seulement les boutiques qui ont un produit (S9-T11)", async () => {

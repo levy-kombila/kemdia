@@ -11,6 +11,7 @@ import {
   OTP_CODE_PATTERN,
   STAFF_LIMITS,
   SHIPPING_LIMITS,
+  SHOP_IMAGE_KINDS,
   SHOP_LIMITS,
   VENDOR_PRODUCT_LIMITS,
 } from "@kemdia/contracts/constants";
@@ -177,6 +178,31 @@ export async function decideShopAction(form: FormData): Promise<never> {
   const result = await staffApi().decideShop(token, shopId, decision, reason);
   if (!result.ok) return afterFailure(token, result, page);
   redirect(`${page}?ok=${SHOP_NOTICES[decision]}`);
+}
+
+/** Valider ou refuser le logo ou la couverture VUS (`version`) d'une boutique (S9-T12). */
+export async function decideShopImageAction(form: FormData): Promise<never> {
+  const page = "/equipe/boutiques";
+  const shopId = field(form, "shopId", 36);
+  const kind = SHOP_IMAGE_KINDS.find((k) => k === form.get("kind"));
+  const version = field(form, "version", 16);
+  const approve = form.get("decision") === "approve";
+  if (!shopId || !UUID.test(shopId) || !kind || !version || !/^[0-9a-f]{16}$/.test(version))
+    redirect(page);
+  const token = await sessionToken();
+  if (!token) redirect(`/connexion?retour=${encodeURIComponent(page)}`);
+  const reason = field(form, "reason", SHOP_LIMITS.reasonMax * 2)?.trim() ?? "";
+  if (!approve && (reason.length < SHOP_LIMITS.reasonMin || reason.length > SHOP_LIMITS.reasonMax))
+    redirect(`${page}?erreur=BOUTIQUE_INVALIDE`);
+  const result = await staffApi().decideShopImage(
+    token,
+    shopId,
+    kind,
+    approve ? { decision: "approve", version } : { decision: "reject", version, reason },
+  );
+  if (!result.ok) return afterFailure(token, result, page);
+  const notice: StaffNotice = approve ? "image-boutique-validee" : "image-boutique-refusee";
+  redirect(`${page}?ok=${notice}`);
 }
 
 const PRODUCT_DECISIONS = ["approve", "reject"] as const;

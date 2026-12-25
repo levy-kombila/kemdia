@@ -404,6 +404,8 @@ export const SELLER_DIRECTORY = Symbol("SellerDirectory");
 export interface SellerDirectory {
   /** Crée ou met à jour la copie ; `since` n'est retenu qu'à la création (première validation). */
   save(shopId: string, seller: SellerProfile): Promise<void>;
+  /** Version publique du logo ou de la couverture (S9-T12) ; `null` : aucune. */
+  setImage(shopId: string, kind: "logo" | "cover", version: string | null): Promise<void>;
 }
 
 export const PUBLIC_SHOPS = Symbol("PublicShops");
@@ -412,6 +414,9 @@ export const PUBLIC_SHOPS = Symbol("PublicShops");
 export interface PublicShop extends SellerProfile {
   shopId: string;
   productCount: number;
+  /** Logo et couverture validés (S9-T12) ; `null` : aucun */
+  logoVersion: string | null;
+  coverVersion: string | null;
 }
 
 /** Boutique proposée pendant la frappe (S8-T05) : de quoi afficher la ligne, rien de plus. */

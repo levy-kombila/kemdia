@@ -8,7 +8,10 @@ import {
   PRODUCT_IMAGE_LIMITS,
   ProblemDetailsSchema,
   SESSION_TOKEN_PATTERN,
+  ShopImagesSchema,
   ShopSchema,
+  type ShopImageKind,
+  type ShopImages,
   VENDOR_ERROR_CODES,
   ListingCorrectionSchema,
   VendorKycSchema,
@@ -187,6 +190,39 @@ export function createVendorApi(options: VendorApiOptions) {
       return { ok: false, code: "INDISPONIBLE" };
     }
     return { ok: true, data: parsed.data };
+  }
+
+  /** Image du vendeur connecté ; `path` : déjà vérifié. Seulement un WebP vérifié de 2 Mo au plus. */
+  async function fetchImage(token: string, path: string): Promise<VendorImageResult> {
+    if (!SESSION_TOKEN_PATTERN.test(token)) return { status: 404 };
+    let response: Response;
+    try {
+      response = await doFetch(`${options.url}/api/v1${path}`, {
+        headers: await headersFor(token, "image/webp"),
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(options.timeoutMs),
+      });
+    } catch {
+      log.error("vendeur", "aperçu de photo : API injoignable");
+      return { status: 503 };
+    }
+    if ([401, 403, 404].includes(response.status)) {
+      await response.body?.cancel().catch(() => undefined);
+      return { status: 404 };
+    }
+    const type = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+    if (response.status !== 200 || type !== "image/webp") {
+      await response.body?.cancel().catch(() => undefined);
+      log.error("vendeur", `aperçu de photo : statut ${response.status}`);
+      return { status: 503 };
+    }
+    const bytes = await readAtMost(response, PRODUCT_IMAGE_LIMITS.maxStoredBytes).catch(() => null);
+    if (!bytes || !isWebp(bytes)) {
+      log.error("vendeur", "aperçu de photo : fichier non conforme");
+      return { status: 503 };
+    }
+    return { status: 200, bytes };
   }
 
   const missing = <T>(): Promise<VendorResult<T>> =>
@@ -399,40 +435,31 @@ export function createVendorApi(options: VendorApiOptions) {
     submitKyc: (token: string): Promise<VendorResult<VendorKyc>> =>
       call("POST", "/vendors/kyc/submit", token, VendorKycSchema),
     /** Aperçu d'une photo de SON produit (quel que soit le statut) : seulement un WebP vérifié de 2 Mo au plus. */
-    async image(token: string, productId: string, imageId: string): Promise<VendorImageResult> {
+    image(token: string, productId: string, imageId: string): Promise<VendorImageResult> {
       const path = productPath(productId);
-      if (!path || !isUuid(imageId) || !SESSION_TOKEN_PATTERN.test(token)) return { status: 404 };
-      let response: Response;
-      try {
-        response = await doFetch(`${options.url}/api/v1${path}/images/${imageId.toLowerCase()}`, {
-          headers: await headersFor(token, "image/webp"),
-          cache: "no-store",
-          redirect: "error",
-          signal: AbortSignal.timeout(options.timeoutMs),
-        });
-      } catch {
-        log.error("vendeur", "aperçu de photo : API injoignable");
-        return { status: 503 };
-      }
-      if ([401, 403, 404].includes(response.status)) {
-        await response.body?.cancel().catch(() => undefined);
-        return { status: 404 };
-      }
-      const type = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
-      if (response.status !== 200 || type !== "image/webp") {
-        await response.body?.cancel().catch(() => undefined);
-        log.error("vendeur", `aperçu de photo : statut ${response.status}`);
-        return { status: 503 };
-      }
-      const bytes = await readAtMost(response, PRODUCT_IMAGE_LIMITS.maxStoredBytes).catch(
-        () => null,
-      );
-      if (!bytes || !isWebp(bytes)) {
-        log.error("vendeur", "aperçu de photo : fichier non conforme");
-        return { status: 503 };
-      }
-      return { status: 200, bytes };
+      return path && isUuid(imageId)
+        ? fetchImage(token, `${path}/images/${imageId.toLowerCase()}`)
+        : Promise.resolve({ status: 404 });
     },
+
+    // --- Logo et couverture (S9-T12, ADR-0075) ---
+    shopImages: (token: string): Promise<VendorResult<ShopImages>> =>
+      call("GET", "/vendors/shop/images", token, ShopImagesSchema),
+    proposeShopImage: (
+      token: string,
+      kind: ShopImageKind,
+      bytes: Uint8Array<ArrayBuffer>,
+      type: UploadType,
+    ): Promise<VendorResult<ShopImages>> =>
+      call("POST", `/vendors/shop/images/${kind}`, token, ShopImagesSchema, { bytes, type }),
+    removeShopImage: (token: string, kind: ShopImageKind): Promise<VendorResult<ShopImages>> =>
+      call("DELETE", `/vendors/shop/images/${kind}`, token, ShopImagesSchema),
+    /** Son image, publique (`live`) ou proposée (`draft`). */
+    shopImage: (
+      token: string,
+      kind: ShopImageKind,
+      slot: "live" | "draft",
+    ): Promise<VendorImageResult> => fetchImage(token, `/vendors/shop/images/${kind}/${slot}`),
   };
 }
 

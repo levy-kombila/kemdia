@@ -18,7 +18,7 @@ const CACHE_PUBLIC = "public, max-age=60, stale-while-revalidate=300";
 export function sendImage(
   req: Request,
   res: Response,
-  image: StoredImage,
+  image: Pick<StoredImage, "bytes" | "sha256">,
   size: ImageSize,
   cacheControl: string,
 ): void {

@@ -64,6 +64,7 @@ import {
   SIGNUP_TICKET_PATTERN,
   SLUG_PATTERN,
   SHOP_KINDS,
+  SHOP_IMAGE_KINDS,
   SHOP_LIMITS,
   SHIPMENT_STATUSES,
   SHIPPING_LIMITS,
@@ -1596,6 +1597,8 @@ export const ShopProfileRequestSchema = z
   .meta({ id: "ShopProfileRequest", description: "Ville, quartier et description de sa boutique" });
 export type ShopProfileRequest = z.infer<typeof ShopProfileRequestSchema>;
 
+const shopImageVersion = z.string().regex(AVATAR_VERSION_PATTERN);
+
 /** Boutique vue par tout le monde (S7.5-T07) : ni téléphone, ni propriétaire, ni identifiant interne. */
 export const PublicShopSchema = z
   .object({
@@ -1607,6 +1610,10 @@ export const PublicShopSchema = z
     official: z.boolean().describe("Boutique Kemdia (« Boutique officielle »)"),
     since: z.iso.datetime().describe("Vend sur Kemdia depuis (première validation)"),
     productCount: z.int().nonnegative().describe("Produits en vente (fiches visibles)"),
+    logoVersion: shopImageVersion.nullable().describe("Change avec le logo ; null : pas de logo"),
+    coverVersion: shopImageVersion
+      .nullable()
+      .describe("Change avec la photo de couverture ; null : aucune"),
   })
   .meta({ id: "PublicShop", description: "Boutique publique (annuaire et page de la boutique)" });
 export type PublicShop = z.infer<typeof PublicShopSchema>;
@@ -1670,6 +1677,64 @@ export const ShopDecisionReasonSchema = z
   })
   .meta({ id: "ShopDecisionReason", description: "Motif d'un refus ou d'une suspension" });
 export type ShopDecisionReason = z.infer<typeof ShopDecisionReasonSchema>;
+
+// --- Logo et couverture d'une boutique (S9-T12, ADR-0075) ---
+
+const shopImageKind = z.enum(SHOP_IMAGE_KINDS);
+const myShopImage = z.object({
+  version: shopImageVersion.nullable().describe("Image publique ; null : aucune"),
+  draft: z
+    .object({
+      version: shopImageVersion,
+      reason: z.string().nullable().describe("Motif du refus ; null : en attente de l'équipe"),
+      submittedAt: z.iso.datetime(),
+    })
+    .nullable()
+    .describe("Image proposée, pas encore publique"),
+});
+export const ShopImagesSchema = z
+  .object({ logo: myShopImage, cover: myShopImage })
+  .meta({ id: "ShopImages", description: "Logo et photo de couverture de sa boutique" });
+export type ShopImages = z.infer<typeof ShopImagesSchema>;
+
+export const PendingShopImageListSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        shopId: uuid,
+        shopName: z.string(),
+        kind: shopImageKind,
+        version: shopImageVersion,
+        submittedAt: z.iso.datetime(),
+      }),
+    ),
+  })
+  .meta({ id: "PendingShopImageList", description: "Images à examiner, la plus ancienne d'abord" });
+export type PendingShopImageList = z.infer<typeof PendingShopImageListSchema>;
+
+/** Décision sur la version VUE : une image changée entre-temps n'est jamais validée par erreur. */
+export const ShopImageDecisionSchema = z
+  .discriminatedUnion("decision", [
+    z.strictObject({ decision: z.literal("approve"), version: shopImageVersion }),
+    z.strictObject({
+      decision: z.literal("reject"),
+      version: shopImageVersion,
+      reason: z.string().max(SHOP_LIMITS.reasonMax * 2),
+    }),
+  ])
+  .meta({ id: "ShopImageDecision", description: "Valider, ou refuser avec un motif" });
+export type ShopImageDecision = z.infer<typeof ShopImageDecisionSchema>;
+
+export const ShopImageKindParamsSchema = z.strictObject({ kind: shopImageKind });
+export const MyShopImageParamsSchema = z.strictObject({
+  kind: shopImageKind,
+  slot: z.enum(["live", "draft"]),
+});
+export const AdminShopImageParamsSchema = z.strictObject({
+  shopId: uuidInput,
+  kind: shopImageKind,
+});
+export const PublicShopImageParamsSchema = z.strictObject({ slug, kind: shopImageKind });
 
 // --- Produits des vendeurs et modération (S6-T02, ADR-0033) ---
 

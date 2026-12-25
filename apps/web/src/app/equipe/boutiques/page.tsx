@@ -2,12 +2,13 @@ import { ChevronRight, Store } from "lucide-react";
 import { SHOP_STATUSES, type ShopStatus } from "@kemdia/contracts/constants";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PendingShopImages } from "@/components/staff/PendingShopImages";
 import { StaffShell, StatusBadge } from "@/components/staff/StaffShell";
 import { FormAlert } from "@/components/ui/Field";
 import { formatDateTime } from "@/lib/format";
 import { first } from "@/lib/search-params";
 import { CURSOR, SHOP_STATUS } from "@/lib/staff/labels";
-import { staffErrorMessage } from "@/lib/staff/messages";
+import { staffErrorFromParam, staffErrorMessage, staffNotice } from "@/lib/staff/messages";
 import { requireVerifiedStaff, staffApi } from "@/lib/staff/staff";
 import { cn } from "@/lib/cn";
 
@@ -29,7 +30,10 @@ export default async function ShopsPage({
     status === "pending" ? "/equipe/boutiques" : `/equipe/boutiques?statut=${status}`,
     "catalog",
   );
-  const result = await staffApi().shops(token, { status, after, limit: PAGE_SIZE });
+  const [result, images] = await Promise.all([
+    staffApi().shops(token, { status, after, limit: PAGE_SIZE }),
+    staffApi().pendingShopImages(token),
+  ]);
 
   return (
     <StaffShell
@@ -37,7 +41,14 @@ export default async function ShopsPage({
       roles={account.roles}
       title="Boutiques"
       crumbs={[{ label: "Boutiques" }]}
+      notice={staffNotice(first(params.ok))}
+      error={staffErrorFromParam(first(params.erreur))}
     >
+      {images.ok ? (
+        <PendingShopImages items={images.data.items} />
+      ) : (
+        <FormAlert>{staffErrorMessage(images.code)}</FormAlert>
+      )}
       <nav aria-label="Statut des boutiques" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <ul className="flex gap-2">
           {SHOP_STATUSES.map((s) => (

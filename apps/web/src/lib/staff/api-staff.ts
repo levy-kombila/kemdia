@@ -3,6 +3,11 @@ import {
   CatalogImportReportSchema,
   type CatalogImportMode,
   type CatalogImportReport,
+  PendingShopImageListSchema,
+  SHOP_IMAGE_LIMITS,
+  type PendingShopImageList,
+  type ShopImageDecision,
+  type ShopImageKind,
   AdminBannerListSchema,
   AdminBannerSchema,
   BANNER_ERROR_CODES,
@@ -686,6 +691,38 @@ export function createStaffApi(options: StaffApiOptions) {
             "image de publicité",
           )
         : Promise.resolve({ status: 404 });
+    },
+
+    // --- Logos et couvertures des boutiques (S9-T12, équipe Catalogue) ---
+    pendingShopImages: (token: string): Promise<StaffResult<PendingShopImageList>> =>
+      call("GET", "/admin/shop-images", token, PendingShopImageListSchema),
+    shopImage: (token: string, shopId: string, kind: ShopImageKind): Promise<StaffImageResult> => {
+      const shop = id(shopId);
+      return shop
+        ? fetchImage(
+            token,
+            `/admin/shop-images/${shop}/${kind}`,
+            SHOP_IMAGE_LIMITS.maxStoredBytes,
+            "image de boutique",
+          )
+        : Promise.resolve({ status: 404 });
+    },
+    decideShopImage: (
+      token: string,
+      shopId: string,
+      kind: ShopImageKind,
+      decision: ShopImageDecision,
+    ): Promise<StaffResult<PendingShopImageList>> => {
+      const shop = id(shopId);
+      return shop
+        ? call(
+            "POST",
+            `/admin/shop-images/${shop}/${kind}/decision`,
+            token,
+            PendingShopImageListSchema,
+            decision,
+          )
+        : Promise.resolve(notFound("IMAGE_BOUTIQUE_INTROUVABLE"));
     },
 
     // --- Modération des produits (S6-T02, modérateurs et administrateurs) ---
