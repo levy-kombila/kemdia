@@ -13,8 +13,8 @@ const BORDER = 2;
  * lisible sur un écran un peu sale ou mal éclairé. Le tracé n'est jamais du HTML : il va dans l'attribut `d` d'un
  * `<path>` rendu par React, sans `dangerouslySetInnerHTML`.
  */
-export function qrDrawing(text: string): QrDrawing {
-  const qr = encode(text, { ecc: "M", border: BORDER });
+export function qrDrawing(text: string, border = BORDER): QrDrawing {
+  const qr = encode(text, { ecc: "M", border });
   const parts: string[] = [];
   qr.data.forEach((row, y) => {
     let x = 0;

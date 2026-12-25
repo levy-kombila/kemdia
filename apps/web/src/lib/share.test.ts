@@ -12,4 +12,8 @@ describe("whatsappShareUrl", () => {
     );
     expect(link).not.toContain("&utm");
   });
+  it("sans prix (page d'une boutique, S9-T11)", () => {
+    const link = whatsappShareUrl("https://kemdia.com/boutique/m-shop", "Boutique M-shop");
+    expect(decodeURIComponent(link)).toContain("Boutique M-shop sur Kemdia 👉 https://kemdia.com/");
+  });
 });

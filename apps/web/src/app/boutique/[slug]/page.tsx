@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { CatalogView } from "@/components/catalog/CatalogView";
+import { ShareButtons } from "@/components/product/ShareButtons";
 import { getShop } from "@/lib/catalog";
 import { productCountLabel, sellingSince } from "@/lib/shops";
+import { SITE, shopUrl } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,10 +16,21 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shop = await getShop((await params).slug);
   if (!shop) return { title: "Boutique introuvable" };
+  const title = `${shop.name} — boutique à ${shop.city}`;
+  const description = shop.description.slice(0, 160) || `Les produits de ${shop.name} sur Kemdia.`;
   return {
-    title: `${shop.name} — boutique à ${shop.city}`,
-    description: shop.description.slice(0, 160) || `Les produits de ${shop.name} sur Kemdia.`,
+    title,
+    description,
     alternates: { canonical: `/boutique/${shop.slug}` },
+    // Aperçu du lien partagé par le vendeur (WhatsApp, Facebook)
+    openGraph: {
+      type: "website",
+      url: `/boutique/${shop.slug}`,
+      title,
+      description,
+      siteName: SITE.name,
+      locale: SITE.locale,
+    },
   };
 }
 
@@ -55,6 +68,9 @@ export default async function ShopPage({ params, searchParams }: Props) {
         {shop.description && (
           <p className="text-ink-700 max-w-3xl whitespace-pre-line text-sm">{shop.description}</p>
         )}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <ShareButtons url={shopUrl(shop.slug)} title={`Boutique ${shop.name}`} />
+        </div>
       </header>
       <CatalogView
         basePath={`/boutique/${shop.slug}`}

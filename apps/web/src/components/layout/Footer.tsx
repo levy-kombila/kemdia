@@ -11,6 +11,7 @@ import {
   Store,
   Truck,
 } from "lucide-react";
+import { ALL_SHOPS_HREF } from "@/lib/shops";
 import Link from "next/link";
 import { ReportProblemLink } from "@/components/feedback/ReportProblemLink";
 import { HydrateWhenVisible } from "@/components/ui/HydrateWhenVisible";
@@ -99,11 +100,18 @@ export function Footer() {
                   </li>
                 ))}
                 {col.title === "À propos" && (
-                  <li>
-                    <Link href="/vendre" className="hover:text-white">
-                      Vendre sur Kemdia
-                    </Link>
-                  </li>
+                  <>
+                    <li>
+                      <Link prefetch={false} href={ALL_SHOPS_HREF} className="hover:text-white">
+                        Toutes les boutiques
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/vendre" className="hover:text-white">
+                        Vendre sur Kemdia
+                      </Link>
+                    </li>
+                  </>
                 )}
               </ul>
             </div>

@@ -2,5 +2,7 @@
 *.jpg binary
 *.png binary
 *.webp binary
+*.woff binary
+*.woff2 binary
 # Scripts Windows PowerShell (S6-T00) : fins de ligne Windows, ouverts tels quels dans le Bloc-notes
 *.ps1 text eol=crlf

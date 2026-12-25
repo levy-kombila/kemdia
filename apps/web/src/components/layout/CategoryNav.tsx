@@ -1,11 +1,22 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Headset, LayoutGrid, Menu, Tag, X, Zap } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Headset,
+  LayoutGrid,
+  Menu,
+  Store,
+  Tag,
+  X,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { cn } from "@/lib/cn";
+import { ALL_SHOPS_HREF } from "@/lib/shops";
 
 export type NavCategory = { name: string; slug: string; icon: string; children: NavCategory[] };
 
@@ -84,6 +95,19 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
         </button>
 
         <ul className="scrollbar-none flex flex-1 items-center gap-1 overflow-x-auto whitespace-nowrap text-sm">
+          {/* Annuaire des boutiques (S9-T11) : en premier, visible aussi sur téléphone */}
+          <li>
+            <Link
+              prefetch={false}
+              href={ALL_SHOPS_HREF}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10 hover:text-white",
+                pathname === "/boutiques" && "bg-white/10 text-white",
+              )}
+            >
+              <Store className="text-accent-400 size-4" aria-hidden /> Boutiques
+            </Link>
+          </li>
           {tree.map((c) => (
             <li key={c.slug} className="hidden lg:block">
               <Link
@@ -229,6 +253,14 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto py-2">
+              <Link
+                prefetch={false}
+                href={ALL_SHOPS_HREF}
+                onClick={() => setDrawerOpen(false)}
+                className="border-ink-100 flex items-center gap-3 border-b px-4 py-3 font-medium"
+              >
+                <Store className="text-brand-600 size-5" aria-hidden /> Toutes les boutiques
+              </Link>
               {tree.map((c) => (
                 <details key={c.slug} className="border-ink-100 group border-b">
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-medium">

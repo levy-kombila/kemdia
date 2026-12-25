@@ -189,6 +189,17 @@ export async function getCategoryTiles(): Promise<CategoryTile[]> {
     .filter((t) => t.products.length === 4);
 }
 
+/** Boutiques à signaler à Google (S9-T11) : avec au moins un produit, sinon la page est vide. */
+export async function getSitemapShops(): Promise<string[]> {
+  const slugs: string[] = [];
+  for (let page = 1, totalPages = 1; page <= totalPages; page++) {
+    const result = await getShops({ page });
+    totalPages = Math.min(result.totalPages, 50);
+    slugs.push(...result.items.filter((s) => s.productCount > 0).map((s) => s.slug));
+  }
+  return slugs;
+}
+
 /** Toutes les adresses de catégories et de produits (plan du site). */
 export async function getSitemapSlugs(): Promise<{ categories: string[]; products: string[] }> {
   const flatten = (nodes: CategoryNode[]): string[] =>

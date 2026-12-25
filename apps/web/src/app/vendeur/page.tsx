@@ -164,6 +164,10 @@ export default async function VendorHomePage({
         {shop.neighborhood ? ` — ${shop.neighborhood}` : ""} ·{" "}
         <Link href={`/boutique/${shop.slug}`} className="text-brand-700 underline">
           Voir ma page publique
+        </Link>{" "}
+        ·{" "}
+        <Link href="/vendeur/boutique#partager" className="text-brand-700 underline">
+          Partager ma boutique
         </Link>
       </p>
       {!page.ok && (

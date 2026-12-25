@@ -52,6 +52,7 @@
 | **4.41** | 2026-12-25 | S9     | Publicités de l'accueil (ADR-0070) : §3.44 (nouvelle), module et schéma `marketing`, contrat 2.11.0                                                                                                                                                                                                                                                                           |
 | **4.42** | 2026-12-25 | S9     | Publicités : supporter une coupure du site (ADR-0071) : §3.45 (nouvelle) nouveaux essais, saisie gardée, relais des photos                                                                                                                                                                                                                                                    |
 | **4.43** | 2026-12-25 | S9     | Publicités en pleine largeur, à une adresse que les bloqueurs laissent passer (ADR-0072) : §3.46 (nouvelle)                                                                                                                                                                                                                                                                   |
+| **4.44** | 2026-12-25 | S9     | Boutiques visibles et partageables (ADR-0073) : §3.47 (nouvelle), aperçus avec les photos des vendeurs                                                                                                                                                                                                                                                                        |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1383,6 +1384,14 @@ Décision : [ADR-0072](adr/0072-publicites-pleine-largeur.md). La page de l'équ
 `/equipe/a-la-une` (l'ancienne redirige). Accueil : `TopBanners` affiche les publicités sur toute la largeur, au-dessus de
 `Hero`, qui garde ses bannières habituelles ; `BannerDecor` dessine chaque événement. Le test `app/adresses.test.ts`
 refuse tout dossier de page dont le nom ressemble à une adresse de publicité.
+
+### 3.47 Boutiques visibles et partageables (S9-T11)
+
+Décision : [ADR-0073](adr/0073-boutiques-visibles.md). L'annuaire `/boutiques` (§ S7.5-T07) est relié au menu, au pied de
+page et à la section « Nos boutiques » de l'accueil (celles qui ont un produit). `ShopPromotion` donne au vendeur son
+lien, WhatsApp et un QR code dessiné par le serveur. `boutique/[slug]/opengraph-image.tsx` fait l'aperçu du lien ;
+`lib/og-image.ts` lit les photos des vendeurs dans l'API et la police dans `public/fonts`. Pages des boutiques dans le
+plan du site.
 
 ## 4. Choix technologiques
 
