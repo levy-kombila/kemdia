@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShopPromotion } from "@/components/vendor/ShopPromotion";
 import { ShopProfileForm } from "@/components/vendor/ShopProfileForm";
 import { VendorShell } from "@/components/vendor/VendorShell";
 import { requireActiveVendor } from "@/lib/vendor/vendor";
@@ -29,6 +30,7 @@ export default async function VendorShopPage() {
           Voir ma page publique <ExternalLink className="size-4" aria-hidden />
         </Link>
       </section>
+      <ShopPromotion name={shop.name} slug={shop.slug} />
       <ShopProfileForm
         initial={{
           city: shop.city,

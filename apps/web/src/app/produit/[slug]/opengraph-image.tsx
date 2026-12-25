@@ -2,7 +2,7 @@ import { salesOpen } from "@/lib/sales";
 import { ImageResponse } from "next/og";
 import { getProduct } from "@/lib/catalog";
 import { discountPercent } from "@/lib/format";
-import { ogAmount, ogFonts, publicImageAsPng } from "@/lib/og-image";
+import { ogAmount, ogFonts, previewResponse, publicImageAsPng } from "@/lib/og-image";
 
 // Aperçu affiché quand on partage un produit sur WhatsApp, Facebook… (1200 × 630, format recommandé)
 export const size = { width: 1200, height: 630 };
@@ -10,14 +10,20 @@ export const contentType = "image/png";
 export const alt = "Produit Kemdia : photo et prix";
 
 // Généré à la demande (le catalogue n'est jamais lu pendant la construction, S3-T05).
-// WhatsApp et Facebook gardent l'aperçu en cache de leur côté : il n'est calculé qu'au premier partage.
+// WhatsApp et Facebook gardent l'aperçu de leur côté ; le site le garde 5 minutes (previewResponse, S9-T11).
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const product = await getProduct((await params).slug);
-  const photo = await publicImageAsPng(product?.images[0], 520);
-  const discount = product ? discountPercent(product.price, product.compareAtPrice) : null;
-  const title = product?.title ?? "Kemdia";
-  const amount = product ? ogAmount(product.price) : "";
+  const { slug } = await params;
+  return previewResponse(`produit/${slug}`, () => draw(slug));
+}
+
+async function draw(slug: string) {
+  const product = await getProduct(slug);
+  if (!product) return null;
+  const photo = await publicImageAsPng(product.images[0], 520);
+  const discount = discountPercent(product.price, product.compareAtPrice);
+  const { title } = product;
+  const amount = ogAmount(product.price);
 
   return new ImageResponse(
     <div
@@ -98,15 +104,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         >
           {title}
         </div>
-        {product && (
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 28 }}>
-            <span style={{ fontSize: 84, fontWeight: 800, color: "#14181e", letterSpacing: -2 }}>
-              {amount}
-            </span>
-            <span style={{ fontSize: 34, fontWeight: 600, color: "#14181e" }}>FCFA</span>
-          </div>
-        )}
-        {product?.compareAtPrice && product.compareAtPrice > product.price && (
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 28 }}>
+          <span style={{ fontSize: 84, fontWeight: 800, color: "#14181e", letterSpacing: -2 }}>
+            {amount}
+          </span>
+          <span style={{ fontSize: 34, fontWeight: 600, color: "#14181e" }}>FCFA</span>
+        </div>
+        {product.compareAtPrice && product.compareAtPrice > product.price && (
           <div
             style={{
               display: "flex",

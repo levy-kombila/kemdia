@@ -7,6 +7,7 @@ import { productCountLabel } from "@/lib/shops";
 export function ShopCard({ shop }: { shop: PublicShop }) {
   return (
     <Link
+      prefetch={false}
       href={`/boutique/${shop.slug}`}
       className="hover:ring-brand-100 flex h-full flex-col gap-2 rounded-xl bg-white p-4 transition hover:ring-4"
     >

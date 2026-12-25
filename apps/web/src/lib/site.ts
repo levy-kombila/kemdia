@@ -56,3 +56,6 @@ export const INFO_PAGES = {
 } as const;
 
 export type InfoSlug = keyof typeof INFO_PAGES;
+
+/** Adresse publique d'une boutique, à partager (S9-T11). */
+export const shopUrl = (slug: string): string => `${siteUrl()}/boutique/${slug}`;

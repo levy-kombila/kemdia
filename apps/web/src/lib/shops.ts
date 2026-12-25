@@ -39,6 +39,9 @@ export function shopsHref(filters: ShopFilters): string {
   return `/boutiques?${params.toString()}`;
 }
 
+/** Annuaire complet : sans « ville= », la ville choisie pour la livraison limiterait la liste (S9-T11). */
+export const ALL_SHOPS_HREF = "/boutiques?ville=";
+
 const monthYear = new Intl.DateTimeFormat("fr-FR", {
   month: "long",
   year: "numeric",

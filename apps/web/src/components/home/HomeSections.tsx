@@ -5,11 +5,14 @@ import { HydrateWhenVisible } from "@/components/ui/HydrateWhenVisible";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductRail, RailItem } from "@/components/product/ProductRail";
+import { ShopCard } from "@/components/shops/ShopCard";
+import { ALL_SHOPS_HREF } from "@/lib/shops";
 import {
   getBestsellers,
   getCategoryTiles,
   getFeaturedProducts,
   getNewProducts,
+  getShops,
   listProducts,
 } from "@/lib/catalog";
 
@@ -50,6 +53,26 @@ function RailSection({
 
 async function TilesSection() {
   return <CategoryTiles tiles={await getCategoryTiles()} />;
+}
+
+/** Boutiques à visiter (S9-T11) : celles qui ont au moins un produit en vente ; aucune, ou panne : pas de section. */
+export async function ShopsSection() {
+  // Facultative : sa panne (déjà au journal) ne doit pas remplacer l'accueil par la page d'erreur
+  const page = await getShops({}).catch(() => null);
+  const shops = (page?.items ?? []).filter((shop) => shop.productCount > 0).slice(0, 6);
+  if (shops.length === 0) return null;
+  return (
+    <section aria-labelledby="boutiques">
+      <SectionHeader id="boutiques" title="Nos boutiques" href={ALL_SHOPS_HREF} />
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+        {shops.map((shop, i) => (
+          <li key={shop.slug} className={i > 2 ? "hidden sm:block" : undefined}>
+            <ShopCard shop={shop} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 async function BestsellersSection() {
@@ -156,6 +179,11 @@ export function HomeBelowFold() {
       <Deferred height="42rem">
         <Suspense fallback={<Placeholder className="h-[42rem] sm:h-[34rem] xl:h-[20rem]" />}>
           <TilesSection />
+        </Suspense>
+      </Deferred>
+      <Deferred height="30rem">
+        <Suspense fallback={<Placeholder className="h-[30rem] lg:h-[22rem]" />}>
+          <ShopsSection />
         </Suspense>
       </Deferred>
       <Deferred height={RAIL}>

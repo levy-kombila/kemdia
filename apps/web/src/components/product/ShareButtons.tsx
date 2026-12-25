@@ -17,7 +17,16 @@ function WhatsAppIcon() {
 const noop = () => () => {};
 
 /** Partage : WhatsApp (canal n° 1 au Gabon), partage natif du téléphone, ou copie du lien. */
-export function ShareButtons({ url, title, price }: { url: string; title: string; price: number }) {
+export function ShareButtons({
+  url,
+  title,
+  price,
+}: {
+  url: string;
+  title: string;
+  /** Vide pour la page d'une boutique (S9-T11) */
+  price?: number;
+}) {
   const { notify } = useToast();
   // Partage natif du téléphone disponible ? (faux côté serveur, vérifié dans le navigateur)
   const canShare = useSyncExternalStore(
