@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BANNER_STATE_LABELS } from "@kemdia/contracts/constants";
-import { BannerSlide } from "@/components/home/BannerSlide";
+import { BannerSlide, WIDE_SLIDE } from "@/components/home/BannerSlide";
 import { BannerForm } from "@/components/staff/BannerForm";
 import { BannerImageUpload } from "@/components/staff/BannerImageUpload";
 import { StaffShell } from "@/components/staff/StaffShell";
@@ -28,7 +28,7 @@ export default async function BannerPage({
   const bannerId = (await params).bannerId.toLowerCase();
   if (!isUuid(bannerId)) notFound();
   const query = await searchParams;
-  const page = `/equipe/publicites/${bannerId}`;
+  const page = `/equipe/a-la-une/${bannerId}`;
   const { account, token } = await requireVerifiedStaff(page, "catalog");
   const list = await staffApi().banners(token);
   const banner = list.ok ? list.data.items.find((b) => b.id === bannerId) : undefined;
@@ -41,7 +41,7 @@ export default async function BannerPage({
       roles={account.roles}
       title={banner?.title ?? "Publicité"}
       crumbs={[
-        { label: "Publicités", href: "/equipe/publicites" },
+        { label: "Publicités", href: "/equipe/a-la-une" },
         { label: banner?.title ?? "Publicité" },
       ]}
       notice={staffNotice(first(query.ok))}
@@ -58,7 +58,7 @@ export default async function BannerPage({
               banner={banner}
               eager
               imageBase={`${page}/image`}
-              className="relative flex h-64 max-w-3xl overflow-hidden rounded-xl px-5 py-6 sm:h-[26.5rem] sm:px-10"
+              className={`${WIDE_SLIDE} rounded-xl`}
             />
             <BannerImageUpload id={banner.id} replace={banner.imageVersion !== null}>
               {banner.imageVersion && (

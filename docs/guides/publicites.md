@@ -2,10 +2,10 @@
 
 Pour un administrateur ou un membre « Catalogue », avec la double authentification. Aucun code à écrire.
 
-1. Ouvrir `kemdia.com/equipe/publicites`.
+1. Ouvrir `kemdia.com/equipe/a-la-une`.
 2. Choisir un événement (Noël, Nouvel An, etc.) : le texte et les dates se remplissent.
 3. Changer ce qu'il faut, puis « Créer la publicité ». Elle est en ligne si « Publier » est cochée et si la date est bonne.
-4. Pour une image : « Ajouter une image » sur la page suivante. Taille idéale : **1600 × 930 pixels**, texte écrit en gros.
+4. Pour une image : « Ajouter une image » sur la page suivante. Taille idéale : **1600 × 500 pixels**, texte écrit en gros.
 
 | Je veux                      | Je fais                          |
 | ---------------------------- | -------------------------------- |
@@ -16,6 +16,8 @@ Pour un administrateur ou un membre « Catalogue », avec la double authentifica
 
 Avec une image, seule l'image s'affiche : elle doit porter son texte. Le titre reste lu aux personnes malvoyantes.
 N'utiliser que des images dont on a les droits (Canva, photos de l'équipe).
+
+Sans image, le petit texte n'est pas montré sur téléphone : mettre l'essentiel dans le titre, le plus court possible.
 
 ## Si le site ne répond pas
 

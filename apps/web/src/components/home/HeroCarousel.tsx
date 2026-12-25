@@ -10,7 +10,18 @@ const AUTOPLAY_MS = 6000;
  * Carrousel de bannières accessible : défilement automatique (en pause au survol, au focus,
  * et désactivé si l'utilisateur réduit les animations), flèches, points et balayage au doigt.
  */
-export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
+export function HeroCarousel({
+  slides,
+  labels,
+  label = "Offres du moment",
+  autoplay = true,
+}: {
+  slides: ReactNode[];
+  labels: string[];
+  label?: string;
+  /** Faux quand un autre carrousel défile déjà sur la page (S9-T10) */
+  autoplay?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
@@ -19,16 +30,16 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
   const go = useCallback((i: number) => setIndex((i + count) % count), [count]);
 
   useEffect(() => {
-    if (paused || count < 2) return;
+    if (!autoplay || paused || count < 2) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setTimeout(() => go(index + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(id);
-  }, [index, paused, count, go]);
+  }, [index, autoplay, paused, count, go]);
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Offres du moment"
+      aria-label={label}
       className="group/carousel relative min-w-0 overflow-hidden rounded-xl"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -83,12 +94,12 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
             <ChevronRight className="size-5" aria-hidden />
           </button>
           <div className="absolute inset-x-0 bottom-3 flex gap-1.5 pl-5 sm:pl-10">
-            {labels.map((label, i) => (
+            {labels.map((name, i) => (
               <button
-                key={`${i}-${label}`}
+                key={`${i}-${name}`}
                 type="button"
                 onClick={() => go(i)}
-                aria-label={`Afficher la bannière ${i + 1} : ${label}`}
+                aria-label={`Afficher la bannière ${i + 1} : ${name}`}
                 aria-current={i === index}
                 className={cn(
                   "h-2 rounded-full transition-all",

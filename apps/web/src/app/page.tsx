@@ -4,6 +4,7 @@ import { FlashSales } from "@/components/home/FlashSales";
 import { Hero } from "@/components/home/Hero";
 import { HomeBelowFold } from "@/components/home/HomeSections";
 import { Newsletter } from "@/components/home/Newsletter";
+import { TopBanners } from "@/components/home/TopBanners";
 import { VendorBanner } from "@/components/home/VendorBanner";
 import { currentBanners } from "@/lib/banners";
 import { getCurrentAccount } from "@/lib/auth/session";
@@ -40,13 +41,15 @@ export default async function HomePage() {
 
   return (
     <div className="container-page space-y-3 py-3 sm:space-y-4 lg:py-4">
+      <TopBanners banners={banners} />
       <Hero
         categories={roots}
         techDeals={techShowcase.items}
         cheapestTech={cheapestTech.items[0]?.price ?? 0}
         fashion={fashion.items}
         account={account}
-        banners={banners}
+        preload={!banners[0]?.imageVersion}
+        autoplay={banners.length === 0}
       />
       <VendorBanner vendor={account?.vendor ?? false} />
       <CategoryBubbles items={highlights} />

@@ -19,7 +19,10 @@ export type Reduced = { blob: Blob } | { error: string };
  * métadonnées (position GPS) ; une petite photo envoyée telle quelle les garde jusqu'à l'API, qui réencode TOUJOURS
  * sans aucune métadonnée (ADR-0035) : rien n'est jamais publié.
  */
-export async function reduce(file: File): Promise<Reduced> {
+export async function reduce(
+  file: File,
+  min: { width: number; height: number } = { width: MIN_SIDE, height: MIN_SIDE },
+): Promise<Reduced> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(
     () => null,
   );
@@ -30,11 +33,18 @@ export async function reduce(file: File): Promise<Reduced> {
       : { error: "Photo trop lourde (5 Mo au plus) et illisible par ce navigateur." };
   }
   const { width, height } = bitmap;
-  if (Math.min(width, height) < MIN_SIDE) {
+  if (width < min.width || height < min.height) {
     bitmap.close();
-    return { error: `Photo trop petite : ${MIN_SIDE} pixels au moins de chaque côté.` };
+    return {
+      error: `Image trop petite : elle fait ${width} × ${height} pixels, il en faut au moins ${min.width} × ${min.height}.`,
+    };
   }
   const scale = Math.min(1, REDUCED_SIDE / Math.max(width, height));
+  // Image très allongée : une fois réduite, l'API la refuserait (relecture S9-T10)
+  if (Math.round(width * scale) < min.width || Math.round(height * scale) < min.height) {
+    bitmap.close();
+    return { error: "Image trop allongée : choisissez-en une moins étirée." };
+  }
   const known = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
   if (scale === 1 && known && file.size <= KEEP_BELOW_BYTES) {
     bitmap.close();

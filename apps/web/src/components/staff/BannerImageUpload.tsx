@@ -38,7 +38,10 @@ export function BannerImageUpload({
     setMessage(null);
     setBusy(true);
     const { signal } = (leaving.current = new AbortController());
-    const reduced = await reduce(file);
+    const reduced = await reduce(file, {
+      width: BANNER_LIMITS.minWidth,
+      height: BANNER_LIMITS.minHeight,
+    });
     if (signal.aborted) return;
     if ("error" in reduced) {
       setBusy(false);
@@ -79,8 +82,8 @@ export function BannerImageUpload({
         />
       </label>
       <p className="text-ink-500 text-sm">
-        Idéal : 1600 × 930 pixels, en largeur. Au moins {BANNER_LIMITS.minWidth} ×{" "}
-        {BANNER_LIMITS.minHeight}. JPEG, PNG ou WebP, 5 Mo au plus.
+        Idéal : 1600 × 500 pixels, elle remplit alors toute la bannière sur ordinateur. Au moins{" "}
+        {BANNER_LIMITS.minWidth} × {BANNER_LIMITS.minHeight}. JPEG, PNG ou WebP, 5 Mo au plus.
       </p>
       {!busy && children}
     </div>

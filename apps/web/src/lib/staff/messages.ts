@@ -242,10 +242,10 @@ export const STAFF_NOTICES = {
   "import-fait":
     "Catalogue importé : les produits attendent la modération (photos à ajouter par chaque boutique).",
   // Publicités (S9-T07)
-  "publicite-creee": "Publicité créée. Ajoutez une image si vous voulez, puis vérifiez l'aperçu.",
-  "publicite-enregistree": "Publicité enregistrée : l'accueil est à jour.",
-  "publicite-supprimee": "Publicité supprimée.",
-  "publicite-image-retiree": "Image retirée : les couleurs du thème s'affichent à la place.",
+  "a-la-une-creee": "Publicité créée. Ajoutez une image si vous voulez, puis vérifiez l'aperçu.",
+  "a-la-une-enregistree": "Publicité enregistrée : l'accueil est à jour.",
+  "a-la-une-supprimee": "Publicité supprimée.",
+  "a-la-une-image-retiree": "Image retirée : les couleurs du thème s'affichent à la place.",
   // Équipe (S7.5-T04)
   "role-accorde":
     "Rôle accordé : il s'applique dès la prochaine page (double authentification exigée).",

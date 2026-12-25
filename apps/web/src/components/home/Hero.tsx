@@ -5,11 +5,7 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { formatFCFA } from "@/lib/format";
 import { salesOpen } from "@/lib/sales";
 import type { Category, ProductSummary } from "@/lib/types";
-import { BannerSlide, type BannerView } from "./BannerSlide";
 import { HeroCarousel } from "./HeroCarousel";
-
-/** Bannières en tout : celles de Kemdia complètent les publicités de l'équipe jusqu'à ce nombre (S9-T07). */
-const CAROUSEL_SIZE = 4;
 
 function ProductDisc({
   product,
@@ -52,7 +48,8 @@ export function Hero({
   cheapestTech,
   fashion,
   account = null,
-  banners = [],
+  preload = true,
+  autoplay = true,
 }: {
   categories: Category[];
   techDeals: ProductSummary[];
@@ -60,11 +57,13 @@ export function Hero({
   fashion: ProductSummary[];
   /** Compte connecté (S8-T08) : `null` pour un visiteur */
   account?: HeroAccount;
-  /** Publicités de l'équipe (S9-T07) : avant les bannières habituelles */
-  banners?: BannerView[];
+  /** Faux quand une publicité avec image est au-dessus (S9-T10) : elle passe d'abord */
+  preload?: boolean;
+  /** Faux quand les publicités défilent au-dessus : un seul carrousel bouge à la fois */
+  autoplay?: boolean;
 }) {
   const open = salesOpen();
-  const defaults = [
+  const slides = [
     <div key="tech" className={`${slideBase} bg-brand-600 text-white`}>
       <div className="relative z-10 max-w-[60%] self-center sm:max-w-md">
         <p className="hidden text-base font-semibold text-white sm:block">
@@ -91,7 +90,7 @@ export function Hero({
       </div>
       {techDeals[0] && (
         <ProductDisc
-          preload={banners.length === 0}
+          preload={preload}
           product={techDeals[0]}
           className="-right-6 top-6 size-40 sm:right-10 sm:size-56 xl:size-64"
         />
@@ -180,13 +179,6 @@ export function Hero({
     open ? "Payez avec votre téléphone" : "Bientôt : payez avec votre téléphone",
     open ? "Livraison offerte dès 25 000 FCFA" : "Ouvrez votre boutique sur Kemdia",
   ];
-  const room = Math.max(0, CAROUSEL_SIZE - banners.length);
-  const slides = [
-    ...banners.map((banner, i) => (
-      <BannerSlide key={banner.id} banner={banner} className={slideBase} eager={i === 0} />
-    )),
-    ...defaults.slice(0, room),
-  ];
 
   return (
     <section className="grid grid-cols-1 gap-3 lg:h-[26.5rem] lg:grid-cols-[14rem_1fr] xl:grid-cols-[14rem_1fr_15rem]">
@@ -229,10 +221,7 @@ export function Hero({
         </ul>
       </nav>
 
-      <HeroCarousel
-        slides={slides}
-        labels={[...banners.map((banner) => banner.title), ...labels.slice(0, room)]}
-      />
+      <HeroCarousel slides={slides} labels={labels} autoplay={autoplay} />
 
       <HeroAccountPanel account={account} />
     </section>

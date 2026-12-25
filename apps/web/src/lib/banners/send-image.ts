@@ -24,7 +24,7 @@ export async function sendBannerImage(
   }: { signal: AbortSignal; onRetry?: () => void; wait?: (ms: number) => Promise<unknown> },
 ): Promise<ImageReply | null> {
   for (let attempt = 0; ; attempt += 1) {
-    const response = await fetch(`/equipe/publicites/${id}/image`, {
+    const response = await fetch(`/equipe/a-la-une/${id}/image`, {
       method: "POST",
       headers: { "content-type": blob.type || "application/octet-stream" },
       body: blob,
@@ -38,7 +38,10 @@ export async function sendBannerImage(
     const temporary = !response || response.ok || response.status >= 502;
     const delay = temporary ? RETRY_DELAYS_MS[attempt] : undefined;
     if (delay === undefined) {
-      const cause = !response || response.ok ? "connexion coupée" : `erreur ${response.status}`;
+      const cause =
+        !response || response.ok
+          ? "connexion coupée, ou envoi bloqué par une extension du navigateur"
+          : `erreur ${response.status}`;
       return {
         ok: false,
         message: `Le site n'a pas pu recevoir l'image (${cause}). Attendez une minute, puis choisissez-la de nouveau.`,
