@@ -55,6 +55,7 @@
 | **4.44** | 2026-12-25 | S9     | Boutiques visibles et partageables (ADR-0073) : §3.47 (nouvelle), aperçus avec les photos des vendeurs                                                                                                                                                                                                                                                                        |
 | **4.45** | 2026-12-25 | S9     | `next` 16.4.6 et outils de développement corrigés (ADR-0074) : §3.48 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **4.46** | 2026-12-25 | S9     | Logo et photo de couverture des boutiques (ADR-0075) : §3.49 (nouvelle), table `vendors.shop_images`, contrat 2.12.0                                                                                                                                                                                                                                                          |
+| **4.47** | 2026-12-25 | S9     | Images : une seule file pour toute l'API et limites de taille par format (ADR-0076) : §3.50 (nouvelle), contrat 2.12.1                                                                                                                                                                                                                                                        |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1417,6 +1418,18 @@ plus une image publique et une proposée. `catalog.sellers` garde les versions p
 | `GET /shop-images/{slug}/{kind}`                   | Public : image validée d'une boutique active    |
 
 Site : relais `/images/s/<boutique>/<sorte>-<version>.webp`. Retour arrière : le site d'abord, puis l'API.
+
+### 3.50 Traitement des images de l'API (S9-T13)
+
+Décision : [ADR-0076](adr/0076-file-commune-images.md). `apps/api/src/images/image-queue.ts` sert aux cinq traitements
+(produits, pièces d'identité, profils, publicités, logos et couvertures).
+
+| Règle                         | Valeur                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| Images traitées en même temps | 1 pour toute l'API                                                                   |
+| En cours ou en attente        | 5 au plus, dont 2 photos de profil ; attente de 15 s au plus                         |
+| File pleine                   | 429 `TROP_DE_REQUETES` et `Retry-After: 5`                                           |
+| Taille au plus                | JPEG ordinaire 40 mégapixels ; JPEG progressif et PNG 12,5 ; WebP et PNG entrelacé 4 |
 
 ## 4. Choix technologiques
 

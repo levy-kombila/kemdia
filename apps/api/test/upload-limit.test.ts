@@ -45,7 +45,7 @@ describe("Envoi de photos : corps lu seulement si utile, et en nombre borné (S6
     }
   });
 
-  it("au-delà du plafond : 503 sans lire le fichier ; une place libérée resservie", () => {
+  it("au-delà du plafond : 429 sans lire le fichier ; une place libérée resservie", () => {
     const limit = limitConcurrentUploads(2);
     const passed: number[] = [];
     const responses = [0, 1, 2].map(() => new FakeResponse());
@@ -53,9 +53,9 @@ describe("Envoi de photos : corps lu seulement si utile, et en nombre borné (S6
       limit(upload(), res as unknown as ServerResponse, () => passed.push(i)),
     );
     expect(passed).toEqual([0, 1]);
-    expect(responses[2]!.statusCode).toBe(503);
+    expect(responses[2]!.statusCode).toBe(429);
     expect(responses[2]!.headers["retry-after"]).toBe("5");
-    expect(JSON.parse(responses[2]!.body)).toMatchObject({ status: 503 });
+    expect(JSON.parse(responses[2]!.body)).toMatchObject({ status: 429, code: "TROP_DE_REQUETES" });
 
     // Les autres requêtes ne sont jamais comptées ni bloquées
     const other = new FakeResponse();

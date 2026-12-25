@@ -124,7 +124,7 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
     "Le vendeur a modifié ce produit pendant que vous le lisiez. Relisez la nouvelle version avant de décider.",
   TROP_DE_PRODUITS_EN_ATTENTE: "Trop de produits en attente pour cette boutique.",
   FORMAT_IMAGE_INVALIDE: "Format de photo refusé.",
-  IMAGE_TROP_GRANDE: "Photo trop lourde.",
+  IMAGE_TROP_GRANDE: "Photo trop lourde ou trop grande : enregistrez-la en plus petit.",
   IMAGE_TROP_PETITE: "Photo trop petite.",
   TROP_DE_PHOTOS: "Trop de photos pour ce produit.",
   PHOTO_INTROUVABLE: "Photo introuvable.",
@@ -171,7 +171,7 @@ const BANNER_MESSAGES: Record<BannerErrorCode, string> = {
     "Publicité refusée : vérifiez le titre (3 à 60 caractères), les dates, et le lien (une page de Kemdia commençant par « / », obligatoire avec un bouton).",
   PUBLICITE_INTROUVABLE: "Cette publicité n'existe plus.",
   TROP_DE_PUBLICITES: `${BANNER_LIMITS.maxBanners} publicités au plus : supprimez-en une ancienne.`,
-  IMAGE_PUBLICITE_INVALIDE: `Image refusée : JPEG, PNG ou WebP, 5 Mo au plus, au moins ${BANNER_LIMITS.minWidth} × ${BANNER_LIMITS.minHeight} pixels.`,
+  IMAGE_PUBLICITE_INVALIDE: `Image refusée : JPEG, PNG ou WebP, 5 Mo au plus, au moins ${BANNER_LIMITS.minWidth} × ${BANNER_LIMITS.minHeight} pixels, 4 mégapixels au plus en WebP, 12 en PNG.`,
 };
 const isBannerCode = (code: StaffMessageCode): code is BannerErrorCode =>
   Object.hasOwn(BANNER_MESSAGES, code);

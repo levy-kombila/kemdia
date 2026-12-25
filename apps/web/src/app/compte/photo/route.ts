@@ -20,9 +20,9 @@ let inFlight = 0;
 const MESSAGES = {
   SESSION_INVALIDE: "Votre session a expiré : reconnectez-vous.",
   PHOTO_INVALIDE:
-    "Photo refusée : JPEG, PNG ou WebP de 5 Mo au plus, 200 pixels au moins de chaque côté.",
+    "Photo refusée : JPEG, PNG ou WebP de 5 Mo au plus, 200 pixels au moins de chaque côté, sans être géante.",
   PHOTO_ABSENTE: "Vous n'avez pas de photo de profil.",
-  TROP_DE_REQUETES: "Trop d'envois : patientez une minute.",
+  TROP_DE_REQUETES: "Trop d'envois en ce moment : réessayez dans quelques instants.",
   INDISPONIBLE: "Service momentanément indisponible. Réessayez dans quelques instants.",
 } as const;
 const STATUS = {

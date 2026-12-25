@@ -28,8 +28,9 @@ const responses = (ok: string) => ({
   "422": problem(
     "`IMPORT_TROP_LONG` : écriture de plus de 2 minutes, rien n'est importé (découper le fichier)",
   ),
-  "503": problem("Trop de fichiers envoyés en même temps (voir l'en-tête Retry-After)"),
-  "429": problem("Trop de requêtes (voir l'en-tête Retry-After)"),
+  "429": problem(
+    "Trop de requêtes, ou de fichiers envoyés en même temps (`TROP_DE_REQUETES`, voir l'en-tête Retry-After)",
+  ),
 });
 const bearer = [{ session: [] }];
 

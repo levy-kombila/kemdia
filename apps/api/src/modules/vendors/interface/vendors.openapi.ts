@@ -257,7 +257,9 @@ export const shopImagePaths = {
         "413": problem("`IMAGE_TROP_GRANDE`"),
         "415": problem("`FORMAT_IMAGE_INVALIDE`"),
         "422": problem("`IMAGE_TROP_PETITE` : logo 200 × 200, couverture 800 × 200 au moins"),
-        "429": problem("Plus de 10 envois par minute"),
+        "429": problem(
+          "Plus de 10 envois par minute, ou trop d'images en même temps sur toute l'API (`TROP_DE_REQUETES`)",
+        ),
       },
     },
     delete: {
@@ -1008,7 +1010,7 @@ const webp = (description: string) => ({
   content: { "image/webp": { schema: { type: "string", format: "binary" } } },
 });
 const PHOTO_RULES = [
-  "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus.",
+  "Photos d'un produit de **ma** boutique (S6-T04, ADR-0035), 10 au plus. Fichier **JPEG, PNG ou WebP** de **5 Mo** au plus, 200 pixels au moins de chaque côté, 40 mégapixels au plus en JPEG ordinaire, 12,5 en PNG ou JPEG progressif, 4 en WebP ou PNG entrelacé.",
   "Le fichier n'est jamais gardé tel quel : il est **réencodé en WebP** (1 600 px et vignette de 480 px), redressé, et **toutes ses métadonnées sont retirées** (position GPS, appareil). Le format est reconnu par le contenu, pas par le nom ni le type annoncé.",
   "Ajouter une photo **renvoie le produit en modération** (BR-003) ; la retirer ou changer l'ordre ne le fait pas. Une photo n'est servie au public que si son produit est validé et sa boutique active.",
 ].join("\n\n");
@@ -1041,12 +1043,12 @@ export const productImagePaths = {
           "`TROP_DE_PHOTOS` (10 déjà), `STATUT_PRODUIT_INCOMPATIBLE` (archivé), `TROP_DE_PRODUITS_EN_ATTENTE` ou `BOUTIQUE_OCCUPEE`",
         ),
         "413": problem(
-          "Fichier de plus de 5 Mo, image de plus de 40 mégapixels ou trop longue à traiter (`IMAGE_TROP_GRANDE`)",
+          "Fichier de plus de 5 Mo, image de trop de pixels ou trop longue à traiter (`IMAGE_TROP_GRANDE`)",
         ),
         "415": problem("`FORMAT_IMAGE_INVALIDE` : pas un JPEG, PNG ou WebP lisible"),
         "422": problem("`IMAGE_TROP_PETITE` : moins de 200 pixels d'un côté"),
-        "503": problem(
-          "Trop d'envois de photos en même temps sur toute l'API : réessayer après `Retry-After` secondes",
+        "429": problem(
+          "Trop d'envois de photos par minute pour ce compte, ou en même temps (`TROP_DE_REQUETES`) sur toute l'API : réessayer après `Retry-After` secondes",
         ),
       },
     },

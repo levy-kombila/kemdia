@@ -45,12 +45,12 @@ describe("SharpImageProcessor : réencodage des photos (S6-T04)", () => {
     expect(Buffer.from(image.small).equals(fromLarge)).toBe(true);
   });
 
-  it("deux réencodages à la fois au plus : les envois suivants attendent leur tour, sans échouer", async () => {
+  it("une image à la fois : les envois suivants attendent leur tour, sans échouer", async () => {
     const photo = await solid(1200, 900).jpeg().toBuffer();
     const results = await Promise.all(
-      Array.from({ length: 6 }, () => processor.process(new Uint8Array(photo))),
+      Array.from({ length: 5 }, () => processor.process(new Uint8Array(photo))),
     );
-    expect(results.map((r) => r.width)).toEqual([1200, 1200, 1200, 1200, 1200, 1200]);
+    expect(results.map((r) => r.width)).toEqual([1200, 1200, 1200, 1200, 1200]);
   });
 
   it("jamais agrandie : une petite photo garde sa taille", async () => {

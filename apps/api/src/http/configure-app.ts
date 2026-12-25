@@ -70,7 +70,7 @@ export const MAX_CONCURRENT_UPLOADS = 6;
 
 /**
  * Le corps d'une photo (5 Mo) est lu AVANT les contrôles de la route (session, limites) : on borne donc le nombre
- * d'envois en cours. Au-delà : 503 et « réessayez dans quelques secondes », sans lire le fichier (relecture S6-T04).
+ * d'envois en cours. Au-delà : 429 `TROP_DE_REQUETES` et « réessayez dans quelques secondes », sans lire le fichier (relecture S6-T04).
  */
 export function limitConcurrentUploads(
   max = MAX_CONCURRENT_UPLOADS,
@@ -80,15 +80,16 @@ export function limitConcurrentUploads(
   return (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
     if (!matches(req)) return next();
     if (active >= max) {
-      res.statusCode = 503;
+      res.statusCode = 429;
       res.setHeader("Retry-After", "5");
       res.setHeader("Content-Type", "application/problem+json");
       res.setHeader("Connection", "close");
       res.end(
         JSON.stringify({
           type: "about:blank",
-          title: "Service indisponible",
-          status: 503,
+          title: "Trop de requêtes",
+          status: 429,
+          code: "TROP_DE_REQUETES",
           detail: "Trop d'envois de fichiers en même temps : réessayez dans quelques secondes",
         }),
       );
