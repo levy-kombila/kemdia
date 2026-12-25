@@ -6,11 +6,20 @@ import {
   BANNER_THEME_LABELS,
   type BannerTheme,
 } from "@kemdia/contracts/constants";
-import { useRouter } from "next/navigation";
+import { unstable_isUnrecognizedActionError, unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Field, FormAlert, SelectField, SubmitButton } from "@/components/ui/Field";
 import type { BannerDraft } from "@/lib/banners/presets";
 import { saveBannerAction } from "@/lib/staff/actions";
+
+/** Site qui redémarre ou connexion coupée (S9-T09) : sans cela, la page d'erreur remplaçait le formulaire. */
+const UNANSWERED =
+  "Le site n'a pas répondu. Votre texte est toujours là : attendez une minute, puis réessayez.";
+/** Page ouverte avant une mise en ligne : le nouveau site ne connaît plus son formulaire, réessayer ne sert à rien. */
+const OUTDATED =
+  "Le site vient d'être mis à jour. Copiez votre texte, rechargez la page, puis recommencez : rien n'a été enregistré.";
+const CHECK_LIST =
+  "Regardez d'abord dans un autre onglet si la publicité n'est pas déjà dans la liste.";
 
 /**
  * Créer ou modifier une publicité (S9-T07). Une erreur garde tout ce qui a été saisi (envoi par `onSubmit` : React
@@ -26,7 +35,15 @@ export function BannerForm({ id, draft }: { id?: string; draft: BannerDraft }) {
     const form = new FormData(event.currentTarget);
     startTransition(async () => {
       setError(null);
-      const failure = await saveBannerAction(form);
+      let failure: Awaited<ReturnType<typeof saveBannerAction>>;
+      try {
+        failure = await saveBannerAction(form);
+      } catch (problem) {
+        // La redirection d'une réussite passe aussi par ici : on la laisse à Next.js
+        unstable_rethrow(problem);
+        if (unstable_isUnrecognizedActionError(problem)) return setError(OUTDATED);
+        return setError(id ? UNANSWERED : `${UNANSWERED} ${CHECK_LIST}`);
+      }
       // Réussite : l'action redirige elle-même
       if (failure) setError(failure.message);
       if (failure?.signedOut) router.refresh();

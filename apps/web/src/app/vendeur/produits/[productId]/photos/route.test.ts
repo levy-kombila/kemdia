@@ -80,11 +80,24 @@ describe("POST /vendeur/produits/{id}/photos", () => {
     expect(api.addImage).not.toHaveBeenCalled();
   });
 
+  it("API injoignable : 503, corps non lu et cookie gardé, une panne ne déconnecte personne (S9-T09)", async () => {
+    session.getCurrentAccount.mockResolvedValue({ status: "guest" });
+    const response = await post(JPEG);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      ok: false,
+      message: expect.stringMatching(/ne répond pas/),
+    });
+    expect(jar.get(SESSION_COOKIE)).toBe(TOKEN);
+    expect(session.forgetSession).not.toHaveBeenCalled();
+    expect(api.addImage).not.toHaveBeenCalled();
+  });
+
   it("délai dépassé côté API : prévient que la photo a peut-être été ajoutée", async () => {
     api.addImage.mockResolvedValue({ ok: false, code: "INDISPONIBLE" });
     const response = await post(JPEG);
     expect(response.status).toBe(503);
-    expect((await response.json()).message).toMatch(/rechargez la page avant de le renvoyer/);
+    expect((await response.json()).message).toMatch(/vérifiez avant de le renvoyer/);
   });
 
   it("refus de l'API : message du site, jamais la réponse brute", async () => {

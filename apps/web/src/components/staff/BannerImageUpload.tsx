@@ -3,16 +3,33 @@
 import { BANNER_LIMITS } from "@kemdia/contracts/constants";
 import { ImagePlus, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { FormAlert } from "@/components/ui/Field";
 import { reduce } from "@/components/vendor/PhotoUploader";
+import { sendBannerImage } from "@/lib/banners/send-image";
 
-/** Choisir l'image d'une publicité (S9-T07) : réduite dans le navigateur, puis envoyée au relais du site. */
-export function BannerImageUpload({ id, replace }: { id: string; replace: boolean }) {
+/**
+ * Choisir l'image d'une publicité (S9-T07) : réduite dans le navigateur, puis envoyée au relais du site, avec de
+ * nouveaux essais si le site redémarre (S9-T09). `children` : « Retirer l'image », caché pendant un envoi, sinon
+ * l'essai suivant la remettrait.
+ */
+export function BannerImageUpload({
+  id,
+  replace,
+  children,
+}: {
+  id: string;
+  replace: boolean;
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const inputId = useId();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+
+  // Page quittée : l'envoi et les essais suivants s'arrêtent
+  const leaving = useRef<AbortController | null>(null);
+  useEffect(() => () => leaving.current?.abort(), []);
 
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -20,29 +37,23 @@ export function BannerImageUpload({ id, replace }: { id: string; replace: boolea
     if (!file || busy) return;
     setMessage(null);
     setBusy(true);
+    const { signal } = (leaving.current = new AbortController());
     const reduced = await reduce(file);
+    if (signal.aborted) return;
     if ("error" in reduced) {
       setBusy(false);
       return setMessage({ tone: "error", text: reduced.error });
     }
-    const response = await fetch(`/equipe/publicites/${id}/image`, {
-      method: "POST",
-      headers: { "content-type": reduced.blob.type || "application/octet-stream" },
-      body: reduced.blob,
-    }).catch(() => null);
-    const body = (await response?.json().catch(() => null)) as {
-      ok: boolean;
-      message?: string;
-    } | null;
+    const result = await sendBannerImage(id, reduced.blob, {
+      signal,
+      onRetry: () =>
+        setMessage({ tone: "info", text: "Le site ne répond pas : nouvel essai automatique…" }),
+    });
+    if (!result) return;
     setBusy(false);
-    if (body?.ok) {
-      setMessage({ tone: "info", text: "Image enregistrée." });
-      router.refresh();
-    } else
-      setMessage({
-        tone: "error",
-        text: body?.message ?? "Service momentanément indisponible. Réessayez dans un instant.",
-      });
+    if (!result.ok) return setMessage({ tone: "error", text: result.message });
+    setMessage({ tone: "info", text: "Image enregistrée." });
+    router.refresh();
   };
 
   return (
@@ -71,6 +82,7 @@ export function BannerImageUpload({ id, replace }: { id: string; replace: boolea
         Idéal : 1600 × 930 pixels, en largeur. Au moins {BANNER_LIMITS.minWidth} ×{" "}
         {BANNER_LIMITS.minHeight}. JPEG, PNG ou WebP, 5 Mo au plus.
       </p>
+      {!busy && children}
     </div>
   );
 }

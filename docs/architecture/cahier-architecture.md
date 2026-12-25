@@ -50,6 +50,7 @@
 | **4.39** | 2026-12-24 | S9     | Production en vitrine (ADR-0068) : §3.42 (nouvelle) `SALES_OPEN`, commandes refusées, `/api/health/live`, préparation de la base ; contrat 2.10.0                                                                                                                                                                                                                             |
 | **4.40** | 2026-12-25 | S9     | « Devenir vendeur » visible sur tous les écrans (ADR-0069) : §3.43 (nouvelle)                                                                                                                                                                                                                                                                                                 |
 | **4.41** | 2026-12-25 | S9     | Publicités de l'accueil (ADR-0070) : §3.44 (nouvelle), module et schéma `marketing`, contrat 2.11.0                                                                                                                                                                                                                                                                           |
+| **4.42** | 2026-12-25 | S9     | Publicités : supporter une coupure du site (ADR-0071) : §3.45 (nouvelle) nouveaux essais, saisie gardée, relais des photos                                                                                                                                                                                                                                                    |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1368,6 +1369,12 @@ Décision : [ADR-0070](adr/0070-publicites-accueil.md). Module `marketing`, tabl
 une publicité en ligne. Équipe (rôle `catalog`, double authentification) : `/admin/banners` (créer, modifier, supprimer,
 image). Site : `lib/banners` (mémoire de 60 s), relais `/images/b/…`, `BannerSlide` dans le carrousel, page
 `/equipe/publicites`. Mode d'emploi : [publicites.md](../guides/publicites.md).
+
+### 3.45 Coupure du site pendant un envoi (S9-T09)
+
+Décision : [ADR-0071](adr/0071-coupures-publicites.md). `lib/banners/send-image.ts` renvoie l'image d'une publicité après
+3, 10 et 20 s quand la réponse vient de l'hébergeur (502 ou plus, sans JSON). `BannerForm` garde la saisie et distingue
+un site absent d'une page trop ancienne. `upload-relay.ts` ne ferme plus la session quand l'API est injoignable.
 
 ## 4. Choix technologiques
 

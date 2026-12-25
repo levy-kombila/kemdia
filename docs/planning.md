@@ -339,6 +339,8 @@ le client n'a pas décidé.
 | S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                       |
 | S9-T06 | « Devenir vendeur » visible sur tous les écrans (remarque du client) — ADR-0069 — Choix du 2026-12-25                                                             | ✅                       |
 | S9-T07 | Publicités de l'accueil gérées par l'équipe : images, événements, dates (demande du client) — ADR-0070 — Choix du 2026-12-25                                      | ✅                       |
+| S9-T08 | Mise à jour de `next` en 16.4.5 ou plus, et des outils `vite`, `undici`, `parse5`                                                                                 | ⏳ suivante              |
+| S9-T09 | Publicités : nouveaux essais et saisie gardée quand le site redémarre (erreurs vues en production) — ADR-0071 — Choix du 2026-12-25                               | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |
