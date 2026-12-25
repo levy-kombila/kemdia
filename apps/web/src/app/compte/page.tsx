@@ -88,6 +88,12 @@ function Guest({ deleted }: { deleted: boolean }) {
           Créer un compte
         </Link>
       </div>
+      <p className="mt-5 text-sm">
+        Vous vendez au Gabon ?{" "}
+        <Link href="/vendre" className="text-brand-700 font-semibold underline">
+          Devenir vendeur
+        </Link>
+      </p>
     </div>
   );
 }

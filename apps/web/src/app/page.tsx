@@ -4,6 +4,7 @@ import { FlashSales } from "@/components/home/FlashSales";
 import { Hero } from "@/components/home/Hero";
 import { HomeBelowFold } from "@/components/home/HomeSections";
 import { Newsletter } from "@/components/home/Newsletter";
+import { VendorBanner } from "@/components/home/VendorBanner";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { getCategoryHighlights, getDeals, getRootCategories, listProducts } from "@/lib/catalog";
 
@@ -43,6 +44,7 @@ export default async function HomePage() {
         fashion={fashion.items}
         account={account}
       />
+      <VendorBanner vendor={account?.vendor ?? false} />
       <CategoryBubbles items={highlights} />
       <FlashSales deals={deals} />
       <HomeBelowFold />
