@@ -339,7 +339,7 @@ le client n'a pas décidé.
 | S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                       |
 | S9-T06 | « Devenir vendeur » visible sur tous les écrans (remarque du client) — ADR-0069 — Choix du 2026-12-25                                                             | ✅                       |
 | S9-T07 | Publicités de l'accueil gérées par l'équipe : images, événements, dates (demande du client) — ADR-0070 — Choix du 2026-12-25                                      | ✅                       |
-| S9-T08 | Mise à jour de `next` en 16.4.5 ou plus, et des outils `vite`, `undici`, `parse5`                                                                                 | ⏳ suivante              |
+| S9-T08 | `next` 16.4.6 (7 failles moyennes corrigées), `vite`, `undici`, `parse5`, `semver` à jour — ADR-0074 — Choix du 2026-12-25                                        | ✅                       |
 | S9-T09 | Publicités : nouveaux essais et saisie gardée quand le site redémarre (erreurs vues en production) — ADR-0071 — Choix du 2026-12-25                               | ✅                       |
 | S9-T10 | Publicités : adresse acceptée par les bloqueurs de publicité, bannière pleine largeur, dessins par événement — ADR-0072 — Choix du 2026-12-25                     | ✅                       |
 | S9-T11 | Boutiques dans le menu et sur l'accueil ; lien, WhatsApp et QR code pour le vendeur ; aperçus avec les vraies photos — ADR-0073 — Choix du 2026-12-25             | ✅                       |
