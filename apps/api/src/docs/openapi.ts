@@ -12,6 +12,7 @@ import { privacyPaths } from "../modules/privacy/interface/privacy.openapi.js";
 import { reviewsPaths } from "../modules/reviews/interface/reviews.openapi.js";
 import { betaPaths } from "../modules/identity/interface/beta.openapi.js";
 import { feedbackPaths } from "../modules/feedback/interface/feedback.openapi.js";
+import { marketingPaths } from "../modules/marketing/interface/marketing.openapi.js";
 import { catalogImportPaths } from "../modules/vendors/interface/catalog-import.openapi.js";
 import {
   productImagePaths,
@@ -21,7 +22,7 @@ import {
 } from "../modules/vendors/interface/vendors.openapi.js";
 
 /** Version du contrat HTTP (indépendante de la version de l'image) : à augmenter à chaque changement de l'API. */
-export const API_CONTRACT_VERSION = "2.10.0";
+export const API_CONTRACT_VERSION = "2.11.0";
 
 /** Document OpenAPI complet de l'API, généré à partir des schémas réellement utilisés. */
 export function buildOpenApiDocument(): Record<string, unknown> {
@@ -117,6 +118,11 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           "« Signaler un problème » (module feedback, S8-T02) : envoyé par un compte connecté, suivi par le service client",
       },
       {
+        name: "Publicités",
+        description:
+          "Publicités du carrousel de l'accueil (module marketing, S9-T07) : images, textes et dates gérés par l'équipe Catalogue",
+      },
+      {
         name: "Livraisons",
         description:
           "Barème de livraison et suivi des expéditions par l'équipe (module shipping, S7-T01) ; part de Kemdia sur les frais (BR-021)",
@@ -205,6 +211,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       ...reviewsPaths,
       ...betaPaths,
       ...feedbackPaths,
+      ...marketingPaths,
       ...catalogImportPaths,
     },
     // Schémas du contrat partagé avec le site (@kemdia/contracts)

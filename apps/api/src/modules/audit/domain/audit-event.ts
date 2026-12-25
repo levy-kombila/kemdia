@@ -165,6 +165,8 @@ export const AUDIT_ACTIONS = [
   "problem.updated",
   /** Fichier du catalogue importé par l'équipe Catalogue : produits en attente de modération (détails : products, variants, shops, skipped) — S8-T03 */
   "catalog.imported",
+  /** Publicité de l'accueil créée, modifiée ou supprimée (détails : change) — S9-T07 */
+  "banner.changed",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -189,6 +191,8 @@ export const AUDIT_TARGET_TYPES = [
   "invitation",
   /** Problème signalé pendant la bêta (S8-T02) */
   "problem",
+  /** Publicité de l'accueil (S9-T07) */
+  "banner",
 ] as const;
 export type AuditTargetType = (typeof AUDIT_TARGET_TYPES)[number];
 

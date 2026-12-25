@@ -52,7 +52,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
       >
         {slides.map((slide, i) => (
           <div
-            key={labels[i]}
+            key={`${i}-${labels[i]}`}
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} sur ${count} : ${labels[i]}`}
@@ -85,7 +85,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
           <div className="absolute inset-x-0 bottom-3 flex gap-1.5 pl-5 sm:pl-10">
             {labels.map((label, i) => (
               <button
-                key={label}
+                key={`${i}-${label}`}
                 type="button"
                 onClick={() => go(i)}
                 aria-label={`Afficher la bannière ${i + 1} : ${label}`}

@@ -38,6 +38,8 @@ export async function fetchVendorImage(
   imageId: string,
   size: "large" | "small",
   ifNoneMatch: string | null,
+  /** Publicités de l'accueil (S9-T07) : même relais, autre route de l'API */
+  kind: "product-images" | "banners" = "product-images",
 ): Promise<VendorImageResult> {
   const doFetch = options.fetch ?? fetch;
   const headers: Record<string, string> = {
@@ -48,12 +50,15 @@ export async function fetchVendorImage(
   if (options.visitorIp) headers[CLIENT_IP_HEADER] = options.visitorIp;
   let response: Response;
   try {
-    response = await doFetch(`${options.url}/api/v1/product-images/${imageId}/${size}`, {
-      headers,
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(options.timeoutMs),
-    });
+    response = await doFetch(
+      `${options.url}/api/v1/${kind}/${imageId}/${kind === "banners" ? "image/" : ""}${size}`,
+      {
+        headers,
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(options.timeoutMs),
+      },
+    );
   } catch (error) {
     const timeout = error instanceof DOMException && error.name === "TimeoutError";
     log.error("photos", `${timeout ? "délai dépassé" : "API injoignable"}`);

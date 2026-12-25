@@ -38,6 +38,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   "problem.updated": "Signalement suivi",
   // Import du catalogue (S8-T03)
   "catalog.imported": "Catalogue importé",
+  "banner.changed": "Publicité de l'accueil changée",
   "product.submitted": "Produit envoyé à la modération",
   "product.approved": "Produit validé",
   "product.rejected": "Produit refusé",
@@ -99,4 +100,5 @@ export const AUDIT_TARGET_LABELS = {
   review: "avis",
   invitation: "invitation",
   problem: "signalement",
+  banner: "publicité",
 } as const;

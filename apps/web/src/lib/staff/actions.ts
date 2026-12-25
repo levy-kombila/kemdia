@@ -15,6 +15,7 @@ import {
   VENDOR_PRODUCT_LIMITS,
 } from "@kemdia/contracts/constants";
 import {
+  BannerRequestSchema,
   BillingSettingsRequestSchema,
   CouponCreateRequestSchema,
   type AdminAccount,
@@ -23,6 +24,8 @@ import {
 } from "@kemdia/contracts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { forgetBanners } from "@/lib/banners";
+import { siteLink } from "@/lib/banners/presets";
 import { SESSION_COOKIE, expiredCookieOptions } from "@/lib/auth/cookies";
 import { forgetSession } from "@/lib/auth/session";
 import type { StaffFailure } from "./api-staff";
@@ -749,4 +752,66 @@ export async function setProblemStatusAction(form: FormData): Promise<never> {
   const result = await staffApi().setProblemStatus(token, problemId, to, version);
   if (!result.ok) return afterFailure(token, result, PROBLEMS_PAGE);
   redirect(`${PROBLEMS_PAGE}?ok=${PROBLEM_NOTICES[to]}`);
+}
+
+// --- Publicités de l'accueil (S9-T07, ADR-0070 ; équipe Catalogue) ---
+
+const BANNERS_PAGE = "/equipe/publicites";
+
+/** Créer (sans `bannerId`) ou modifier une publicité. Un refus revient au formulaire, qui garde la saisie. */
+export async function saveBannerAction(form: FormData): Promise<StaffActionFailure> {
+  const rawId = form.get("bannerId");
+  const bannerId = rawId === null ? null : field(form, "bannerId", 36);
+  const optional = (name: string) => field(form, name, 400)?.trim() || null;
+  const parsed = BannerRequestSchema.safeParse({
+    title: field(form, "title", 200),
+    subtitle: optional("subtitle"),
+    buttonLabel: optional("buttonLabel"),
+    link: siteLink(field(form, "link", 400) ?? "") || null,
+    theme: form.get("theme"),
+    startsOn: optional("startsOn"),
+    endsOn: optional("endsOn"),
+    published: form.get("published") === "on",
+  });
+  if (!parsed.success || (rawId !== null && (!bannerId || !UUID.test(bannerId))))
+    return { ok: false, message: staffErrorMessage("PUBLICITE_INVALIDE") };
+  const token = await sessionToken();
+  if (!token) return signedOutFailure;
+  const result = await staffApi().saveBanner(token, bannerId, parsed.data);
+  // Même en cas de délai dépassé : l'API a pu enregistrer
+  forgetBanners();
+  if (!result.ok) return failure(token, result);
+  const notice: StaffNotice = bannerId ? "publicite-enregistree" : "publicite-creee";
+  redirect(`${BANNERS_PAGE}/${result.data.id}?ok=${notice}`);
+}
+
+async function onBanner(
+  form: FormData,
+  work: (token: string, id: string) => Promise<{ ok: true } | StaffFailure>,
+  done: (id: string) => string,
+): Promise<never> {
+  const bannerId = field(form, "bannerId", 36);
+  if (!bannerId || !UUID.test(bannerId)) redirect(BANNERS_PAGE);
+  const token = await sessionToken();
+  if (!token) redirect(`/connexion?retour=${encodeURIComponent(BANNERS_PAGE)}`);
+  const result = await work(token, bannerId);
+  forgetBanners();
+  if (!result.ok) return afterFailure(token, result, BANNERS_PAGE);
+  redirect(done(bannerId));
+}
+
+export async function removeBannerAction(form: FormData): Promise<never> {
+  return onBanner(
+    form,
+    (token, id) => staffApi().removeBanner(token, id),
+    () => `${BANNERS_PAGE}?ok=publicite-supprimee`,
+  );
+}
+
+export async function removeBannerImageAction(form: FormData): Promise<never> {
+  return onBanner(
+    form,
+    (token, id) => staffApi().removeBannerImage(token, id),
+    (id) => `${BANNERS_PAGE}/${id}?ok=publicite-image-retiree`,
+  );
 }

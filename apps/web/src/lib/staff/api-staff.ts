@@ -3,6 +3,14 @@ import {
   CatalogImportReportSchema,
   type CatalogImportMode,
   type CatalogImportReport,
+  AdminBannerListSchema,
+  AdminBannerSchema,
+  BANNER_ERROR_CODES,
+  BANNER_LIMITS,
+  type AdminBanner,
+  type AdminBannerList,
+  type BannerErrorCode,
+  type BannerRequest,
   AdminProblemReportPageSchema,
   AdminProblemReportSchema,
   BetaInvitationCreatedSchema,
@@ -164,6 +172,8 @@ export type StaffFailureCode =
   | ReviewErrorCode
   // Signalements (S8-T02)
   | ProblemErrorCode
+  // Publicités (S9-T07)
+  | BannerErrorCode
   | "INDISPONIBLE";
 export type StaffFailure = { ok: false; code: StaffFailureCode; retryAfterSeconds?: number };
 export type StaffResult<T> = { ok: true; data: T } | StaffFailure;
@@ -188,6 +198,7 @@ const KNOWN_CODES: readonly StaffFailureCode[] = [
   ...COUPON_ERROR_CODES,
   ...REVIEW_ERROR_CODES,
   ...PROBLEM_ERROR_CODES,
+  ...BANNER_ERROR_CODES,
 ];
 /** Numéro de commande (« KMD-7F3K9Q ») : vérifié avant de construire l'adresse de l'API. */
 const ORDER_REFERENCE = /^KMD-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
@@ -229,7 +240,11 @@ export function createStaffApi(options: StaffApiOptions) {
     token: string,
     schema: z.ZodType<T>,
     body?: object,
-    extra: { csv?: string; timeoutMs?: number } = {},
+    extra: {
+      csv?: string;
+      timeoutMs?: number;
+      image?: { bytes: Uint8Array<ArrayBuffer>; type: string };
+    } = {},
   ): Promise<StaffResult<T>> {
     // Un jeton mal formé n'est même pas envoyé
     if (!SESSION_TOKEN_PATTERN.test(token)) return { ok: false, code: "SESSION_INVALIDE" };
@@ -237,13 +252,15 @@ export function createStaffApi(options: StaffApiOptions) {
     if (body) headers["content-type"] = "application/json";
     // Fichier du catalogue (S8-T03) : envoyé tel quel, en texte
     if (extra.csv !== undefined) headers["content-type"] = "text/csv; charset=utf-8";
+    // Image d'une publicité (S9-T07) : le fichier lui-même
+    if (extra.image) headers["content-type"] = extra.image.type;
 
     let response: Response;
     try {
       response = await doFetch(`${options.url}/api/v1${path}`, {
         method,
         headers,
-        body: extra.csv ?? (body ? JSON.stringify(body) : undefined),
+        body: extra.csv ?? extra.image?.bytes ?? (body ? JSON.stringify(body) : undefined),
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(extra.timeoutMs ?? options.timeoutMs),
@@ -612,6 +629,63 @@ export function createStaffApi(options: StaffApiOptions) {
             version,
           })
         : Promise.resolve(notFound("SIGNALEMENT_INTROUVABLE"));
+    },
+
+    // --- Publicités de l'accueil (S9-T07 ; équipe Catalogue) ---
+    banners: (token: string): Promise<StaffResult<AdminBannerList>> =>
+      call("GET", "/admin/banners", token, AdminBannerListSchema),
+    saveBanner: (
+      token: string,
+      bannerId: string | null,
+      body: BannerRequest,
+    ): Promise<StaffResult<AdminBanner>> => {
+      if (bannerId === null) return call("POST", "/admin/banners", token, AdminBannerSchema, body);
+      const banner = id(bannerId);
+      return banner
+        ? call("PUT", `/admin/banners/${banner}`, token, AdminBannerSchema, body)
+        : Promise.resolve(notFound("PUBLICITE_INTROUVABLE"));
+    },
+    removeBanner: (token: string, bannerId: string): Promise<StaffResult<undefined>> => {
+      const banner = id(bannerId);
+      return banner
+        ? call("DELETE", `/admin/banners/${banner}`, token, z.undefined())
+        : Promise.resolve(notFound("PUBLICITE_INTROUVABLE"));
+    },
+    setBannerImage: (
+      token: string,
+      bannerId: string,
+      bytes: Uint8Array<ArrayBuffer>,
+      type: string,
+    ): Promise<StaffResult<AdminBanner>> => {
+      const banner = id(bannerId);
+      return banner
+        ? call("POST", `/admin/banners/${banner}/image`, token, AdminBannerSchema, undefined, {
+            image: { bytes, type },
+            // Deux réencodages et une file d'attente : même marge que les photos des vendeurs
+            timeoutMs: options.timeoutMs * 4,
+          })
+        : Promise.resolve(notFound("PUBLICITE_INTROUVABLE"));
+    },
+    removeBannerImage: (token: string, bannerId: string): Promise<StaffResult<AdminBanner>> => {
+      const banner = id(bannerId);
+      return banner
+        ? call("DELETE", `/admin/banners/${banner}/image`, token, AdminBannerSchema)
+        : Promise.resolve(notFound("PUBLICITE_INTROUVABLE"));
+    },
+    bannerImage: (
+      token: string,
+      bannerId: string,
+      size: "large" | "small",
+    ): Promise<StaffImageResult> => {
+      const banner = id(bannerId);
+      return banner
+        ? fetchImage(
+            token,
+            `/admin/banners/${banner}/image/${size}`,
+            BANNER_LIMITS.maxStoredBytes,
+            "image de publicité",
+          )
+        : Promise.resolve({ status: 404 });
     },
 
     // --- Modération des produits (S6-T02, modérateurs et administrateurs) ---

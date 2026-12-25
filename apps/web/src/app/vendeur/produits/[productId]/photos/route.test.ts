@@ -84,7 +84,7 @@ describe("POST /vendeur/produits/{id}/photos", () => {
     api.addImage.mockResolvedValue({ ok: false, code: "INDISPONIBLE" });
     const response = await post(JPEG);
     expect(response.status).toBe(503);
-    expect((await response.json()).message).toMatch(/rechargez la page avant de la renvoyer/);
+    expect((await response.json()).message).toMatch(/rechargez la page avant de le renvoyer/);
   });
 
   it("refus de l'API : message du site, jamais la réponse brute", async () => {

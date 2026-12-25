@@ -1,0 +1,49 @@
+// Module marketing (S9-T07, ADR-0070) : publicités de l'accueil. Chaque modèle de ce fichier porte
+// @@schema("marketing"). Aucune donnée personnelle : l'auteur des changements est dans le journal d'audit.
+
+enum BannerTheme {
+  CHRISTMAS
+  NEW_YEAR
+  INDEPENDENCE
+  SALES
+  ANNOUNCEMENT
+
+  @@map("banner_theme")
+  @@schema("marketing")
+}
+
+/// Publicité du carrousel de l'accueil : montrée si elle est publiée et si le jour (heure de Libreville) est entre ses dates.
+model Banner {
+  id           String       @id @db.Uuid
+  /// 3 à 60 caractères ; aussi le texte lu à la place de l'image
+  title        String       @db.VarChar(60)
+  subtitle     String?      @db.VarChar(120)
+  buttonLabel  String?      @map("button_label") @db.VarChar(24)
+  /// Chemin du site (jamais un autre site)
+  link         String?      @db.VarChar(200)
+  theme        BannerTheme
+  /// Premier et dernier jour, compris ; vides : sans limite
+  startsOn     DateTime?    @map("starts_on") @db.Date
+  endsOn       DateTime?    @map("ends_on") @db.Date
+  published    Boolean
+  /// Début de l'empreinte de l'image (elle change avec elle) ; vide : bannière dessinée avec les couleurs du thème
+  imageVersion String?      @map("image_version") @db.VarChar(16)
+  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @map("updated_at") @db.Timestamptz(3)
+  image        BannerImage?
+
+  @@map("banners")
+  @@schema("marketing")
+}
+
+/// Image d'une publicité, réencodée en WebP sans métadonnées (table à part : la liste ne lit jamais les octets).
+model BannerImage {
+  bannerId String @id @map("banner_id") @db.Uuid
+  large    Bytes
+  small    Bytes
+  sha256   String @db.Char(64)
+  banner   Banner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+
+  @@map("banner_images")
+  @@schema("marketing")
+}

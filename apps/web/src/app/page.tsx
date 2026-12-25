@@ -5,6 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import { HomeBelowFold } from "@/components/home/HomeSections";
 import { Newsletter } from "@/components/home/Newsletter";
 import { VendorBanner } from "@/components/home/VendorBanner";
+import { currentBanners } from "@/lib/banners";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { getCategoryHighlights, getDeals, getRootCategories, listProducts } from "@/lib/catalog";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   // Haut de la page seulement (visible à l'ouverture) : le reste arrive zone par zone (HomeSections, S3-T08)
-  const [roots, cheapestTech, fashion, techShowcase, highlights, deals, current] =
+  const [roots, cheapestTech, fashion, techShowcase, highlights, deals, current, banners] =
     await Promise.all([
       getRootCategories(),
       listProducts({ category: "high-tech", sort: "prix-asc", pageSize: 1 }),
@@ -26,6 +27,8 @@ export default async function HomePage() {
       getDeals(10),
       // Encart du compte (S8-T08) : même lecture que l'en-tête (une seule fois par requête, sans API sans cookie)
       getCurrentAccount(),
+      // Publicités de l'équipe (S9-T07) : ne bloquent jamais la page
+      currentBanners(),
     ]);
   const account =
     current.status === "signed-in"
@@ -43,6 +46,7 @@ export default async function HomePage() {
         cheapestTech={cheapestTech.items[0]?.price ?? 0}
         fashion={fashion.items}
         account={account}
+        banners={banners}
       />
       <VendorBanner vendor={account?.vendor ?? false} />
       <CategoryBubbles items={highlights} />

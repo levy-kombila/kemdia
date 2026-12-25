@@ -312,6 +312,8 @@ export const AUDIT_ACTIONS = [
   "problem.updated",
   // Import du vrai catalogue (S8-T03)
   "catalog.imported",
+  // Publicités de l'accueil (S9-T07)
+  "banner.changed",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 /** Lignes par page du journal d'audit. */
@@ -857,6 +859,59 @@ export const PROBLEM_ERROR_CODES = [
 ] as const;
 export type ProblemErrorCode = (typeof PROBLEM_ERROR_CODES)[number];
 
+// --- Publicités de l'accueil (S9-T07, ADR-0070) ---
+
+/** Thèmes : couleurs et dessin d'une publicité sans image. */
+export const BANNER_THEMES = [
+  "christmas",
+  "new_year",
+  "independence",
+  "sales",
+  "announcement",
+] as const;
+export type BannerTheme = (typeof BANNER_THEMES)[number];
+export const BANNER_THEME_LABELS: Readonly<Record<BannerTheme, string>> = {
+  christmas: "Noël",
+  new_year: "Nouvel An",
+  independence: "Fête de l'Indépendance (17 août)",
+  sales: "Promotions",
+  announcement: "Annonce",
+};
+export const BANNER_STATES = ["draft", "scheduled", "live", "ended"] as const;
+export type BannerState = (typeof BANNER_STATES)[number];
+export const BANNER_STATE_LABELS: Readonly<Record<BannerState, string>> = {
+  draft: "Brouillon",
+  scheduled: "Programmée",
+  live: "En ligne",
+  ended: "Terminée",
+};
+/** 30 publicités enregistrées et 5 montrées au plus ; image de 5 Mo au plus, 600 × 300 px au moins. */
+export const BANNER_LIMITS = {
+  titleMin: 3,
+  titleMax: 60,
+  subtitleMax: 120,
+  buttonMax: 24,
+  linkMax: 200,
+  maxBanners: 30,
+  maxVisible: 5,
+  maxUploadBytes: 5 * 1024 * 1024,
+  minWidth: 600,
+  minHeight: 300,
+  largeWidth: 1600,
+  smallWidth: 800,
+  maxStoredBytes: 1024 * 1024,
+} as const;
+/** Lien d'une publicité : un chemin simple du site, puis ses paramètres ; jamais un autre site. */
+export const BANNER_LINK_PATTERN =
+  /^\/(?:[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?)?(?:[?#][!-[\]-~]*)?$/;
+export const BANNER_ERROR_CODES = [
+  "PUBLICITE_INVALIDE",
+  "PUBLICITE_INTROUVABLE",
+  "TROP_DE_PUBLICITES",
+  "IMAGE_PUBLICITE_INVALIDE",
+] as const;
+export type BannerErrorCode = (typeof BANNER_ERROR_CODES)[number];
+
 // --- Import du vrai catalogue (S8-T03, ADR-0058) ---
 
 /**
@@ -912,6 +967,7 @@ export const API_ERROR_CODES = [
   ...PRIVACY_ERROR_CODES,
   ...REVIEW_ERROR_CODES,
   ...PROBLEM_ERROR_CODES,
+  ...BANNER_ERROR_CODES,
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
