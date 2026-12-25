@@ -155,6 +155,16 @@ function SignedInMenu({
               </Link>
             </>
           )}
+          {/* S9-T06 : un client trouve ici comment ouvrir sa boutique, sur tous les écrans */}
+          {!vendor && !staff && (
+            <Link
+              href="/vendre"
+              onClick={close}
+              className="hover:bg-ink-50 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
+            >
+              <Store className="size-4" aria-hidden /> Devenir vendeur
+            </Link>
+          )}
           {staff && (
             <Link
               href="/equipe"

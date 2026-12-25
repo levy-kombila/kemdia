@@ -23,6 +23,14 @@ export function RoleList({ roles }: { roles: readonly Role[] }) {
           </li>
         ))}
       </ul>
+      {!team && !vendor && (
+        <Link
+          href="/vendre"
+          className="bg-forest-700 mt-3 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+        >
+          <Store className="size-4" aria-hidden /> Devenir vendeur
+        </Link>
+      )}
       {(team || vendor) && (
         <div className="mt-3 flex flex-wrap gap-2">
           {vendor && (

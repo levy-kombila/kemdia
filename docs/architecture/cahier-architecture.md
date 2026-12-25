@@ -48,6 +48,7 @@
 | **4.37** | 2026-10-28 | S9     | Vignettes des produits dans les listes de l'équipe (ADR-0066) : §3.40 (nouvelle) Fiches produits et Avis clients ; `AdminReview.listing.image`, contrat 2.9.0                                                                                                                                                                                                                 |
 | **4.38** | 2026-12-24 | S9     | Correctifs de sécurité des sous-dépendances de Prisma (ADR-0067) : §3.41 (nouvelle) `cross-spawn`, `effect` et `mysql2` imposés en versions corrigées                                                                                                                                                                                                                         |
 | **4.39** | 2026-12-24 | S9     | Production en vitrine (ADR-0068) : §3.42 (nouvelle) `SALES_OPEN`, commandes refusées, `/api/health/live`, préparation de la base ; contrat 2.10.0                                                                                                                                                                                                                             |
+| **4.40** | 2026-12-25 | S9     | « Devenir vendeur » visible sur tous les écrans (ADR-0069) : §3.43 (nouvelle)                                                                                                                                                                                                                                                                                                 |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1353,6 +1354,11 @@ Contrat **2.10.0** ; aucune migration.
 | `GET /api/health/live`                | L'API seule, sans interroger la base : sonde de l'hébergeur                                                        |
 | `dist/database/prepare-production.js` | Avant chaque déploiement : migrations, puis 112 catégories sans produit ; refusé hors préproduction et production  |
 | Tâches des commandes                  | Chaque minute ventes ouvertes, chaque heure en vitrine ; ménage des compteurs chaque heure (§3.38)                 |
+
+### 3.43 « Devenir vendeur » sur tous les écrans (S9-T06)
+
+Décision : [ADR-0069](adr/0069-devenir-vendeur-tous-ecrans.md). Site seulement. Sous 1280 px, `VendorBanner` remplace
+l'encart vert de la bannière ; le menu du compte et « Mon compte » proposent « Devenir vendeur » à un client sans boutique active. Tous mènent à `/vendre` ; pour un vendeur, le bandeau mène à `/vendeur`.
 
 ## 4. Choix technologiques
 

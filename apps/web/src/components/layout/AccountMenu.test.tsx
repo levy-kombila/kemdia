@@ -59,6 +59,7 @@ describe("menu du compte (en-tête)", () => {
     await user.click(button);
     expect(button).toHaveAttribute("aria-controls");
     await user.tab(); // Mon compte
+    await user.tab(); // Devenir vendeur
     await user.tab(); // Se déconnecter
     expect(button).toHaveAttribute("aria-expanded", "true");
     await user.tab(); // hors du menu
@@ -75,13 +76,17 @@ describe("menu du compte : en-tête de réserve (S4-T08)", () => {
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("liens des espaces selon les rôles : vendeur (espace, commandes), équipe ; rien pour un client", async () => {
+  it("liens des espaces selon les rôles : vendeur (espace, commandes), équipe ; « Devenir vendeur » pour un client", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
       <AccountMenu account={{ firstName: "Awa", lastName: "Ndong", avatar: null }} />,
     );
     await user.click(screen.getByRole("button", { name: /Awa/ }));
     expect(screen.queryByRole("link", { name: "Espace vendeur" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Devenir vendeur" })).toHaveAttribute(
+      "href",
+      "/vendre",
+    );
     expect(screen.queryByRole("link", { name: /équipe/ })).not.toBeInTheDocument();
     unmount();
     render(
@@ -90,6 +95,7 @@ describe("menu du compte : en-tête de réserve (S4-T08)", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: /Fatou/ }));
+    expect(screen.queryByRole("link", { name: "Devenir vendeur" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Espace vendeur" })).toHaveAttribute(
       "href",
       "/vendeur",
@@ -102,5 +108,13 @@ describe("menu du compte : en-tête de réserve (S4-T08)", () => {
       "href",
       "/equipe",
     );
+  });
+
+  it("équipe sans boutique : pas de « Devenir vendeur » (S9-T06)", async () => {
+    render(
+      <AccountMenu account={{ firstName: "Paul", lastName: "Ndong", avatar: null, staff: true }} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Paul/ }));
+    expect(screen.queryByRole("link", { name: "Devenir vendeur" })).not.toBeInTheDocument();
   });
 });

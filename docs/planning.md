@@ -337,6 +337,7 @@ le client n'a pas décidé.
 | S9-T03 | Espace de l'équipe et des vendeurs au niveau des back-offices de référence (Seller Central, Jumia Vendor Center) : mise en page dédiée, tableaux, indicateurs     | ⏳ recommandé            |
 | S9-T04 | Correctifs de sécurité des sous-dépendances de Prisma (`cross-spawn`, `effect`, `mysql2`) : audit et scan Trivy bloquaient la CI — ADR-0067 — Choix du 2026-12-24 | ✅                       |
 | S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                       |
+| S9-T06 | « Devenir vendeur » visible sur tous les écrans (remarque du client) — ADR-0069 — Choix du 2026-12-25                                                             | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |

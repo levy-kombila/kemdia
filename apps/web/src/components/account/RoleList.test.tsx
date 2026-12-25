@@ -12,6 +12,10 @@ describe("rôles du compte (Mon compte, S4-T06)", () => {
         .map((li) => li.textContent),
     ).toEqual(["Client"]);
     expect(screen.queryByRole("link", { name: /espace de l'équipe/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Devenir vendeur" })).toHaveAttribute(
+      "href",
+      "/vendre",
+    );
   });
 
   it("rôles cumulés, en français ; l'équipe a un lien vers son espace (S6-T05)", () => {
@@ -31,5 +35,10 @@ describe("rôles du compte (Mon compte, S4-T06)", () => {
       "href",
       "/vendeur",
     );
+  });
+
+  it("équipe sans boutique : pas de « Devenir vendeur » (S9-T06)", () => {
+    render(<RoleList roles={["client", "admin"]} />);
+    expect(screen.queryByRole("link", { name: "Devenir vendeur" })).toBeNull();
   });
 });
