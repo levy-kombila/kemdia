@@ -53,6 +53,7 @@
 | **4.42** | 2026-12-25 | S9     | Publicités : supporter une coupure du site (ADR-0071) : §3.45 (nouvelle) nouveaux essais, saisie gardée, relais des photos                                                                                                                                                                                                                                                    |
 | **4.43** | 2026-12-25 | S9     | Publicités en pleine largeur, à une adresse que les bloqueurs laissent passer (ADR-0072) : §3.46 (nouvelle)                                                                                                                                                                                                                                                                   |
 | **4.44** | 2026-12-25 | S9     | Boutiques visibles et partageables (ADR-0073) : §3.47 (nouvelle), aperçus avec les photos des vendeurs                                                                                                                                                                                                                                                                        |
+| **4.45** | 2026-12-25 | S9     | `next` 16.4.6 et outils de développement corrigés (ADR-0074) : §3.48 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1392,6 +1393,12 @@ page et à la section « Nos boutiques » de l'accueil (celles qui ont un produi
 lien, WhatsApp et un QR code dessiné par le serveur. `boutique/[slug]/opengraph-image.tsx` fait l'aperçu du lien ;
 `lib/og-image.ts` lit les photos des vendeurs dans l'API et la police dans `public/fonts`. Pages des boutiques dans le
 plan du site.
+
+### 3.48 Correctifs de `next` et des outils (S9-T08)
+
+Décision : [ADR-0074](adr/0074-next-1646.md). `next` 16.4.6, `vite` déclaré dans chaque paquet (il venait seulement par
+`vitest`, sans règle de version), `undici`, `parse5`, `semver` et `qs` à jour. Aucune faille connue dans ce qui part en
+production.
 
 ## 4. Choix technologiques
 

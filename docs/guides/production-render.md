@@ -105,7 +105,16 @@ double authentification.
 
 ## 8. Google
 
-Search Console → **Sitemaps** : envoie `https://kemdia.com/sitemap.xml`. Puis **Inspection de l'URL** →
+**D'abord, une seule adresse.** Ouvre `https://kemdia.com` et regarde la barre d'adresse. Le 2026-12-25, Render envoyait
+vers `https://www.kemdia.com`. `SITE_URL` doit être **exactement** l'adresse qui reste affichée, sinon le plan du site
+donne à Google des pages qui redirigent. Le plus simple : Render → `kemdia-1` → **Environment** →
+`SITE_URL` = `https://www.kemdia.com`. Pour garder l'adresse sans `www`, il faudrait retirer puis rajouter le domaine
+dans Render en commençant par `kemdia.com` (site coupé quelques minutes).
+
+Propriété à choisir dans Search Console : **Domaine** (`kemdia.com`), vérifiée par un enregistrement TXT chez LWS. Elle
+couvre les deux adresses.
+
+Search Console → **Sitemaps** : envoie l'adresse de `SITE_URL` suivie de `/sitemap.xml`. Puis **Inspection de l'URL** →
 `https://kemdia.com/` → **Demander une indexation**. Compter de quelques jours à quelques semaines.
 
 ## Revenir en arrière
