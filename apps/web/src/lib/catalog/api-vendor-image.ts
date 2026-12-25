@@ -33,13 +33,23 @@ const isWebp = (bytes: Uint8Array) =>
  * L'API ne la donne que si son produit est visible ; le site revérifie en plus ce qu'il relaie : type `image/webp`,
  * en-tête WebP, 2 Mo au plus. Toute autre réponse devient « indisponible » (jamais relayée telle quelle).
  */
-export async function fetchVendorImage(
+export function fetchVendorImage(
   options: VendorImageApiOptions,
   imageId: string,
   size: "large" | "small",
   ifNoneMatch: string | null,
   /** Publicités de l'accueil (S9-T07) : même relais, autre route de l'API */
   kind: "product-images" | "banners" = "product-images",
+): Promise<VendorImageResult> {
+  const path = `${kind}/${imageId}/${kind === "banners" ? "image/" : ""}${size}`;
+  return fetchWebp(options, path, ifNoneMatch);
+}
+
+/** Même lecture pour toute image WebP publique de l'API ; `path` : déjà vérifié par l'appelant. */
+export async function fetchWebp(
+  options: VendorImageApiOptions,
+  path: string,
+  ifNoneMatch: string | null,
 ): Promise<VendorImageResult> {
   const doFetch = options.fetch ?? fetch;
   const headers: Record<string, string> = {
@@ -50,15 +60,12 @@ export async function fetchVendorImage(
   if (options.visitorIp) headers[CLIENT_IP_HEADER] = options.visitorIp;
   let response: Response;
   try {
-    response = await doFetch(
-      `${options.url}/api/v1/${kind}/${imageId}/${kind === "banners" ? "image/" : ""}${size}`,
-      {
-        headers,
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(options.timeoutMs),
-      },
-    );
+    response = await doFetch(`${options.url}/api/v1/${path}`, {
+      headers,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(options.timeoutMs),
+    });
   } catch (error) {
     const timeout = error instanceof DOMException && error.name === "TimeoutError";
     log.error("photos", `${timeout ? "délai dépassé" : "API injoignable"}`);

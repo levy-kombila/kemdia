@@ -28,6 +28,7 @@ describe("Envoi de photos : corps lu seulement si utile, et en nombre borné (S6
     expect(isImageUpload(upload())).toBe(true);
     expect(isImageUpload(upload({ "content-type": "image/png; charset=x" }))).toBe(true);
     expect(isImageUpload(upload({}, "/api/v1/admin/banners/b/image"))).toBe(true);
+    expect(isImageUpload(upload({}, "/api/v1/vendors/shop/images/logo"))).toBe(true);
     for (const req of [
       upload({ authorization: "" }),
       upload({ authorization: "Bearer x" }),
@@ -36,6 +37,7 @@ describe("Envoi de photos : corps lu seulement si utile, et en nombre borné (S6
       upload({ "content-type": "application/json" }),
       upload({}, "/api/v1/vendors/products"),
       upload({}, "/api/v1/admin/banners"),
+      upload({}, "/api/v1/vendors/shop/images/autre"),
       upload({}, "/api/v1/vendors/products/p/images/x"),
       { ...upload(), method: "PUT" } as IncomingMessage,
     ]) {

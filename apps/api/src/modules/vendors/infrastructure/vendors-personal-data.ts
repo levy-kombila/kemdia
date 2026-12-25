@@ -34,6 +34,8 @@ export class VendorsPersonalData {
         description: true,
         submittedAt: true,
         reviewedAt: true,
+        // Logo et couverture (S9-T12) : ce qui a été envoyé, sans les octets
+        images: { select: { kind: true, live: true, reason: true, submittedAt: true } },
         kycFile: {
           select: {
             status: true,
@@ -67,6 +69,7 @@ export class VendorsPersonalData {
     });
     if (!shop) return;
     await db.kycDocument.deleteMany({ where: { shopId: shop.id } });
+    await db.shopImage.deleteMany({ where: { shopId: shop.id } });
     await db.kycFile.deleteMany({ where: { shopId: shop.id } });
     await db.shop.update({ where: { id: shop.id }, data: { contactPhone: null } });
   }

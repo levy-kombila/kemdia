@@ -39,7 +39,7 @@ const MESSAGES: Record<VendorErrorCode, string> = {
   PROPRIETAIRE_INACTIF: "Votre compte n'est pas actif.",
   BOUTIQUE_OCCUPEE:
     "Une autre opération est en cours sur votre boutique. Réessayez dans un instant.",
-  BOUTIQUE_INACTIVE: "Votre boutique n'est pas active : vous ne pouvez pas gérer vos produits.",
+  BOUTIQUE_INACTIVE: "Votre boutique n'est pas active : cette action n'est pas possible.",
   PRODUIT_INVALIDE: "Vérifiez les champs du produit.",
   CATEGORIE_INCONNUE: "Choisissez une catégorie dans la liste.",
   PRODUIT_INTROUVABLE: "Ce produit n'existe pas (ou plus) dans votre boutique.",
@@ -64,6 +64,8 @@ const MESSAGES: Record<VendorErrorCode, string> = {
   KYC_INDISPONIBLE:
     "La vérification des vendeurs est momentanément indisponible. Réessayez plus tard.",
   DOCUMENT_INTROUVABLE: "Cette photo n'existe pas (ou plus).",
+  IMAGE_BOUTIQUE_INTROUVABLE: "Cette image n'existe pas (ou plus).",
+  IMAGE_BOUTIQUE_MODIFIEE: "Cette image a changé entre-temps. Rechargez la page.",
   FICHE_INTROUVABLE: "Ce produit n'existe pas (ou plus) dans le catalogue.",
   FICHE_PUBLIEE:
     "La fiche de ce produit est en ligne : seule l'équipe Kemdia peut la modifier. Proposez-lui une correction.",
@@ -133,6 +135,7 @@ export const VENDOR_NOTICES = {
   "kyc-enregistre": "Dossier enregistré. Ajoutez les photos demandées, puis envoyez-le.",
   "photo-kyc": "Photo reçue (chiffrée, visible seulement par l'équipe Kemdia).",
   "kyc-envoye": "Dossier envoyé : l'équipe Kemdia le vérifie. Vous serez prévenu ici.",
+  "image-boutique-retiree": "Image retirée. Elle disparaît du site en quelques minutes.",
   "commande-acceptee":
     "Commande acceptée. Préparez les articles : elle passe en préparation quand toutes les boutiques ont accepté.",
   "commande-refusee":

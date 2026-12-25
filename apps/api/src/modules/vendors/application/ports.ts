@@ -1,5 +1,6 @@
 import type { KycDocumentKind, KycFile, KycHolderKind, KycStatus } from "../domain/kyc.js";
 import type { Shop, ShopStatus } from "../domain/shop.js";
+import type { ProcessedShopImage, ShopImageInfo, ShopImageKind } from "../domain/shop-image.js";
 
 /** Ports dont les cas d'utilisation des boutiques ont besoin (implémentés dans `infrastructure/`). */
 
@@ -72,6 +73,8 @@ export interface ShopListing {
    * (S7.5-T07). La date `since` n'est retenue qu'à la création de la copie (première validation).
    */
   syncSeller(shopId: string, seller: SellerProfile): Promise<void>;
+  /** Versions publiques du logo ou de la couverture (S9-T12) ; `null` : aucune. */
+  setSellerImage(shopId: string, kind: ShopImageKind, version: string | null): Promise<void>;
 }
 
 /** Transaction de la base, partagée avec le module identity (rôle) et le journal d'audit. */
@@ -84,6 +87,33 @@ export interface VendorsRandom {
   uuid(): string;
   /** 4 caractères [a-z0-9] pour départager deux adresses de boutique identiques. */
   slugSuffix(): string;
+}
+
+// --- Logo et couverture (S9-T12, ADR-0075) ---
+
+export const SHOP_IMAGE_REPOSITORY = Symbol("SHOP_IMAGE_REPOSITORY");
+export const SHOP_IMAGE_PROCESSOR = Symbol("SHOP_IMAGE_PROCESSOR");
+
+export interface ShopImageProcessor {
+  process(kind: ShopImageKind, bytes: Uint8Array): Promise<ProcessedShopImage>;
+}
+/** Image à examiner, avec sa boutique. */
+export interface PendingShopImage extends ShopImageInfo {
+  shopId: string;
+  shopName: string;
+}
+export interface ShopImageRepository {
+  listOf(shopId: string): Promise<ShopImageInfo[]>;
+  /** Propose une image (remplace la précédente proposition, jamais l'image publique). */
+  propose(shopId: string, kind: ShopImageKind, image: ProcessedShopImage, now: Date): Promise<void>;
+  /** La proposition en attente devient l'image publique. */
+  publish(shopId: string, kind: ShopImageKind, by: string, now: Date): Promise<void>;
+  reject(shopId: string, kind: ShopImageKind, by: string, reason: string, now: Date): Promise<void>;
+  /** Retire l'image publique et la proposition, ou la proposition seule (`draftOnly`). */
+  remove(shopId: string, kind: ShopImageKind, draftOnly?: boolean): Promise<number>;
+  /** En attente, la plus ancienne d'abord ; boutiques actives seulement. */
+  pending(limit: number): Promise<PendingShopImage[]>;
+  read(shopId: string, kind: ShopImageKind, live: boolean): Promise<ProcessedShopImage | null>;
 }
 
 // --- E-mail « nouvelle commande » au vendeur (S6-T07, ADR-0038) ---

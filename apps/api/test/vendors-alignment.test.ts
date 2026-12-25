@@ -4,6 +4,8 @@ import {
   KEMDIA_SHOP_ID,
   VENDOR_PRODUCT_LIMITS,
   VENDOR_PRODUCT_STATUSES,
+  SHOP_IMAGE_KINDS as CONTRACT_IMAGE_KINDS,
+  SHOP_IMAGE_LIMITS,
   SHOP_LIMITS,
   SHOP_STATUSES,
   VENDOR_ERROR_CODES,
@@ -26,6 +28,7 @@ import {
 } from "../src/modules/catalog/domain/product-image.js";
 import { VENDOR_PRODUCT_RULES } from "../src/modules/catalog/domain/vendor-product.js";
 import { PRODUCT_STATUSES } from "../src/modules/catalog/domain/product.js";
+import { SHOP_IMAGE_KINDS, SHOP_IMAGE_RULES } from "../src/modules/vendors/domain/shop-image.js";
 import { SHOP_RULES } from "../src/modules/vendors/domain/shop.js";
 import {
   CATALOG_ERROR_CODES_FOR_VENDORS,
@@ -103,6 +106,22 @@ describe("Boutiques : mêmes règles partout (S6-T01)", () => {
       `char_length("moderation_reason") BETWEEN ${VENDOR_PRODUCT_LIMITS.reasonMin} AND ${VENDOR_PRODUCT_LIMITS.reasonMax}`,
     );
     expect(productMigration).toContain(`"shop_id" <> '${KEMDIA_SHOP_ID}'`);
+  });
+
+  it("logo et couverture (S9-T12) : mêmes tailles et mêmes sortes partout", () => {
+    expect(SHOP_IMAGE_RULES).toEqual(SHOP_IMAGE_LIMITS);
+    expect(SHOP_IMAGE_KINDS).toEqual(CONTRACT_IMAGE_KINDS);
+    const sql = readFileSync(
+      new URL(
+        "../prisma/migrations/20261225220000_images_boutiques/migration.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    expect(sql).toContain(`BETWEEN 1 AND ${SHOP_IMAGE_LIMITS.maxStoredBytes}`);
+    expect(sql).toContain(
+      `char_length("reason") BETWEEN ${SHOP_LIMITS.reasonMin} AND ${SHOP_LIMITS.reasonMax}`,
+    );
   });
 
   it("photos (S6-T04) : limites identiques dans le domaine, le contrat et le SQL ; même forme d'adresse", () => {

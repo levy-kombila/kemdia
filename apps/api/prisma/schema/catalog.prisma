@@ -138,6 +138,9 @@ model Seller {
   official     Boolean  @default(false)
   /// Validée et non suspendue : seule une boutique active a une page publique
   active       Boolean  @default(true)
+  /// Versions publiques du logo et de la couverture (S9-T12) ; vides : aucune
+  logoVersion  String?  @map("logo_version") @db.VarChar(16)
+  coverVersion String?  @map("cover_version") @db.VarChar(16)
   /// Date de validation (« vend sur Kemdia depuis… »)
   since        DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

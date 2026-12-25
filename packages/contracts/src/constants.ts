@@ -243,6 +243,8 @@ export const AUDIT_ACTIONS = [
   "shop.suspended",
   // « Ma boutique » : ville, quartier, description (S7.5-T07)
   "shop.profile_updated",
+  // Logo et couverture (S9-T12)
+  "shop.image_changed",
   // Avis des clients (S8-T01)
   "review.published",
   "review.rejected",
@@ -565,6 +567,15 @@ export const SHOP_LIMITS = {
   reasonMin: 5,
   reasonMax: 300,
 } as const;
+/** Logo et couverture d'une boutique (S9-T12, ADR-0075) : 5 Mo au plus, réencodés à ces tailles. */
+export const SHOP_IMAGE_KINDS = ["logo", "cover"] as const;
+export type ShopImageKind = (typeof SHOP_IMAGE_KINDS)[number];
+export const SHOP_IMAGE_LIMITS = {
+  maxUploadBytes: 5 * 1024 * 1024,
+  maxStoredBytes: 512 * 1024,
+  logo: { minWidth: 200, minHeight: 200, width: 400, height: 400 },
+  cover: { minWidth: 800, minHeight: 200, width: 1600, height: 400 },
+} as const;
 /** Boutiques par page (administration). */
 export const SHOP_PAGE_DEFAULT = 50;
 export const SHOP_PAGE_MAX = 100;
@@ -711,6 +722,10 @@ export const VENDOR_ERROR_CODES = [
   "STATUT_KYC_INCOMPATIBLE",
   "KYC_INDISPONIBLE",
   "DOCUMENT_INTROUVABLE",
+  // Logo et couverture d'une boutique (S9-T12)
+  "IMAGE_BOUTIQUE_INTROUVABLE",
+  // L'image a changé depuis que l'équipe l'a vue, ou a déjà été examinée
+  "IMAGE_BOUTIQUE_MODIFIEE",
   // Import du catalogue (S8-T03) : corps qui n'est pas un fichier CSV en texte
   "FICHIER_IMPORT_INVALIDE",
   // Un seul import à la fois ; écriture de plus de 2 minutes annulée (fichier à découper)

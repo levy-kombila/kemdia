@@ -555,6 +555,11 @@ export class VendorCatalog {
     return this.sellers.save(shopId, seller);
   }
 
+  /** Logo ou couverture publics de la boutique (S9-T12), module vendors. */
+  setSellerImage(shopId: string, kind: "logo" | "cover", version: string | null): Promise<void> {
+    return this.sellers.setImage(shopId, kind, version);
+  }
+
   // --- Fiches communes et offres (S7.5-T02, ADR-0049) ---
 
   /**

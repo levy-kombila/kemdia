@@ -202,6 +202,178 @@ export const vendorsPaths = {
   ),
 };
 
+const shopImageKindParam = {
+  name: "kind",
+  in: "path",
+  required: true,
+  description: "logo (400 × 400, entier sur fond blanc) ou cover (1 600 × 400, recadrée au centre)",
+  schema: { type: "string", enum: ["logo", "cover"] },
+};
+const shopImageFile = {
+  description: "L'image (WebP)",
+  content: { "image/webp": { schema: { type: "string", format: "binary" } } },
+};
+const notModifiedImage = { description: "Image inchangée (If-None-Match)" };
+const noShopImage = problem("`IMAGE_BOUTIQUE_INTROUVABLE` (ou `BOUTIQUE_INTROUVABLE`)");
+
+/** Logo et couverture des boutiques (S9-T12, ADR-0075). */
+export const shopImagePaths = {
+  "/api/v1/vendors/shop/images": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Logo et couverture de sa boutique",
+      operationId: "getMyShopImages",
+      security: bearer,
+      responses: {
+        "200": json("ShopImages", "Images publiques et proposées"),
+        ...sessionErrors,
+        "404": problem("`BOUTIQUE_INTROUVABLE`"),
+      },
+    },
+  },
+  "/api/v1/vendors/shop/images/{kind}": {
+    post: {
+      tags: ["Boutiques"],
+      summary: "Proposer un logo ou une couverture",
+      description:
+        "Corps = le fichier (5 Mo au plus). Réencodé en WebP sans métadonnées. Boutique active seulement. **Publique après l'accord de l'équipe** ; l'ancienne image reste en ligne en attendant. Journalisé (`shop.image_changed`).",
+      operationId: "proposeShopImage",
+      security: bearer,
+      parameters: [shopImageKindParam],
+      requestBody: {
+        required: true,
+        content: Object.fromEntries(
+          ["image/jpeg", "image/png", "image/webp"].map((type) => [
+            type,
+            { schema: { type: "string", format: "binary" } },
+          ]),
+        ),
+      },
+      responses: {
+        "200": json("ShopImages", "Image reçue, à examiner"),
+        ...sessionErrors,
+        "403": problem("`BOUTIQUE_INACTIVE`"),
+        "404": problem("`BOUTIQUE_INTROUVABLE`"),
+        "413": problem("`IMAGE_TROP_GRANDE`"),
+        "415": problem("`FORMAT_IMAGE_INVALIDE`"),
+        "422": problem("`IMAGE_TROP_PETITE` : logo 200 × 200, couverture 800 × 200 au moins"),
+        "429": problem("Plus de 10 envois par minute"),
+      },
+    },
+    delete: {
+      tags: ["Boutiques"],
+      summary: "Retirer le logo ou la couverture",
+      description: "Retire l'image publique et l'image proposée.",
+      operationId: "removeShopImage",
+      security: bearer,
+      parameters: [shopImageKindParam],
+      responses: {
+        "200": json("ShopImages", "Image retirée"),
+        ...sessionErrors,
+        "404": noShopImage,
+        "429": problem("Plus de 10 demandes par minute"),
+      },
+    },
+  },
+  "/api/v1/vendors/shop/images/{kind}/{slot}": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Voir son image, publique ou proposée",
+      operationId: "getMyShopImage",
+      security: bearer,
+      parameters: [
+        shopImageKindParam,
+        {
+          name: "slot",
+          in: "path",
+          required: true,
+          description: "live : publique ; draft : proposée",
+          schema: { type: "string", enum: ["live", "draft"] },
+        },
+      ],
+      responses: {
+        "200": shopImageFile,
+        "304": notModifiedImage,
+        ...sessionErrors,
+        "404": noShopImage,
+      },
+    },
+  },
+  "/api/v1/admin/shop-images": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Logos et couvertures à examiner",
+      description: "50 au plus, la plus ancienne d'abord ; boutiques actives seulement.",
+      operationId: "listPendingShopImages",
+      security: bearer,
+      responses: { "200": json("PendingShopImageList", "Images en attente"), ...adminErrors },
+    },
+  },
+  "/api/v1/admin/shop-images/{shopId}/{kind}": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Voir une image proposée",
+      operationId: "getPendingShopImage",
+      security: bearer,
+      parameters: [shopIdParam, shopImageKindParam],
+      responses: {
+        "200": shopImageFile,
+        "304": notModifiedImage,
+        ...adminErrors,
+        "404": noShopImage,
+      },
+    },
+  },
+  "/api/v1/admin/shop-images/{shopId}/{kind}/decision": {
+    post: {
+      tags: ["Boutiques"],
+      summary: "Valider ou refuser une image",
+      description:
+        "Porte sur la **version vue** : une image changée entre-temps répond 409. Un refus a un motif, montré au vendeur.",
+      operationId: "decideShopImage",
+      security: bearer,
+      parameters: [shopIdParam, shopImageKindParam],
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: ref("ShopImageDecision") } },
+      },
+      responses: {
+        "200": json("PendingShopImageList", "Images encore en attente"),
+        "400": problem("Corps mal formé"),
+        ...adminErrors,
+        "404": noShopImage,
+        "409": problem("`IMAGE_BOUTIQUE_MODIFIEE` : changée ou déjà examinée"),
+        "422": problem("`BOUTIQUE_INVALIDE` : motif de 5 à 300 caractères"),
+      },
+    },
+  },
+  "/api/v1/shop-images/{slug}/{kind}": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Logo ou couverture publics",
+      description:
+        "Seulement une image validée d'une boutique active ; sinon 404, sans dire pourquoi.",
+      operationId: "getShopImage",
+      parameters: [
+        {
+          name: "slug",
+          in: "path",
+          required: true,
+          description: "Adresse de la boutique",
+          schema: { type: "string" },
+        },
+        shopImageKindParam,
+      ],
+      responses: {
+        "200": shopImageFile,
+        "304": notModifiedImage,
+        "404": noShopImage,
+        "429": problem("Trop de requêtes"),
+      },
+    },
+  },
+};
+
 // --- Produits des vendeurs et modération (S6-T02) ---
 
 const productIdParam = {

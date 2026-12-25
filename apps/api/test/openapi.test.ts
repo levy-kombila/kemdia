@@ -85,6 +85,9 @@ describe("Description OpenAPI", () => {
       "/api/v1/admin/shipping/shipments/{reference}/hand-over",
       "/api/v1/admin/shipping/shipments/{reference}/retry",
       "/api/v1/admin/shipping/tariffs",
+      "/api/v1/admin/shop-images",
+      "/api/v1/admin/shop-images/{shopId}/{kind}",
+      "/api/v1/admin/shop-images/{shopId}/{kind}/decision",
       "/api/v1/admin/shops",
       "/api/v1/admin/shops/{shopId}",
       "/api/v1/admin/shops/{shopId}/approve",
@@ -150,6 +153,7 @@ describe("Description OpenAPI", () => {
       "/api/v1/sandbox/mobile-money/requests",
       "/api/v1/sandbox/mobile-money/requests/{paymentId}",
       "/api/v1/shipping/tariffs",
+      "/api/v1/shop-images/{slug}/{kind}",
       "/api/v1/shops",
       "/api/v1/shops/{slug}",
       "/api/v1/support/accounts/lookup",
@@ -175,6 +179,9 @@ describe("Description OpenAPI", () => {
       "/api/v1/vendors/products/{productId}/variants",
       "/api/v1/vendors/products/{productId}/variants/{variantId}",
       "/api/v1/vendors/shop",
+      "/api/v1/vendors/shop/images",
+      "/api/v1/vendors/shop/images/{kind}",
+      "/api/v1/vendors/shop/images/{kind}/{slot}",
       "/api/v1/webhooks/mobile-money",
     ]);
   });

@@ -41,7 +41,11 @@ export type VendorsErrorCode =
   /** Photo du dossier refusée (S6-T08 ; mêmes codes que les photos de produits) */
   | "FORMAT_IMAGE_INVALIDE"
   | "IMAGE_TROP_GRANDE"
-  | "IMAGE_TROP_PETITE";
+  | "IMAGE_TROP_PETITE"
+  /** Logo ou couverture absents, ou pas publics — S9-T12 */
+  | "IMAGE_BOUTIQUE_INTROUVABLE"
+  /** L'image a changé depuis que l'équipe l'a lue, ou a déjà été décidée */
+  | "IMAGE_BOUTIQUE_MODIFIEE";
 
 /** Une règle des boutiques n'est pas respectée. Le message est lisible par un humain, en français. */
 export class VendorsError extends Error {

@@ -1,4 +1,14 @@
-import { Banknote, ChevronRight, LifeBuoy, Store, Tags, Truck, Undo2, Users } from "lucide-react";
+import {
+  Banknote,
+  ChevronRight,
+  LifeBuoy,
+  Store,
+  Tags,
+  Truck,
+  Undo2,
+  Users,
+  Image as ImageIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaffShell } from "@/components/staff/StaffShell";
@@ -55,7 +65,7 @@ export default async function StaffHomePage() {
   const catalog = hasRole(account.roles, "catalog");
   const api = staffApi();
   const finance = hasRole(account.roles, "finance");
-  const [products, shops, ready, cash, refunds] = await Promise.all([
+  const [products, shops, ready, cash, refunds, images] = await Promise.all([
     catalog ? api.moderationQueue(token, { status: "pending", limit: COUNT_LIMIT }) : null,
     catalog ? api.shops(token, { status: "pending", limit: COUNT_LIMIT }) : null,
     // Livraisons (S7-T02) : l'API renvoie 100 commandes prêtes au plus
@@ -63,6 +73,8 @@ export default async function StaffHomePage() {
     // Finance (S7.5-T05)
     finance ? api.cashToCollect(token) : null,
     finance ? api.refunds(token, "to_do") : null,
+    // Logos et couvertures (S9-T12)
+    catalog ? api.pendingShopImages(token) : null,
   ]);
 
   return (
@@ -86,6 +98,14 @@ export default async function StaffHomePage() {
             icon={Store}
             label="demandes de boutique à examiner"
             count={shops.ok ? counted(shops.data) : null}
+          />
+        )}
+        {images && (
+          <Counter
+            href="/equipe/boutiques"
+            icon={ImageIcon}
+            label="logos et couvertures de boutique à examiner"
+            count={images.ok ? listed(images.data.items.length, 50) : null}
           />
         )}
         {ready && (
@@ -119,7 +139,7 @@ export default async function StaffHomePage() {
           />
         )}
       </div>
-      {[products, shops, ready, cash, refunds].some((r) => r && !r.ok) && (
+      {[products, shops, ready, cash, refunds, images].some((r) => r && !r.ok) && (
         <p className="text-ink-500 text-sm">
           « — » : nombre momentanément indisponible. Rechargez la page dans un instant.
         </p>

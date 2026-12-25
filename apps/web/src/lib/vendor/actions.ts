@@ -1,6 +1,10 @@
 "use server";
 
-import { ORDER_REFERENCE_PATTERN, VENDOR_ORDER_REFUSAL_LIMITS } from "@kemdia/contracts/constants";
+import {
+  ORDER_REFERENCE_PATTERN,
+  SHOP_IMAGE_KINDS,
+  VENDOR_ORDER_REFUSAL_LIMITS,
+} from "@kemdia/contracts/constants";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, expiredCookieOptions } from "@/lib/auth/cookies";
@@ -80,6 +84,24 @@ export async function updateShopProfileAction(
   if (!result.ok) return failure(token, result);
   // La page publique de la boutique et l'annuaire se mettent à jour (cache du site : 60 s au plus)
   return { ok: true };
+}
+
+/** Retirer le logo ou la couverture, en ligne et proposés (S9-T12). */
+export async function removeShopImageAction(form: FormData): Promise<never> {
+  const page = "/vendeur/boutique";
+  const kind = SHOP_IMAGE_KINDS.find((k) => k === form.get("kind"));
+  if (!kind) redirect(page);
+  const token = await sessionToken();
+  if (!token) redirect(`/connexion?retour=${encodeURIComponent(page)}`);
+  const result = await vendorApi().removeShopImage(token, kind);
+  if (!result.ok) {
+    const { signedOut: ended } = await failure(token, result);
+    redirect(
+      ended ? `/connexion?retour=${encodeURIComponent(page)}` : `${page}?erreur=${result.code}`,
+    );
+  }
+  const notice: VendorNotice = "image-boutique-retiree";
+  redirect(`${page}?ok=${notice}`);
 }
 
 // --- Produit : création et fiche (formulaire avec JavaScript : variantes, erreurs par champ) ---

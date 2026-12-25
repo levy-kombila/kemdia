@@ -53,6 +53,7 @@ model Shop {
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   kycFile KycFile?
+  images  ShopImage[]
 
   @@index([status, submittedAt, id])
   @@map("shops")
@@ -149,5 +150,36 @@ model KycDocument {
 
   @@unique([shopId, kind])
   @@map("kyc_documents")
+  @@schema("vendors")
+}
+
+enum ShopImageKind {
+  LOGO
+  COVER
+
+  @@map("shop_image_kind")
+  @@schema("vendors")
+}
+
+/// Logo et photo de couverture (S9-T12, ADR-0075) : au plus une image publique et une image proposée par sorte.
+model ShopImage {
+  shopId      String        @map("shop_id") @db.Uuid
+  kind        ShopImageKind
+  /// Vrai : validée, publique ; faux : proposée (en attente, ou refusée si `reason` est rempli)
+  live        Boolean
+  /// WebP réencodé, sans métadonnées, 512 Ko au plus
+  image       Bytes
+  sha256      String        @db.Char(64)
+  reason      String?       @db.VarChar(300)
+  submittedAt DateTime      @map("submitted_at") @db.Timestamptz(3)
+  /// Membre de l'équipe (module identity, UUID)
+  reviewedBy  String?       @map("reviewed_by") @db.Uuid
+  reviewedAt  DateTime?     @map("reviewed_at") @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, kind, live])
+  @@index([live, submittedAt])
+  @@map("shop_images")
   @@schema("vendors")
 }

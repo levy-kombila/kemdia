@@ -137,5 +137,7 @@ export function presentPublicShop(shop: PublicShop): PublicShopDto {
     official: shop.official,
     since: shop.since.toISOString(),
     productCount: shop.productCount,
+    logoVersion: shop.logoVersion,
+    coverVersion: shop.coverVersion,
   };
 }

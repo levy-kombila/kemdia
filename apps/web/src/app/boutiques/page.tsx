@@ -13,6 +13,8 @@ import { parseShopFilters, shopsHref } from "@/lib/shops";
 export const metadata: Metadata = {
   title: "Boutiques",
   description: "Les boutiques qui vendent sur Kemdia, près de chez vous.",
+  // Une seule adresse pour Google, quels que soient la ville et le quartier choisis
+  alternates: { canonical: "/boutiques" },
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

@@ -111,7 +111,7 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
     "Le compte du vendeur n'est pas actif : la boutique ne peut pas être validée.",
   BOUTIQUE_OCCUPEE:
     "Une autre opération est en cours sur cette boutique. Réessayez dans un instant.",
-  BOUTIQUE_INACTIVE: "La boutique de ce produit n'est pas active.",
+  BOUTIQUE_INACTIVE: "Cette boutique n'est pas active.",
   PRODUIT_INVALIDE: "Motif refusé : 5 à 300 caractères.",
   CATEGORIE_INCONNUE: "Catégorie inconnue.",
   PRODUIT_INTROUVABLE: "Ce produit n'existe pas (ou plus).",
@@ -128,6 +128,9 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
   IMAGE_TROP_PETITE: "Photo trop petite.",
   TROP_DE_PHOTOS: "Trop de photos pour ce produit.",
   PHOTO_INTROUVABLE: "Photo introuvable.",
+  IMAGE_BOUTIQUE_INTROUVABLE: "Cette image n'existe plus.",
+  IMAGE_BOUTIQUE_MODIFIEE:
+    "Le vendeur a changé cette image, ou elle a déjà été examinée. Voici la liste à jour.",
   FICHE_INTROUVABLE: "Fiche introuvable.",
   FICHE_PUBLIEE: "Cette fiche est en ligne : seule l'équipe peut la modifier.",
   FICHE_NON_PUBLIEE: "Cette fiche n'est pas en ligne.",
@@ -208,6 +211,8 @@ export const STAFF_NOTICES = {
   "boutique-refusee": "Demande refusée : le vendeur voit votre motif et peut redemander.",
   "boutique-suspendue":
     "Boutique suspendue : ses produits sont cachés et le rôle vendeur est retiré.",
+  "image-boutique-validee": "Image validée : elle apparaît sur le site en quelques minutes.",
+  "image-boutique-refusee": "Image refusée : le vendeur voit votre motif.",
   "produit-valide": "Produit validé : il est maintenant visible sur le site.",
   "produit-refuse": "Produit refusé : le vendeur voit votre motif.",
   // Livraisons (S7-T02)

@@ -187,4 +187,11 @@ export class PrismaListingRepository implements ListingRepository, SellerDirecto
       update: rest,
     });
   }
+
+  async setImage(shopId: string, kind: "logo" | "cover", version: string | null): Promise<void> {
+    await this.tx.db.seller.updateMany({
+      where: { shopId },
+      data: kind === "logo" ? { logoVersion: version } : { coverVersion: version },
+    });
+  }
 }
