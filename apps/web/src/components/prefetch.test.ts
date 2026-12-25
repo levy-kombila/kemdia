@@ -12,6 +12,7 @@ const MASS_LINK_FILES = [
   "home/CategoryBubbles.tsx",
   "home/CategoryTiles.tsx",
   "home/Hero.tsx",
+  "home/BannerSlide.tsx",
   "home/FlashSales.tsx",
   "home/SectionHeader.tsx",
   "layout/CategoryNav.tsx",

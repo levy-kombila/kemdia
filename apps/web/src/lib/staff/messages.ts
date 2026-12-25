@@ -2,6 +2,8 @@ import {
   IDENTITY_ERROR_CODES,
   SHIPPING_LIMITS,
   COUPON_PERCENT_MAX,
+  BANNER_LIMITS,
+  type BannerErrorCode,
   type CouponErrorCode,
   type IdentityErrorCode,
   type PaymentErrorCode,
@@ -27,6 +29,7 @@ export type StaffMessageCode =
   | CouponErrorCode
   | ReviewErrorCode
   | ProblemErrorCode
+  | BannerErrorCode
   | "INDISPONIBLE";
 
 /** Finance (S7.5-T05) : paiements, factures, remboursements, encaissements, codes promo. */
@@ -159,6 +162,17 @@ const PROBLEM_MESSAGES: Record<ProblemErrorCode, string> = {
 const isProblemCode = (code: StaffMessageCode): code is ProblemErrorCode =>
   Object.hasOwn(PROBLEM_MESSAGES, code);
 
+/** Publicités de l'accueil (S9-T07). */
+const BANNER_MESSAGES: Record<BannerErrorCode, string> = {
+  PUBLICITE_INVALIDE:
+    "Publicité refusée : vérifiez le titre (3 à 60 caractères), les dates, et le lien (une page de Kemdia commençant par « / », obligatoire avec un bouton).",
+  PUBLICITE_INTROUVABLE: "Cette publicité n'existe plus.",
+  TROP_DE_PUBLICITES: `${BANNER_LIMITS.maxBanners} publicités au plus : supprimez-en une ancienne.`,
+  IMAGE_PUBLICITE_INVALIDE: `Image refusée : JPEG, PNG ou WebP, 5 Mo au plus, au moins ${BANNER_LIMITS.minWidth} × ${BANNER_LIMITS.minHeight} pixels.`,
+};
+const isBannerCode = (code: StaffMessageCode): code is BannerErrorCode =>
+  Object.hasOwn(BANNER_MESSAGES, code);
+
 const isIdentityCode = (value: string): value is IdentityErrorCode =>
   (IDENTITY_ERROR_CODES as readonly string[]).includes(value);
 
@@ -175,6 +189,7 @@ export function staffErrorMessage(code: StaffMessageCode, retryAfterSeconds?: nu
   if (isFinanceCode(code)) return FINANCE_MESSAGES[code];
   if (isReviewCode(code)) return REVIEW_MESSAGES[code];
   if (isProblemCode(code)) return PROBLEM_MESSAGES[code];
+  if (isBannerCode(code)) return BANNER_MESSAGES[code];
   // 2FA : un code faux n'a rien à voir avec un code reçu par e-mail
   if (code === "CODE_INVALIDE")
     return "Code incorrect. Saisissez le code à 6 chiffres affiché maintenant dans votre application, ou un code de secours.";
@@ -226,6 +241,11 @@ export const STAFF_NOTICES = {
   // Import du catalogue (S8-T03)
   "import-fait":
     "Catalogue importé : les produits attendent la modération (photos à ajouter par chaque boutique).",
+  // Publicités (S9-T07)
+  "publicite-creee": "Publicité créée. Ajoutez une image si vous voulez, puis vérifiez l'aperçu.",
+  "publicite-enregistree": "Publicité enregistrée : l'accueil est à jour.",
+  "publicite-supprimee": "Publicité supprimée.",
+  "publicite-image-retiree": "Image retirée : les couleurs du thème s'affichent à la place.",
   // Équipe (S7.5-T04)
   "role-accorde":
     "Rôle accordé : il s'applique dès la prochaine page (double authentification exigée).",
@@ -277,6 +297,7 @@ export function staffErrorFromParam(value: unknown): string | null {
     Object.hasOwn(FINANCE_MESSAGES, value) ||
     Object.hasOwn(REVIEW_MESSAGES, value) ||
     Object.hasOwn(PROBLEM_MESSAGES, value) ||
+    Object.hasOwn(BANNER_MESSAGES, value) ||
     isIdentityCode(value)
   )
     return staffErrorMessage(value as StaffMessageCode);

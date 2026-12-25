@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE, expiredCookieOptions } from "@/lib/auth/cookies";
 import { forgetSession, getCurrentAccount } from "@/lib/auth/session";
 import { readAtMost } from "@/lib/orders/api-orders";
-import type { VendorResult } from "./api-vendor";
 import { MAX_UPLOAD_BYTES, sniffUploadType, type UploadType } from "./images";
 import { vendorErrorMessage, type VendorMessageCode } from "./messages";
 import { sessionToken } from "./vendor";
@@ -48,7 +47,10 @@ export async function relayUpload(
     token: string,
     bytes: Uint8Array<ArrayBuffer>,
     type: UploadType,
-  ) => Promise<VendorResult<unknown>>,
+  ) => Promise<{ ok: true } | { ok: false; code: string; detail?: string }>,
+  /** Messages d'un autre espace que celui du vendeur (publicités de l'équipe, S9-T07) */
+  messageOf: (code: string, detail?: string) => string = (code, detail) =>
+    vendorErrorMessage(code as VendorMessageCode, detail),
 ): Promise<Response> {
   const token = await sessionToken();
   if (!token || !SESSION_TOKEN_PATTERN.test(token)) return signedOut(null);
@@ -58,7 +60,7 @@ export async function relayUpload(
   // Taille annoncée trop grande : refusé sans rien lire ; sinon lu en flux et arrêté au-delà de 5 Mo
   const announced = Number(request.headers.get("content-length"));
   if (Number.isFinite(announced) && announced > MAX_UPLOAD_BYTES)
-    return reply(413, { ok: false, message: vendorErrorMessage("IMAGE_TROP_GRANDE") });
+    return reply(413, { ok: false, message: messageOf("IMAGE_TROP_GRANDE") });
   if (inFlight >= MAX_CONCURRENT_UPLOADS)
     return reply(503, {
       ok: false,
@@ -68,10 +70,9 @@ export async function relayUpload(
   inFlight += 1;
   try {
     const bytes = await readAtMost(new Response(request.body), MAX_UPLOAD_BYTES).catch(() => null);
-    if (!bytes) return reply(413, { ok: false, message: vendorErrorMessage("IMAGE_TROP_GRANDE") });
+    if (!bytes) return reply(413, { ok: false, message: messageOf("IMAGE_TROP_GRANDE") });
     const type = sniffUploadType(bytes);
-    if (!type)
-      return reply(415, { ok: false, message: vendorErrorMessage("FORMAT_IMAGE_INVALIDE") });
+    if (!type) return reply(415, { ok: false, message: messageOf("FORMAT_IMAGE_INVALIDE") });
 
     const result = await send(token, bytes, type);
     if (result.ok) return reply(200, { ok: true });
@@ -81,11 +82,11 @@ export async function relayUpload(
       return reply(503, {
         ok: false,
         message:
-          "le serveur a mis trop de temps à répondre. La photo a peut-être été reçue : rechargez la page avant de la renvoyer.",
+          "le serveur a mis trop de temps à répondre. Le fichier a peut-être été reçu : rechargez la page avant de le renvoyer.",
       });
     return reply(422, {
       ok: false,
-      message: vendorErrorMessage(result.code as VendorMessageCode, result.detail),
+      message: messageOf(result.code, result.detail),
     });
   } finally {
     inFlight -= 1;

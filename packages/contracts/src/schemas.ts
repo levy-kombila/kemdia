@@ -4,6 +4,10 @@ import {
   CATALOG_IMPORT_COLUMNS,
   CATALOG_IMPORT_LIMITS,
   CATALOG_IMPORT_MODES,
+  BANNER_LIMITS,
+  BANNER_LINK_PATTERN,
+  BANNER_STATES,
+  BANNER_THEMES,
   BETA_INVITATION_KINDS,
   BETA_INVITATION_PAGE_DEFAULT,
   BETA_INVITATION_PAGE_MAX,
@@ -787,6 +791,7 @@ export const AuditEventSchema = z
           "review",
           "invitation",
           "problem",
+          "banner",
         ]),
         id: uuid,
       })
@@ -2968,3 +2973,76 @@ export const CatalogImportReportSchema = z
     description: "Compte rendu de la vérification ou de l'import",
   });
 export type CatalogImportReport = z.infer<typeof CatalogImportReportSchema>;
+
+// --- Publicités de l'accueil (S9-T07, ADR-0070) ---
+
+const bannerDay = z.iso.date().nullable();
+
+/** Publicité vue par tout le monde. */
+export const BannerSchema = z
+  .object({
+    id: uuid,
+    title: z.string().describe("Titre ; lu à la place de l'image par les lecteurs d'écran"),
+    subtitle: z.string().nullable(),
+    buttonLabel: z.string().nullable(),
+    link: z.string().regex(BANNER_LINK_PATTERN).nullable().describe("Page du site"),
+    theme: z.enum(BANNER_THEMES),
+    endsOn: bannerDay.describe("Dernier jour, compris (heure de Libreville)"),
+    imageVersion: z
+      .string()
+      .regex(AVATAR_VERSION_PATTERN)
+      .nullable()
+      .describe("Change avec l'image ; null : pas d'image, couleurs du thème"),
+  })
+  .meta({ id: "Banner" });
+export type Banner = z.infer<typeof BannerSchema>;
+
+export const BannerListSchema = z
+  .object({ items: z.array(BannerSchema).max(BANNER_LIMITS.maxVisible) })
+  .meta({ id: "BannerList" });
+export type BannerList = z.infer<typeof BannerListSchema>;
+
+/** Publicité vue par l'équipe. */
+export const AdminBannerSchema = BannerSchema.extend({
+  startsOn: bannerDay.describe("Premier jour, compris (heure de Libreville)"),
+  published: z.boolean(),
+  state: z.enum(BANNER_STATES),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+}).meta({ id: "AdminBanner" });
+export type AdminBanner = z.infer<typeof AdminBannerSchema>;
+
+export const AdminBannerListSchema = z
+  .object({ items: z.array(AdminBannerSchema) })
+  .meta({ id: "AdminBannerList" });
+export type AdminBannerList = z.infer<typeof AdminBannerListSchema>;
+
+/** Créer ou modifier une publicité : tous les champs à chaque fois. */
+export const BannerRequestSchema = z
+  .strictObject({
+    title: z.string().max(BANNER_LIMITS.titleMax * 2),
+    subtitle: z
+      .string()
+      .max(BANNER_LIMITS.subtitleMax * 2)
+      .nullable(),
+    buttonLabel: z
+      .string()
+      .max(BANNER_LIMITS.buttonMax * 2)
+      .nullable(),
+    link: z
+      .string()
+      .max(BANNER_LIMITS.linkMax * 2)
+      .nullable(),
+    theme: z.enum(BANNER_THEMES),
+    startsOn: bannerDay,
+    endsOn: bannerDay,
+    published: z.boolean(),
+  })
+  .meta({ id: "BannerRequest", description: "Publicité de l'accueil" });
+export type BannerRequest = z.infer<typeof BannerRequestSchema>;
+
+export const BannerIdParamsSchema = z.strictObject({ bannerId: uuidInput });
+export const BannerImageParamsSchema = z.strictObject({
+  bannerId: uuidInput,
+  size: z.enum(["large", "small"]),
+});

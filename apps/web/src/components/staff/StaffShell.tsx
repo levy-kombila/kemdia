@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Layers,
   LifeBuoy,
+  Megaphone,
   ShieldCheck,
   Store,
   Tags,
@@ -35,6 +36,7 @@ export type StaffSection =
   | "fiches"
   | "avis"
   | "import"
+  | "publicites"
   | "clients"
   | "signalements"
   | "beta"
@@ -71,6 +73,14 @@ const LINKS: {
     label: "Import du catalogue",
     href: "/equipe/import",
     icon: Upload,
+    role: "catalog",
+  },
+  // Publicités de l'accueil (S9-T07, ADR-0070)
+  {
+    id: "publicites",
+    label: "Publicités",
+    href: "/equipe/publicites",
+    icon: Megaphone,
     role: "catalog",
   },
   { id: "boutiques", label: "Boutiques", href: "/equipe/boutiques", icon: Store, role: "catalog" },

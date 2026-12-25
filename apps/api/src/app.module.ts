@@ -16,6 +16,7 @@ import { PaymentsModule } from "./modules/payments/index.js";
 import { PrivacyModule } from "./modules/privacy/index.js";
 import { ReviewsModule } from "./modules/reviews/index.js";
 import { FeedbackModule } from "./modules/feedback/index.js";
+import { MarketingModule } from "./modules/marketing/index.js";
 import { ShippingModule } from "./modules/shipping/index.js";
 import { VendorsModule } from "./modules/vendors/index.js";
 
@@ -42,6 +43,7 @@ export class AppModule {
         ShippingModule,
         ReviewsModule,
         FeedbackModule,
+        MarketingModule,
         // Données personnelles (S7-T08) : après les modules qu'il assemble
         PrivacyModule,
         // Documentation (/api/docs, /api/v1/openapi.json) : désactivée par défaut en production

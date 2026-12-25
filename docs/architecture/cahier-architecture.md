@@ -49,6 +49,7 @@
 | **4.38** | 2026-12-24 | S9     | Correctifs de sécurité des sous-dépendances de Prisma (ADR-0067) : §3.41 (nouvelle) `cross-spawn`, `effect` et `mysql2` imposés en versions corrigées                                                                                                                                                                                                                         |
 | **4.39** | 2026-12-24 | S9     | Production en vitrine (ADR-0068) : §3.42 (nouvelle) `SALES_OPEN`, commandes refusées, `/api/health/live`, préparation de la base ; contrat 2.10.0                                                                                                                                                                                                                             |
 | **4.40** | 2026-12-25 | S9     | « Devenir vendeur » visible sur tous les écrans (ADR-0069) : §3.43 (nouvelle)                                                                                                                                                                                                                                                                                                 |
+| **4.41** | 2026-12-25 | S9     | Publicités de l'accueil (ADR-0070) : §3.44 (nouvelle), module et schéma `marketing`, contrat 2.11.0                                                                                                                                                                                                                                                                           |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1359,6 +1360,14 @@ Contrat **2.10.0** ; aucune migration.
 
 Décision : [ADR-0069](adr/0069-devenir-vendeur-tous-ecrans.md). Site seulement. Sous 1280 px, `VendorBanner` remplace
 l'encart vert de la bannière ; le menu du compte et « Mon compte » proposent « Devenir vendeur » à un client sans boutique active. Tous mènent à `/vendre` ; pour un vendeur, le bandeau mène à `/vendeur`.
+
+### 3.44 Publicités de l'accueil (S9-T07)
+
+Décision : [ADR-0070](adr/0070-publicites-accueil.md). Module `marketing`, tables `marketing.banners` et
+`marketing.banner_images` (octets à part). Public : `GET /banners` et `GET /banners/{id}/image/{taille}`, seulement pour
+une publicité en ligne. Équipe (rôle `catalog`, double authentification) : `/admin/banners` (créer, modifier, supprimer,
+image). Site : `lib/banners` (mémoire de 60 s), relais `/images/b/…`, `BannerSlide` dans le carrousel, page
+`/equipe/publicites`. Mode d'emploi : [publicites.md](../guides/publicites.md).
 
 ## 4. Choix technologiques
 
