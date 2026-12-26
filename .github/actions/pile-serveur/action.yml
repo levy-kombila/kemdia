@@ -58,7 +58,7 @@ runs:
         for essai in 1 2 3 4 5 6; do
           if sudo docker compose up -d; then exit 0; fi
           echo "::warning::Caddy n'a pas démarré (essai $essai sur 6), ports 80 et 443 occupés par :"
-          sudo ss -tnap '( sport = :80 or sport = :443 )' || true
+          sudo ss -tunap '( sport = :80 or sport = :443 )' || true
           sudo docker compose down || true
           sleep 10
         done
