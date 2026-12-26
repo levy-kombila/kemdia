@@ -99,10 +99,19 @@ function statusFromBodyParser(exception: unknown): number {
   return HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
+/**
+ * Erreur d'Express ou du lecteur de corps que NestJS (12.7) a convertie en HttpException : elle garde son statut 4xx.
+ * Son message, technique et en anglais, peut recopier ce que le client a envoyé : il n'est pas renvoyé (S9-T26).
+ */
+function isFrameworkError(cause: unknown): boolean {
+  return cause instanceof Error && typeof (cause as { status?: unknown }).status === "number";
+}
+
 /** Message d'une erreur prévue, sauf les messages automatiques qui recopient l'URL (« Cannot GET /… »). */
 function safeDetail(exception: unknown, status: number): string | undefined {
   if (exception instanceof BusinessException) return exception.message;
   if (status === 404 || !(exception instanceof HttpException)) return undefined;
+  if (isFrameworkError(exception.cause)) return undefined;
   const body = exception.getResponse();
   const message =
     typeof body === "string" ? body : ((body as { message?: unknown }).message ?? undefined);
