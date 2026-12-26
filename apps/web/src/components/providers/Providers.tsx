@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { LocationModal } from "@/components/location/LocationModal";
 import { markFirstHydrationDone } from "@/lib/hydration";
+// Écoute la proposition d'installation dès l'ouverture, bien avant l'arrivée au pied de page (S9-T18)
+import "@/lib/install-prompt";
 import { ZONES, type DeliveryTariffTable } from "@/lib/delivery";
 import { CartProvider } from "./CartProvider";
 import { DeliveryTariffsProvider } from "./DeliveryTariffsProvider";

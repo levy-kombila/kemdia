@@ -11,7 +11,7 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => (
 
 /** Centre d'aide (S9-T16) : seulement ce qui existe déjà sur le site ; rien sur les commandes tant qu'elles sont fermées. */
 export function HelpCenter() {
-  const questions: [string, ReactNode][] = [
+  const questions: [question: string, answer: ReactNode, id?: string][] = [
     [
       "Qu'est-ce que Kemdia ?",
       <>
@@ -60,6 +60,18 @@ export function HelpCenter() {
       </>,
     ],
     [
+      "Comment installer Kemdia sur mon téléphone ?",
+      <>
+        Sur Android, avec Chrome : ouvrez le menu ⋮, puis « Ajouter à l&apos;écran d&apos;accueil »
+        ou « Installer l&apos;application ». Sur iPhone, avec Safari : touchez le bouton Partager
+        (parfois rangé dans le menu ⋯), puis « Sur l&apos;écran d&apos;accueil ». L&apos;icône
+        Kemdia ouvre ensuite le site comme une application. C&apos;est gratuit, et une connexion
+        Internet reste nécessaire. Sur iPhone, l&apos;application peut vous demander de vous
+        connecter une nouvelle fois.
+      </>,
+      "installer",
+    ],
+    [
       "Comment vendre sur Kemdia ?",
       <>
         Lisez <A href="/vendre">Vendre sur Kemdia</A>, puis envoyez votre demande de boutique. Vous
@@ -76,8 +88,8 @@ export function HelpCenter() {
   ];
   return (
     <>
-      {questions.map(([question, answer]) => (
-        <section key={question}>
+      {questions.map(([question, answer, id]) => (
+        <section key={question} id={id} className={id && "scroll-mt-48"}>
           <h2 className="text-ink-900 text-xl font-bold">{question}</h2>
           <p>{answer}</p>
         </section>
