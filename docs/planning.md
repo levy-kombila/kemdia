@@ -356,7 +356,8 @@ le client n'a pas décidé.
 | S9-T22 | Boutique officielle Kemdia cachée de l'annuaire et des suggestions tant qu'elle est vide ; contrat 2.16.1 — ADR-0085. Écran pour lui ajouter des produits : en attente du client | ✅                       |
 | S9-T23 | Mises à jour Dependabot regroupées (PR 127, 123, 117, 116, 113) et port 443 occupé des contrôles ZAP - ADR-0087                                                                  | ✅                       |
 | S9-T24 | Tiret simple au lieu du tiret cadratin, dans le code et les textes du site ; contrat 2.16.2 - ADR-0086 - Demande du 2026-12-26                                                   | ✅                       |
-| S9-T25 | Lien « Installer l'application » plus visible (question du propriétaire du 2026-12-26)                                                                                           | ⏳                       |
+| S9-T25 | Lien « Installer l'application » dans le menu du téléphone et la page « Compte » - ADR-0088 - Question du 2026-12-26                                                             | ✅                       |
+| S9-T26 | Mises à jour majeures à tester à part : Prisma 8, Helmet 9, NestJS 12.7, Next 16.5 (PR 157, 158, 159)                                                                            | ⏳                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                               | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                                      | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                                       | ⏳ en attente du client  |
