@@ -19,6 +19,8 @@ import {
   type ListingReviews,
   type ShopRepository,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 import { shortText, type VendorProductStatus } from "./vendor-product.service.js";
 
@@ -59,6 +61,7 @@ export class ListingAdminService {
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(VendorCatalog) private readonly catalog: ListingCatalogPort,
     @Inject(LISTING_REVIEWS) private readonly reviews: ListingReviews,
+    @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "add">,
   ) {}
 
   list(query: {
@@ -145,13 +148,25 @@ export class ListingAdminService {
     assertModerator(actor);
     return this.tx.run(async () => {
       await this.assertNotInvolved(actor, [sourceId, targetId]);
-      const { source, moved } = await this.catalog.mergeListings(
+      const now = this.clock();
+      const { source, moved, rejected } = await this.catalog.mergeListings(
         sourceId,
         targetId,
         variants,
-        this.clock(),
+        now,
         actor.accountId,
       );
+      for (const offer of rejected)
+        await this.notices.add(
+          offer.shopId,
+          {
+            kind: "product_rejected",
+            topic: `product:${offer.id}`,
+            subject: offer.title,
+            reason: offer.moderationReason,
+          },
+          now,
+        );
       // Les avis suivent les offres vers la fiche cible (relecture de sécurité S8-T01)
       await this.reviews.moveReviews(source.id, targetId);
       const { listing: target } = await this.catalog.listingWithOffers(targetId);
@@ -176,11 +191,18 @@ export class ListingAdminService {
     return this.tx.run(async () => {
       const locked = await this.catalog.lockOffer(productId);
       const shop = await this.assertNotOwnShop(actor, locked.shopId, "votre propre offre");
+      const now = this.clock();
       const after = await this.catalog.withdrawOffer(locked, {
         moderatorId: actor.accountId,
         reason,
-        now: this.clock(),
+        now,
       });
+      if (shop?.ownerAccountId)
+        await this.notices.add(
+          shop.id,
+          { kind: "offer_withdrawn", topic: `product:${after.id}`, subject: after.title, reason },
+          now,
+        );
       await this.audit.record({
         action: "offer.withdrawn",
         actor: { type: "account", id: actor.accountId },
@@ -249,6 +271,12 @@ export class ListingAdminService {
         },
         context,
       });
+      if (shop?.ownerAccountId)
+        await this.notices.add(
+          shop.id,
+          { kind: "correction_closed", topic: `correction:${closed.id}`, reason: closed.note },
+          this.clock(),
+        );
       return { correction: closed, shop: shop ? { id: shop.id, name: shop.name } : null };
     });
   }

@@ -16,6 +16,8 @@ import {
   VENDORS_TRANSACTION,
   type ShopRepository,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 import { shortText, type VendorProductStatus } from "./vendor-product.service.js";
 
@@ -51,6 +53,7 @@ export class ProductModerationService {
     @Inject(VENDORS_TRANSACTION) private readonly tx: VendorsTransaction,
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(VendorCatalog) private readonly catalog: ModerationCatalogPort,
+    @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "add">,
   ) {}
 
   async queue(query: {
@@ -124,6 +127,18 @@ export class ProductModerationService {
         },
         context,
       });
+      // Pas d'avis pour la boutique Kemdia : elle n'a pas de propriétaire
+      if (shop?.ownerAccountId)
+        await this.notices.add(
+          shop.id,
+          {
+            kind: decision === "approve" ? "product_approved" : "product_rejected",
+            topic: `product:${product.id}`,
+            subject: product.title,
+            reason: product.moderationReason,
+          },
+          now,
+        );
       return { product, shop: pickShop(shop) };
     });
   }

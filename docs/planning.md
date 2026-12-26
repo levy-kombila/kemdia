@@ -346,6 +346,7 @@ le client n'a pas décidé.
 | S9-T12 | Logo et photo de couverture des boutiques, validés par l'équipe ; contrat 2.12.0 — ADR-0075 — Choix du 2026-12-25                                                 | ✅                       |
 | S9-T13 | Une seule file et une limite commune pour toutes les images de l'API ; contrat 2.12.1 — ADR-0076 — Choix du 2026-12-25                                            | ✅                       |
 | S9-T14 | Publicités : l'image remplit le cadre sur téléphone aussi (16:5 partout) — ADR-0077 — Choix du 2026-12-26                                                         | ✅                       |
+| S9-T15 | E-mails aux vendeurs : demande reçue, boutique, produits, vérification et images validés ou refusés — ADR-0078 — Choix du 2026-12-26                              | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |

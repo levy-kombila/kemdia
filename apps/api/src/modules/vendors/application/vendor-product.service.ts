@@ -19,6 +19,8 @@ import {
   VENDORS_TRANSACTION,
   type ShopRepository,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 
 export type VendorProductStatus = VendorProductRecord["status"];
@@ -76,6 +78,7 @@ export class VendorProductService {
     @Inject(VENDORS_TRANSACTION) private readonly tx: VendorsTransaction,
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(VendorCatalog) private readonly catalog: VendorCatalogPort,
+    @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "cancel">,
   ) {}
 
   create(
@@ -174,6 +177,7 @@ export class VendorProductService {
   ): Promise<VendorProductRecord> {
     return this.inShop(accountId, async (shop) => {
       const { before, after } = await this.catalog.archive(shop.id, productId, this.clock());
+      await this.notices.cancel(shop.id, `product:${after.id}`);
       await this.audit.record({
         action: "product.archived",
         actor: { type: "account", id: accountId },
@@ -407,7 +411,7 @@ export class VendorProductService {
     });
   }
 
-  private submitted(
+  private async submitted(
     accountId: string,
     product: VendorProductRecord,
     reason: "creation" | "modification" | "remise_en_vente" | "photo",
@@ -415,7 +419,9 @@ export class VendorProductService {
     from?: VendorProductStatus,
     extra: Record<string, string> = {},
   ): Promise<void> {
-    return this.audit.record({
+    // Renvoyé en modération : l'avis d'avant, pas encore parti, ne vaut plus rien (S9-T15)
+    await this.notices.cancel(product.shopId, `product:${product.id}`);
+    await this.audit.record({
       action: "product.submitted",
       actor: { type: "account", id: accountId },
       target: { type: "product", id: product.id },

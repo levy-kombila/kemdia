@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AuditEntry } from "../../audit/index.js";
 import { CatalogError, type VendorProductRecord } from "../../catalog/index.js";
 import type { Shop, ShopStatus } from "../domain/shop.js";
+import type { VendorNotice } from "../domain/vendor-notice.js";
 import type { ShopRepository, VendorsTransaction } from "./ports.js";
 import { ProductModerationService } from "./product-moderation.service.js";
 import { VendorProductService, type VendorCatalogPort } from "./vendor-product.service.js";
@@ -161,24 +162,36 @@ function setup(shop: Shop | null) {
       });
     },
   };
-  const vendor = new VendorProductService(shops, tx, record, catalog);
-  vendor.clock = () => NOW;
-  const moderation = new ProductModerationService(shops, tx, record, {
-    moderationQueue: () => Promise.resolve({ items: [product()], next: null }),
-    moderationGet: () => Promise.resolve(product()),
-    lockForModeration: () => Promise.resolve(product()),
-    moderate: (locked, decision, by) =>
-      Promise.resolve({
-        ...locked,
-        status: decision === "approve" ? "PUBLISHED" : "REJECTED",
-        moderationReason: by.reason,
-        reviewedBy: by.moderatorId,
-        reviewedAt: by.now,
-      }),
-    moderationImage: () => Promise.resolve(STORED),
+  const cancelled: string[] = [];
+  const vendor = new VendorProductService(shops, tx, record, catalog, {
+    cancel: (_shopId, topic) => Promise.resolve(void cancelled.push(topic)),
   });
+  vendor.clock = () => NOW;
+  const notices: VendorNotice[] = [];
+  const moderation = new ProductModerationService(
+    shops,
+    tx,
+    record,
+    {
+      moderationQueue: () => Promise.resolve({ items: [product()], next: null }),
+      moderationGet: () => Promise.resolve(product()),
+      lockForModeration: () => Promise.resolve(product()),
+      moderate: (locked, decision, by) =>
+        Promise.resolve({
+          ...locked,
+          status: decision === "approve" ? "PUBLISHED" : "REJECTED",
+          moderationReason: by.reason,
+          reviewedBy: by.moderatorId,
+          reviewedAt: by.now,
+        }),
+      moderationImage: () => Promise.resolve(STORED),
+    },
+    {
+      add: (_shopId, notice) => Promise.resolve(void notices.push(notice)),
+    },
+  );
   moderation.clock = () => NOW;
-  return { vendor, moderation, audit, calls };
+  return { vendor, moderation, audit, calls, notices, cancelled };
 }
 
 const codeOf = (promise: Promise<unknown>) =>
@@ -355,6 +368,12 @@ describe("VendorProductService — photos (S6-T04)", () => {
     }
   });
 
+  it("produit modifié ou archivé : l'avis pas encore envoyé est annulé (S9-T15)", async () => {
+    const { vendor, cancelled } = setup(shopOf("active"));
+    await vendor.archive(AWA, PRODUCT, CTX);
+    expect(cancelled).toEqual([`product:${PRODUCT}`]);
+  });
+
   it("retrait : tracé au journal avec l'identifiant de la photo (en minuscules) et son empreinte", async () => {
     const { vendor, audit } = setup(shopOf("active"));
     await vendor.removeImage(AWA, PRODUCT, IMAGE.toUpperCase(), CTX);
@@ -412,6 +431,18 @@ describe("ProductModerationService (S6-T02)", () => {
     });
   });
 
+  it("avis au vendeur : produit et motif (S9-T15)", async () => {
+    const { moderation, notices } = setup(shopOf("active"));
+    await moderation.decide(moderator, PRODUCT, "reject", "Photo floue du produit", NOW, CTX);
+    expect(notices).toEqual([
+      expect.objectContaining({
+        kind: "product_rejected",
+        topic: `product:${PRODUCT}`,
+        reason: "Photo floue du produit",
+      }),
+    ]);
+  });
+
   it("jamais pour un produit de sa propre boutique (UUID en majuscules compris)", async () => {
     const { moderation, audit } = setup(shopOf("active", MODO));
     const self = { accountId: MODO.toUpperCase(), roles: ["client", "catalog"] as const };
@@ -446,6 +477,7 @@ describe("ProductModerationService (S6-T02)", () => {
         moderate: () => Promise.reject(new Error("jamais appelé")),
         moderationImage: () => Promise.reject(new CatalogError("PHOTO_INTROUVABLE", "x")),
       },
+      { add: () => Promise.reject(new Error("jamais appelé")) },
     );
     expect(await codeOf(failing.get(PRODUCT))).toBe("PRODUIT_INTROUVABLE");
     expect(await codeOf(failing.image(PRODUCT, IMAGE, "large"))).toBe("PHOTO_INTROUVABLE");

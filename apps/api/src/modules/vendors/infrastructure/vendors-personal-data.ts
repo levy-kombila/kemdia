@@ -26,6 +26,7 @@ export class VendorsPersonalData {
     const shop = await this.tx.db.shop.findUnique({
       where: { ownerAccountId: accountId },
       select: {
+        id: true,
         name: true,
         status: true,
         statusReason: true,
@@ -54,7 +55,14 @@ export class VendorsPersonalData {
         },
       },
     });
-    return { boutique: shop };
+    if (!shop) return { boutique: null };
+    const { id, ...boutique } = shop;
+    // Avis pas encore envoyés par e-mail (S9-T15)
+    const avis = await this.tx.db.vendorNotice.findMany({
+      where: { shopId: id },
+      select: { kind: true, subject: true, reason: true, createdAt: true },
+    });
+    return { boutique: { ...boutique, avis } };
   }
 
   /**
@@ -70,6 +78,7 @@ export class VendorsPersonalData {
     if (!shop) return;
     await db.kycDocument.deleteMany({ where: { shopId: shop.id } });
     await db.shopImage.deleteMany({ where: { shopId: shop.id } });
+    await db.vendorNotice.deleteMany({ where: { shopId: shop.id } });
     await db.kycFile.deleteMany({ where: { shopId: shop.id } });
     await db.shop.update({ where: { id: shop.id }, data: { contactPhone: null } });
   }

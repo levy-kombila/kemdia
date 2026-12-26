@@ -2,6 +2,8 @@ import type { KycDocumentKind, KycFile, KycHolderKind, KycStatus } from "../doma
 import type { Shop, ShopStatus } from "../domain/shop.js";
 import type { ProcessedShopImage, ShopImageInfo, ShopImageKind } from "../domain/shop-image.js";
 
+import type { VendorNotice, VendorNoticeKind } from "../domain/vendor-notice.js";
+
 /** Ports dont les cas d'utilisation des boutiques ont besoin (implémentés dans `infrastructure/`). */
 
 export const SHOP_REPOSITORY = Symbol("SHOP_REPOSITORY");
@@ -133,6 +135,44 @@ export interface VendorOrderMailer {
   /** `false` : aucun envoi d'e-mail configuré (les e-mails attendent) */
   readonly available: boolean;
   send(to: string, notice: NewOrderNotice): Promise<void>;
+}
+
+// --- Avis au vendeur : décisions de l'équipe (S9-T15, ADR-0078) ---
+
+export const VENDOR_NOTICE_OUTBOX = Symbol("VENDOR_NOTICE_OUTBOX");
+export const VENDOR_NOTICE_MAILER = Symbol("VENDOR_NOTICE_MAILER");
+
+export interface DueNotice {
+  id: string;
+  kind: VendorNoticeKind;
+  subject: string | null;
+  reason: string | null;
+  /** Essais, celui-ci compris */
+  attempts: number;
+}
+export interface VendorNoticeOutbox {
+  /** Dans la transaction de la décision : tout ou rien. */
+  add(shopId: string, notice: VendorNotice, now: Date): Promise<void>;
+  /** Le vendeur a changé l'élément : l'avis pas encore envoyé ne vaut plus rien. */
+  cancel(shopId: string, topic: string): Promise<void>;
+  /** Heure du prochain avis à envoyer ; `null` : aucun. */
+  nextAt(): Promise<Date | null>;
+  /** Boutiques qui ont un avis à envoyer maintenant. */
+  dueShops(now: Date, limit: number): Promise<string[]>;
+  /** Réserve les avis de la boutique (ceux à l'heure et ceux qui attendaient d'être réunis). */
+  claim(shopId: string, now: Date): Promise<DueNotice[]>;
+  remove(ids: readonly string[]): Promise<void>;
+  purge(before: Date): Promise<number>;
+}
+export interface VendorNews {
+  firstName: string;
+  shopName: string;
+  notices: readonly DueNotice[];
+}
+export interface VendorNoticeMailer {
+  /** `false` : aucun envoi d'e-mail configuré */
+  readonly available: boolean;
+  send(to: string, news: VendorNews): Promise<void>;
 }
 
 // --- Vérification des vendeurs, KYC (S6-T08, ADR-0039) ---

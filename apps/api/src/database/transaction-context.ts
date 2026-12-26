@@ -26,6 +26,11 @@ export class TransactionContext {
     return this.current.getStore() ?? this.prisma;
   }
 
+  /** Exécute `fn` hors de la transaction en cours (ex. un minuteur, qui se déclenche après la fin de celle-ci). */
+  outside<T>(fn: () => T): T {
+    return this.current.exit(fn);
+  }
+
   /** Vrai si le code s'exécute dans une transaction ouverte par `run`. */
   get active(): boolean {
     return this.current.getStore() !== undefined;

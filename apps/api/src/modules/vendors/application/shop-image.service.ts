@@ -22,6 +22,8 @@ import {
   type ShopListing,
   type ShopRepository,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 
 /** Images à examiner montrées à la fois. */
@@ -45,6 +47,8 @@ export class ShopImageService {
     @Inject(SHOP_LISTING) private readonly listing: Pick<ShopListing, "setSellerImage">,
     @Inject(VENDORS_TRANSACTION) private readonly tx: VendorsTransaction,
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
+    @Inject(VENDOR_NOTICE_OUTBOX)
+    private readonly notices: Pick<VendorNoticeOutbox, "add" | "cancel">,
   ) {}
 
   async mine(accountId: string): Promise<ShopImageInfo[]> {
@@ -62,6 +66,7 @@ export class ShopImageService {
     const image = await this.processor.process(kind, bytes);
     return this.tx.run(async () => {
       const shop = requireActive(await this.lockOwn(accountId));
+      await this.notices.cancel(shop.id, `image:${kind}`);
       const current = await this.images.listOf(shop.id);
       // Déjà publique : rien à examiner ; une autre proposition, en attente ou refusée, est abandonnée (relecture)
       if (current.some((i) => i.kind === kind && i.live && i.sha256 === image.sha256)) {
@@ -79,6 +84,7 @@ export class ShopImageService {
   remove(accountId: string, kind: ShopImageKind, context: AuditContext): Promise<ShopImageInfo[]> {
     return this.tx.run(async () => {
       const shop = await this.lockOwn(accountId);
+      await this.notices.cancel(shop.id, `image:${kind}`);
       if ((await this.images.remove(shop.id, kind)) === 0) throw shopImageNotFound();
       await this.listing.setSellerImage(shop.id, kind, null);
       await this.record(accountId, shop, kind, "removed", context);
@@ -140,6 +146,16 @@ export class ShopImageService {
         context,
         draft.sha256,
         why,
+      );
+      await this.notices.add(
+        shopId,
+        {
+          kind: why === null ? "image_approved" : "image_rejected",
+          topic: `image:${kind}`,
+          subject: kind,
+          reason: why,
+        },
+        now,
       );
       return this.images.pending(PENDING_LIMIT);
     });
