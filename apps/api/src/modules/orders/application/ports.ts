@@ -183,6 +183,8 @@ export interface OrderRepository {
   pendingForShop(shopId: string): Promise<{ count: number; nextDueAt: Date | null }>;
   /** Commandes acceptées et non annulées de la boutique, par jour de Libreville, depuis `since` (S9-T03). */
   salesForShop(shopId: string, since: Date): Promise<DaySales[]>;
+  /** Commandes confirmées et non annulées de TOUT Kemdia, par jour de Libreville, depuis `since` (S9-T03). */
+  salesOverall(since: Date): Promise<DaySales[]>;
   /** Commande de la boutique (part ouverte), avec SES lignes seulement ; `lock` : commande verrouillée. */
   findForShop(shopId: string, reference: string, lock?: boolean): Promise<VendorOrderRecord | null>;
   /** E-mails « nouvelle commande » dont c'est l'heure (parts ouvertes, pas encore envoyés). */

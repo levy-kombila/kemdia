@@ -1,5 +1,6 @@
-import { ChevronRight, ImageOff, Tags } from "lucide-react";
+import { ImageOff, Tags } from "lucide-react";
 import { STRONG_DISCOUNT_PERCENT } from "@kemdia/contracts/constants";
+import type { ModerationProduct } from "@kemdia/contracts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaffShell, StatusBadge } from "@/components/staff/StaffShell";
@@ -15,6 +16,57 @@ import { requireVerifiedStaff, staffApi } from "@/lib/staff/staff";
 export const metadata: Metadata = { title: "Modération" };
 
 const PAGE_SIZE = 20;
+
+/** Ligne du tableau (S9-T03) : sur téléphone, l'état passe sous le titre. */
+function ProductRow({ product }: { product: ModerationProduct }) {
+  const cover = product.images[0] ? staffImageSrc(product.id, product.images[0]) : null;
+  const discount = strongDiscountOf(product.variants);
+  const prices = product.variants.map((v) => v.price);
+  const state = PRODUCT_STATUS[product.status];
+  const badges = (
+    <span className="flex flex-wrap gap-1">
+      <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      {discount !== null && <StatusBadge tone="bad">Remise -{discount} % à vérifier</StatusBadge>}
+    </span>
+  );
+  return (
+    <tr className="hover:bg-ink-50">
+      <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+        <Link href={`/equipe/moderation/${product.id}`} className="flex items-center gap-3">
+          <span className="border-ink-100 bg-ink-50 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border sm:size-14">
+            {cover ? (
+              // Photo pas encore validée : relais de l'équipe, jamais l'optimiseur de Next.js (ADR-0035)
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={cover} alt="" loading="lazy" className="size-full object-cover" />
+            ) : (
+              <ImageOff className="text-ink-400 size-6" aria-label="Sans photo" />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="line-clamp-2 font-bold">{product.title}</span>
+            <span className="text-ink-500 block">{product.shop?.name ?? "Boutique inconnue"}</span>
+            {product.submittedAt && (
+              <span className="text-ink-500 block text-xs lg:hidden">
+                Envoyé le {formatDateTime(product.submittedAt)}
+              </span>
+            )}
+            <span className="mt-1 block md:hidden">{badges}</span>
+          </span>
+        </Link>
+      </th>
+      <td className="hidden px-4 py-3 md:table-cell">{badges}</td>
+      <td className="text-ink-500 hidden px-4 py-3 lg:table-cell">
+        {product.submittedAt ? formatDateTime(product.submittedAt) : "-"}
+      </td>
+      <td className="px-3 py-3 text-right tabular-nums sm:px-4">
+        {new Set(prices).size > 1 && (
+          <span className="text-ink-500 block text-xs">à partir de</span>
+        )}
+        {prices.length > 0 ? formatFCFA(Math.min(...prices)) : "-"}
+      </td>
+    </tr>
+  );
+}
 
 /** File de modération des produits des vendeurs (S6-T02, BR-003) : la demande la plus ancienne d'abord. */
 export default async function ModerationPage({
@@ -87,52 +139,32 @@ export default async function ModerationPage({
         </div>
       ) : (
         <>
-          <ul className="space-y-2">
-            {result.data.items.map((product) => {
-              const cover = product.images[0] ? staffImageSrc(product.id, product.images[0]) : null;
-              const discount = strongDiscountOf(product.variants);
-              const prices = product.variants.map((v) => v.price);
-              return (
-                <li key={product.id}>
-                  <Link
-                    href={`/equipe/moderation/${product.id}`}
-                    className="hover:ring-brand-100 flex items-center gap-3 rounded-xl bg-white p-3 transition hover:ring-4"
-                  >
-                    <span className="border-ink-100 bg-ink-50 flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border">
-                      {cover ? (
-                        // Photo pas encore validée : relais de l'équipe, jamais l'optimiseur de Next.js (ADR-0035)
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cover} alt="" loading="lazy" className="size-full object-cover" />
-                      ) : (
-                        <ImageOff className="text-ink-400 size-6" aria-label="Sans photo" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="truncate font-bold">{product.title}</span>
-                        <StatusBadge tone={PRODUCT_STATUS[product.status].tone}>
-                          {PRODUCT_STATUS[product.status].label}
-                        </StatusBadge>
-                        {discount !== null && (
-                          <StatusBadge tone="bad">Remise -{discount} % à vérifier</StatusBadge>
-                        )}
-                      </span>
-                      <span className="text-ink-500 block truncate text-sm">
-                        {product.shop?.name ?? "Boutique inconnue"}
-                        {prices.length > 0 && ` · dès ${formatFCFA(Math.min(...prices))}`}
-                      </span>
-                      {product.submittedAt && (
-                        <span className="text-ink-500 block text-xs">
-                          Envoyé le {formatDateTime(product.submittedAt)}
-                        </span>
-                      )}
-                    </span>
-                    <ChevronRight className="text-ink-400 size-5 shrink-0" aria-hidden />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="overflow-hidden rounded-xl bg-white">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Produits des vendeurs</caption>
+              <thead className="border-ink-100 text-ink-500 border-b text-left">
+                <tr>
+                  <th scope="col" className="px-3 py-2.5 font-medium sm:px-4">
+                    Produit
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">
+                    État
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium lg:table-cell">
+                    Envoyé le
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium sm:px-4">
+                    Prix
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-ink-100 divide-y">
+                {result.data.items.map((product) => (
+                  <ProductRow key={product.id} product={product} />
+                ))}
+              </tbody>
+            </table>
+          </div>
           {result.data.nextCursor && (
             <Link
               href={`/equipe/moderation?statut=${current.key}&apres=${result.data.nextCursor}`}

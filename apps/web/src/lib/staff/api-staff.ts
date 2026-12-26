@@ -106,6 +106,8 @@ import {
   type ListingUpdateRequest,
   AdminKycPageSchema,
   AdminKycSchema,
+  AdminSalesSchema,
+  type AdminSales,
   AdminShopPageSchema,
   AdminShopSchema,
   CLIENT_IP_HEADER,
@@ -386,6 +388,9 @@ export function createStaffApi(options: StaffApiOptions) {
       call("POST", "/auth/2fa/recovery-codes", token, RecoveryCodesSchema, { code }),
 
     // --- Boutiques (S6-T01, administrateurs) ---
+    /** Ventes de tout Kemdia (S9-T03) : finance et administrateurs */
+    sales: (token: string): Promise<StaffResult<AdminSales>> =>
+      call("GET", "/admin/sales", token, AdminSalesSchema),
     shops: (
       token: string,
       params: { status?: ShopStatus; after?: string; limit?: number },

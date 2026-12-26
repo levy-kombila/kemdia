@@ -2007,8 +2007,25 @@ export const VendorProductIdParamsSchema = z.strictObject({ productId: uuidInput
 
 const salesTotal = z.object({
   orders: z.int().nonnegative(),
-  amount: z.int().nonnegative().describe("Articles de la boutique, en FCFA"),
+  amount: z.int().nonnegative().describe("Montant en FCFA (boutique : ses articles)"),
 });
+
+const SalesSchema = z.object({
+  days: z
+    .array(salesTotal.extend({ date: z.iso.date().describe("Jour à Libreville") }))
+    .length(VENDOR_SALES_DAYS)
+    .describe("Un élément par jour, du plus ancien à aujourd'hui"),
+  current: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} derniers jours`),
+  previous: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} jours d'avant`),
+});
+
+/** Ventes de tout Kemdia, pour la finance (S9-T03, ADR-0091). */
+export const AdminSalesSchema = SalesSchema.meta({
+  id: "AdminSales",
+  description:
+    "Ventes de tout Kemdia par jour : commandes confirmées et non annulées, montant total, livraison comprise",
+});
+export type AdminSales = z.infer<typeof AdminSalesSchema>;
 
 export const VendorDashboardSchema = z
   .object({
@@ -2016,14 +2033,7 @@ export const VendorDashboardSchema = z
       toProcess: z.int().nonnegative().describe("Commandes à accepter ou refuser"),
       nextDueAt: z.iso.datetime().nullable().describe("Première échéance de réponse"),
     }),
-    sales: z.object({
-      days: z
-        .array(salesTotal.extend({ date: z.iso.date().describe("Jour à Libreville") }))
-        .length(VENDOR_SALES_DAYS)
-        .describe("Un élément par jour, du plus ancien à aujourd'hui"),
-      current: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} derniers jours`),
-      previous: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} jours d'avant`),
-    }),
+    sales: SalesSchema,
     products: z.object({
       draft: z.int().nonnegative(),
       pending: z.int().nonnegative(),

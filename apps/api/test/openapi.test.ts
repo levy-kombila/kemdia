@@ -74,6 +74,7 @@ describe("Description OpenAPI", () => {
       "/api/v1/admin/reviews",
       "/api/v1/admin/reviews/{reviewId}/publish",
       "/api/v1/admin/reviews/{reviewId}/reject",
+      "/api/v1/admin/sales",
       "/api/v1/admin/settings/billing",
       "/api/v1/admin/settings/cod",
       "/api/v1/admin/shipping/ready",

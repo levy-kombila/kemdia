@@ -135,6 +135,7 @@ describe("schémas", () => {
       "AdminProblemReportPage",
       "AdminReview",
       "AdminReviewPage",
+      "AdminSales",
       "AdminShop",
       "AdminShopPage",
       "AuditEvent",

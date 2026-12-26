@@ -1,5 +1,6 @@
-import { ChevronRight, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import { SHOP_STATUSES, type ShopStatus } from "@kemdia/contracts/constants";
+import type { AdminShop } from "@kemdia/contracts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PendingShopImages } from "@/components/staff/PendingShopImages";
@@ -15,6 +16,35 @@ import { cn } from "@/lib/cn";
 export const metadata: Metadata = { title: "Boutiques" };
 
 const PAGE_SIZE = 20;
+
+/** Ligne du tableau (S9-T03) : sur téléphone, l'état, le lieu et la date passent sous le nom. */
+function ShopRow({ shop }: { shop: AdminShop }) {
+  const state = SHOP_STATUS[shop.status];
+  const place = shop.neighborhood ? `${shop.city} - ${shop.neighborhood}` : shop.city;
+  return (
+    <tr className="hover:bg-ink-50">
+      <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+        <Link href={`/equipe/boutiques/${shop.id}`} className="block">
+          <span className="text-brand-700 font-bold underline">{shop.name}</span>
+          <span className="text-ink-500 block sm:hidden">{place}</span>
+          <span className="text-ink-500 block md:hidden">
+            Demande du {formatDateTime(shop.submittedAt)}
+          </span>
+          <span className="mt-1 block md:hidden">
+            <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+          </span>
+        </Link>
+      </th>
+      <td className="hidden px-4 py-3 md:table-cell">
+        <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      </td>
+      <td className="hidden px-4 py-3 sm:table-cell">{place}</td>
+      <td className="text-ink-500 hidden px-4 py-3 md:table-cell">
+        {formatDateTime(shop.submittedAt)}
+      </td>
+    </tr>
+  );
+}
 
 /** Boutiques des vendeurs (S6-T01, administrateurs) : demandes à examiner d'abord, de la plus ancienne à la plus récente. */
 export default async function ShopsPage({
@@ -81,29 +111,32 @@ export default async function ShopsPage({
         </div>
       ) : (
         <>
-          <ul className="space-y-2">
-            {result.data.items.map((shop) => (
-              <li key={shop.id}>
-                <Link
-                  href={`/equipe/boutiques/${shop.id}`}
-                  className="hover:ring-brand-100 flex items-center gap-3 rounded-xl bg-white p-4 transition hover:ring-4"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-bold">{shop.name}</span>
-                      <StatusBadge tone={SHOP_STATUS[shop.status].tone}>
-                        {SHOP_STATUS[shop.status].label}
-                      </StatusBadge>
-                    </span>
-                    <span className="text-ink-500 block text-sm">
-                      {shop.city} · demande du {formatDateTime(shop.submittedAt)}
-                    </span>
-                  </span>
-                  <ChevronRight className="text-ink-400 size-5 shrink-0" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-hidden rounded-xl bg-white">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Boutiques</caption>
+              <thead className="border-ink-100 text-ink-500 border-b text-left">
+                <tr>
+                  <th scope="col" className="px-3 py-2.5 font-medium sm:px-4">
+                    Boutique
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">
+                    État
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
+                    Lieu
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">
+                    Demande du
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-ink-100 divide-y">
+                {result.data.items.map((shop) => (
+                  <ShopRow key={shop.id} shop={shop} />
+                ))}
+              </tbody>
+            </table>
+          </div>
           {result.data.nextCursor && (
             <Link
               href={`/equipe/boutiques?statut=${status}&apres=${result.data.nextCursor}`}

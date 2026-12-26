@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { demoCatalog } from "@kemdia/contracts/demo";
 import {
+  AdminSalesSchema,
   KEMDIA_SHOP_ID,
   OrderQuoteSchema,
   OrderSchema,
@@ -114,7 +115,7 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
     return token ? req.set("Authorization", `Bearer ${token}`) : req;
   };
 
-  async function openSession(role?: "ADMIN" | "CATALOG"): Promise<Session> {
+  async function openSession(role?: "ADMIN" | "CATALOG" | "FINANCE"): Promise<Session> {
     const email = `vendeur.${randomUUID()}@exemple.ga`;
     const now = new Date();
     const account = Account.register({
@@ -400,6 +401,39 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
     } finally {
       service.clock = () => new Date();
     }
+  });
+
+  it("ventes de tout Kemdia (S9-T03) : confirmées et non annulées, livraison comprise ; finance seulement", async () => {
+    const finance = await openSession("FINANCE");
+    const today = async () =>
+      matches(
+        AdminSalesSchema,
+        (await call("get", "/api/v1/admin/sales", finance.token).expect(200)).body,
+      ).days.at(-1)!;
+    const vendor = await openVendor();
+    const before = await today();
+    const order = await placeOrder([kemdiaVariant, vendor.variantId]);
+    const after = await today();
+    expect(after.orders - before.orders).toBe(1);
+    expect(after.amount - before.amount).toBe(order.total);
+    // Refusée par le vendeur : annulée ; Mobile Money pas encore payé : pas une vente
+    await refuse(vendor, order.reference).expect(200);
+    await placeOrder([vendor.variantId], "airtel");
+    expect(await today()).toEqual(before);
+
+    // Rôle finance, mais double authentification pas confirmée : refusé
+    const unconfirmed = await openSession();
+    await prisma.accountRole.create({
+      data: { accountId: unconfirmed.accountId, role: "FINANCE" },
+    });
+    for (const [token, status] of [
+      [unconfirmed.token, 403],
+      [moderator.token, 403],
+      [vendor.session.token, 403],
+      [client.token, 403],
+      [undefined, 401],
+    ] as const)
+      await call("get", "/api/v1/admin/sales", token).expect(status);
   });
 
   it("isolement : une autre boutique, un client ou un visiteur ne voient pas la commande", async () => {

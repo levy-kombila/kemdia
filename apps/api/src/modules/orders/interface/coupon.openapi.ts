@@ -24,6 +24,17 @@ const RULES = [
 ].join("\n\n");
 
 export const couponPaths = {
+  "/api/v1/admin/sales": {
+    get: {
+      tags: ["Administration"],
+      summary: "Ventes de tout Kemdia par jour (Finance)",
+      description:
+        "Rôle **finance** ou **administrateur**, double authentification confirmée. Commandes confirmées et non annulées des 30 derniers jours et des 30 jours d'avant, par jour de Libreville, livraison comprise. Totaux seulement.",
+      operationId: "getAdminSales",
+      security: bearer,
+      responses: { "200": json("AdminSales", "Ventes par jour"), ...common },
+    },
+  },
   "/api/v1/admin/coupons": {
     post: {
       tags: ["Administration"],
