@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         "/inscription",
         "/mot-de-passe-oublie",
         "/commande",
+        "/arreter-les-emails",
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,

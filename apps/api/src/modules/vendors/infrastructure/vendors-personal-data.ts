@@ -55,14 +55,39 @@ export class VendorsPersonalData {
         },
       },
     });
-    if (!shop) return { boutique: null };
+    const follower = await this.tx.db.follower.findUnique({
+      where: { accountId },
+      select: {
+        emails: true,
+        lastEmailAt: true,
+        follows: { select: { shopId: true, createdAt: true }, orderBy: { createdAt: "asc" } },
+      },
+    });
+    const names = new Map(
+      (
+        await this.tx.db.shop.findMany({
+          where: { id: { in: follower?.follows.map((f) => f.shopId) ?? [] } },
+          select: { id: true, name: true },
+        })
+      ).map((s) => [s.id, s.name]),
+    );
+    // Boutiques suivies (S9-T17)
+    const suivi = follower && {
+      emails: follower.emails,
+      dernierEmail: follower.lastEmailAt,
+      boutiques: follower.follows.map((f) => ({
+        nom: names.get(f.shopId) ?? null,
+        depuis: f.createdAt,
+      })),
+    };
+    if (!shop) return { boutique: null, suivi };
     const { id, ...boutique } = shop;
     // Avis pas encore envoyés par e-mail (S9-T15)
     const avis = await this.tx.db.vendorNotice.findMany({
       where: { shopId: id },
       select: { kind: true, subject: true, reason: true, createdAt: true },
     });
-    return { boutique: { ...boutique, avis } };
+    return { boutique: { ...boutique, avis }, suivi };
   }
 
   /**
@@ -71,6 +96,7 @@ export class VendorsPersonalData {
    */
   async erase(accountId: string): Promise<void> {
     const db = this.tx.db;
+    await db.follower.deleteMany({ where: { accountId } });
     const shop = await db.shop.findUnique({
       where: { ownerAccountId: accountId },
       select: { id: true },

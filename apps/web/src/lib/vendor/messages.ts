@@ -75,6 +75,8 @@ const MESSAGES: Record<VendorErrorCode, string> = {
   DECLINAISON_INTROUVABLE: "Cette déclinaison n'existe pas sur la fiche du produit.",
   FUSION_IMPOSSIBLE: "Opération impossible.",
   CORRECTION_INTROUVABLE: "Cette proposition n'existe pas (ou plus).",
+  TROP_DE_BOUTIQUES_SUIVIES: "Trop de boutiques suivies.",
+  LIEN_ARRET_INVALIDE: "Ce lien n'est plus valable.",
   TROP_DE_CORRECTIONS:
     "10 propositions de correction attendent déjà l'équipe : patientez avant d'en envoyer d'autres.",
 };

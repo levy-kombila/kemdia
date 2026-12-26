@@ -23,7 +23,10 @@ export default async function VendorShopPage({
 }) {
   const params = await searchParams;
   const { shop, token } = await requireActiveVendor("/vendeur/boutique");
-  const images = await vendorApi().shopImages(token);
+  const [images, followers] = await Promise.all([
+    vendorApi().shopImages(token),
+    vendorApi().shopFollowers(token),
+  ]);
   return (
     <VendorShell
       section="boutique"
@@ -40,6 +43,13 @@ export default async function VendorShopPage({
         <p className="text-ink-500">
           Le nom de la boutique ne se change pas ici : contactez l&apos;équipe Kemdia.
         </p>
+        {followers.ok && (
+          <p className="font-semibold">
+            {followers.data.count === 0
+              ? "Aucun client ne suit encore votre boutique. Partagez son lien : ils recevront vos nouveautés."
+              : `${followers.data.count} client${followers.data.count > 1 ? "s suivent" : " suit"} votre boutique.`}
+          </p>
+        )}
         <Link
           href={`/boutique/${shop.slug}`}
           className="text-brand-700 inline-flex items-center gap-1 font-semibold underline"

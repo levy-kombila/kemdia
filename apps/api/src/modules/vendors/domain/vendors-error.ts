@@ -45,7 +45,10 @@ export type VendorsErrorCode =
   /** Logo ou couverture absents, ou pas publics — S9-T12 */
   | "IMAGE_BOUTIQUE_INTROUVABLE"
   /** L'image a changé depuis que l'équipe l'a lue, ou a déjà été décidée */
-  | "IMAGE_BOUTIQUE_MODIFIEE";
+  | "IMAGE_BOUTIQUE_MODIFIEE"
+  /** Boutiques suivies (S9-T17) : limite par compte, lien d'arrêt inconnu */
+  | "TROP_DE_BOUTIQUES_SUIVIES"
+  | "LIEN_ARRET_INVALIDE";
 
 /** Une règle des boutiques n'est pas respectée. Le message est lisible par un humain, en français. */
 export class VendorsError extends Error {

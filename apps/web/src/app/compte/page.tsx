@@ -1,4 +1,4 @@
-import { CircleUser, Heart, LogOut, MapPin, MonitorSmartphone, Package } from "lucide-react";
+import { CircleUser, Heart, LogOut, MapPin, MonitorSmartphone, Package, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AvatarEditor } from "@/components/account/AvatarEditor";
@@ -21,12 +21,13 @@ export const metadata: Metadata = { title: "Mon compte", robots: { index: false 
 const FEATURES = [
   { icon: Package, label: "Suivi de mes commandes", href: "/compte/commandes" },
   { icon: Heart, label: "Mes favoris", href: "/favoris" },
+  { icon: Store, label: "Mes boutiques suivies", href: "/compte/boutiques" },
   { icon: MapPin, label: "Carnet d'adresses", href: null },
 ];
 
 function Features() {
   return (
-    <ul className="grid gap-3 text-left sm:grid-cols-3">
+    <ul className="grid gap-3 text-left sm:grid-cols-2">
       {FEATURES.map(({ icon: Icon, label, href }) => {
         const content = (
           <>

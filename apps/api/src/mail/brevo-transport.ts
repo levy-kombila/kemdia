@@ -27,6 +27,7 @@ export class BrevoTransport implements MailTransport {
         subject: email.subject,
         htmlContent: email.html,
         textContent: email.text,
+        ...(email.headers ? { headers: email.headers } : {}),
         tags: [email.tag ?? "kemdia-identite"],
         ...(email.attachments?.length
           ? {

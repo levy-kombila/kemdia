@@ -3,7 +3,13 @@ import type { PublicShop } from "@kemdia/contracts";
 import { shopImageSrc } from "@/lib/shop-images";
 
 /** Logo d'une boutique (S9-T12) ; sans logo : un pictogramme. Le nom est toujours écrit à côté : `alt` vide. */
-export function ShopLogo({ shop, className }: { shop: PublicShop; className: string }) {
+export function ShopLogo({
+  shop,
+  className,
+}: {
+  shop: Pick<PublicShop, "slug" | "logoVersion">;
+  className: string;
+}) {
   return shop.logoVersion ? (
     // Déjà réencodé à la bonne taille par l'API : pas d'optimiseur (il le garderait 24 h, même retiré)
     // eslint-disable-next-line @next/next/no-img-element

@@ -25,6 +25,7 @@ export class MailpitTransport implements MailTransport {
         Subject: email.subject,
         Text: email.text,
         HTML: email.html,
+        ...(email.headers ? { Headers: email.headers } : {}),
         Tags: [email.tag ?? "kemdia"],
         ...(email.attachments?.length
           ? {

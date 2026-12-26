@@ -17,6 +17,8 @@ export interface Email {
   /** Étiquette du fournisseur (statistiques), ex. « kemdia-identite », « kemdia-factures » */
   tag?: string;
   attachments?: readonly EmailAttachment[];
+  /** En-têtes ajoutés (ex. `List-Unsubscribe`) */
+  headers?: Readonly<Record<string, string>>;
 }
 
 /** Un service qui remet un e-mail déjà rédigé (Mailpit, Brevo…). */

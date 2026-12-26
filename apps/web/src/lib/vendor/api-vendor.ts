@@ -8,6 +8,12 @@ import {
   PRODUCT_IMAGE_LIMITS,
   ProblemDetailsSchema,
   SESSION_TOKEN_PATTERN,
+  FollowedShopsSchema,
+  ShopFollowStatusSchema,
+  ShopFollowerCountSchema,
+  type FollowedShops,
+  type ShopFollowStatus,
+  type ShopFollowerCount,
   ShopImagesSchema,
   ShopSchema,
   type ShopImageKind,
@@ -47,6 +53,7 @@ import {
 import { z } from "zod";
 import { readAtMost } from "@/lib/orders/api-orders";
 import { isUuid, type UploadType } from "./images";
+import { isShopSlug } from "@/lib/follows/messages";
 import { log } from "@/lib/log";
 
 /**
@@ -234,6 +241,8 @@ export function createVendorApi(options: VendorApiOptions) {
   /** Référence vérifiée (KMD-XXXXXX) avant d'entrer dans une adresse. */
   const orderPath = (reference: string) =>
     ORDER_REFERENCE_PATTERN.test(reference) ? `/vendors/orders/${reference}` : null;
+  const noShop = <T>(): Promise<VendorResult<T>> =>
+    Promise.resolve({ ok: false, code: "BOUTIQUE_INTROUVABLE" });
   const noOrder = <T>(): Promise<VendorResult<T>> =>
     Promise.resolve({ ok: false, code: "COMMANDE_INTROUVABLE" });
 
@@ -441,6 +450,27 @@ export function createVendorApi(options: VendorApiOptions) {
         ? fetchImage(token, `${path}/images/${imageId.toLowerCase()}`)
         : Promise.resolve({ status: 404 });
     },
+
+    // --- Boutiques suivies par un client (S9-T17, ADR-0080) ; `slug` : vérifié par `isShopSlug` ---
+    followedShops: (token: string): Promise<VendorResult<FollowedShops>> =>
+      call("GET", "/shop-follows", token, FollowedShopsSchema),
+    setFollowEmails: (token: string, emails: boolean): Promise<VendorResult<FollowedShops>> =>
+      call("PATCH", "/shop-follows", token, FollowedShopsSchema, { json: { emails } }),
+    shopFollow: (token: string, slug: string): Promise<VendorResult<ShopFollowStatus>> =>
+      isShopSlug(slug)
+        ? call("GET", `/shop-follows/${slug}`, token, ShopFollowStatusSchema)
+        : noShop(),
+    followShop: (token: string, slug: string): Promise<VendorResult<ShopFollowStatus>> =>
+      isShopSlug(slug)
+        ? call("PUT", `/shop-follows/${slug}`, token, ShopFollowStatusSchema)
+        : noShop(),
+    unfollowShop: (token: string, slug: string): Promise<VendorResult<ShopFollowStatus>> =>
+      isShopSlug(slug)
+        ? call("DELETE", `/shop-follows/${slug}`, token, ShopFollowStatusSchema)
+        : noShop(),
+    /** Nombre de clients qui suivent la boutique du vendeur. */
+    shopFollowers: (token: string): Promise<VendorResult<ShopFollowerCount>> =>
+      call("GET", "/vendors/shop/followers", token, ShopFollowerCountSchema),
 
     // --- Logo et couverture (S9-T12, ADR-0075) ---
     shopImages: (token: string): Promise<VendorResult<ShopImages>> =>

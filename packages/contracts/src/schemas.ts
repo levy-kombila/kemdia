@@ -1736,6 +1736,50 @@ export const AdminShopImageParamsSchema = z.strictObject({
 });
 export const PublicShopImageParamsSchema = z.strictObject({ slug, kind: shopImageKind });
 
+// --- Suivre une boutique (S9-T17, ADR-0080) ---
+
+export const ShopFollowParamsSchema = z.strictObject({ slug });
+export const ShopFollowStatusSchema = z
+  .object({
+    following: z.boolean(),
+    emails: z.boolean().describe("Le compte reçoit l'e-mail des nouveautés"),
+  })
+  .meta({ id: "ShopFollowStatus", description: "Le compte suit-il cette boutique ?" });
+export type ShopFollowStatus = z.infer<typeof ShopFollowStatusSchema>;
+
+export const FollowedShopsSchema = z
+  .object({
+    emails: z.boolean().describe("Reçoit l'e-mail des nouveautés (un par semaine au plus)"),
+    items: z.array(
+      z.object({
+        slug,
+        name: z.string(),
+        city: z.string(),
+        neighborhood: z.string().nullable(),
+        official: z.boolean(),
+        logoVersion: shopImageVersion.nullable(),
+        followedAt: z.iso.datetime(),
+      }),
+    ),
+  })
+  .meta({ id: "FollowedShops", description: "Boutiques actives suivies, la plus récente d'abord" });
+export type FollowedShops = z.infer<typeof FollowedShopsSchema>;
+
+export const FollowSettingsRequestSchema = z
+  .strictObject({ emails: z.boolean() })
+  .meta({ id: "FollowSettingsRequest", description: "Recevoir ou non les nouveautés par e-mail" });
+export type FollowSettingsRequest = z.infer<typeof FollowSettingsRequestSchema>;
+
+export const FollowUnsubscribeRequestSchema = z
+  .strictObject({ token: uuid })
+  .meta({ id: "FollowUnsubscribeRequest", description: "Jeton du lien « ne plus recevoir »" });
+export type FollowUnsubscribeRequest = z.infer<typeof FollowUnsubscribeRequestSchema>;
+
+export const ShopFollowerCountSchema = z
+  .object({ count: z.int().nonnegative() })
+  .meta({ id: "ShopFollowerCount", description: "Nombre de clients qui suivent sa boutique" });
+export type ShopFollowerCount = z.infer<typeof ShopFollowerCountSchema>;
+
 // --- Produits des vendeurs et modération (S6-T02, ADR-0033) ---
 
 const L = VENDOR_PRODUCT_LIMITS;

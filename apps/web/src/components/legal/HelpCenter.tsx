@@ -45,6 +45,14 @@ export function HelpCenter() {
       </>,
     ],
     [
+      "Comment suivre une boutique ?",
+      <>
+        Connectez-vous, ouvrez la page de la boutique, puis touchez « Suivre ». Vous recevez ses
+        nouveautés par e-mail, une fois par semaine au plus. Pour changer d&apos;avis :{" "}
+        <A href="/compte/boutiques">Mes boutiques suivies</A>.
+      </>,
+    ],
+    [
       "J'ai oublié mon mot de passe",
       <>
         Demandez un code sur la page <A href="/mot-de-passe-oublie">Mot de passe oublié</A>, puis

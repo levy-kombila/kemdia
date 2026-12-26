@@ -1435,3 +1435,101 @@ function kycPaths() {
     ),
   };
 }
+
+const followSlug = {
+  name: "slug",
+  in: "path",
+  required: true,
+  description: "Adresse de la boutique",
+  schema: { type: "string" },
+};
+/** Suivre une boutique (S9-T17, ADR-0080). */
+export const shopFollowPaths = {
+  "/api/v1/shop-follows": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Boutiques que je suis",
+      operationId: "listFollowedShops",
+      security: bearer,
+      responses: { "200": json("FollowedShops", "Boutiques actives suivies"), ...sessionErrors },
+    },
+    patch: {
+      tags: ["Boutiques"],
+      summary: "Recevoir ou non les nouveautés par e-mail",
+      description: "Un e-mail par semaine au plus, toutes boutiques réunies.",
+      operationId: "updateFollowSettings",
+      security: bearer,
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: ref("FollowSettingsRequest") } },
+      },
+      responses: { "200": json("FollowedShops", "Réglage enregistré"), ...sessionErrors },
+    },
+  },
+  "/api/v1/shop-follows/unsubscribe": {
+    post: {
+      tags: ["Boutiques"],
+      summary: "Arrêter les e-mails depuis le lien d'un e-mail (sans session)",
+      operationId: "unsubscribeFollowEmails",
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: ref("FollowUnsubscribeRequest") } },
+      },
+      responses: {
+        "204": { description: "E-mails arrêtés ; les boutiques restent suivies" },
+        "400": problem("Jeton mal formé"),
+        "404": problem("`LIEN_ARRET_INVALIDE`"),
+        "429": problem("Trop de requêtes"),
+      },
+    },
+  },
+  "/api/v1/shop-follows/{slug}": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Est-ce que je suis cette boutique ?",
+      operationId: "getShopFollow",
+      security: bearer,
+      parameters: [followSlug],
+      responses: { "200": json("ShopFollowStatus", "Suivie ou non"), ...sessionErrors },
+    },
+    put: {
+      tags: ["Boutiques"],
+      summary: "Suivre une boutique",
+      description: "Sans effet si elle est déjà suivie. 200 boutiques au plus.",
+      operationId: "followShop",
+      security: bearer,
+      parameters: [followSlug],
+      responses: {
+        "200": json("ShopFollowStatus", "Suivie"),
+        ...sessionErrors,
+        "404": problem("`BOUTIQUE_INTROUVABLE` : inconnue ou pas active"),
+        "409": problem("`TROP_DE_BOUTIQUES_SUIVIES` ou `BOUTIQUE_OCCUPEE`"),
+      },
+    },
+    delete: {
+      tags: ["Boutiques"],
+      summary: "Ne plus suivre une boutique",
+      operationId: "unfollowShop",
+      security: bearer,
+      parameters: [followSlug],
+      responses: {
+        "200": json("ShopFollowStatus", "Plus suivie"),
+        ...sessionErrors,
+        "404": problem("`BOUTIQUE_INTROUVABLE`"),
+      },
+    },
+  },
+  "/api/v1/vendors/shop/followers": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Nombre de clients qui suivent ma boutique",
+      operationId: "countShopFollowers",
+      security: bearer,
+      responses: {
+        "200": json("ShopFollowerCount", "Nombre, jamais les noms"),
+        ...sessionErrors,
+        "404": problem("`BOUTIQUE_INTROUVABLE`"),
+      },
+    },
+  },
+};

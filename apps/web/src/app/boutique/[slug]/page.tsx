@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { ShareButtons } from "@/components/product/ShareButtons";
+import { FollowButton } from "@/components/shops/FollowButton";
 import { ShopLogo } from "@/components/shops/ShopLogo";
 import { getShop } from "@/lib/catalog";
+import { sessionToken } from "@/lib/orders/orders";
+import { vendorApi } from "@/lib/vendor/vendor";
 import { shopImageSrc } from "@/lib/shop-images";
 import { productCountLabel, sellingSince } from "@/lib/shops";
 import { SITE, shopUrl } from "@/lib/site";
@@ -45,6 +48,9 @@ export default async function ShopPage({ params, searchParams }: Props) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const shop = await getShop(slug);
   if (!shop) notFound();
+  // Session présente : suit-il déjà cette boutique ? Une panne ici n'empêche pas de voir la page
+  const token = shop.official ? null : await sessionToken();
+  const follow = token ? await vendorApi().shopFollow(token, shop.slug) : null;
 
   return (
     <div className="container-page space-y-3 py-4">
@@ -87,6 +93,13 @@ export default async function ShopPage({ params, searchParams }: Props) {
               </p>
             )}
             <div className="flex flex-wrap gap-2 pt-1">
+              {!shop.official && (
+                <FollowButton
+                  slug={shop.slug}
+                  shopName={shop.name}
+                  following={follow?.ok ? follow.data.following : false}
+                />
+              )}
               <ShareButtons url={shopUrl(shop.slug)} title={`Boutique ${shop.name}`} />
             </div>
           </div>

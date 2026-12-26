@@ -4,7 +4,7 @@ import { APP_CONFIG } from "../../config/config.module.js";
 import type { AppConfig } from "../../config/env.js";
 import { createMailTransport } from "../../mail/mail-transport.factory.js";
 import { AuditModule } from "../audit/index.js";
-import { CatalogModule, VendorCatalog } from "../catalog/index.js";
+import { CatalogModule, VendorCatalog, VisibleOffers } from "../catalog/index.js";
 import { IdentityModule } from "../identity/index.js";
 import { OrdersModule } from "../orders/index.js";
 import { ReviewsListingMerge, ReviewsModule } from "../reviews/index.js";
@@ -24,12 +24,25 @@ import {
   SHOP_IMAGE_REPOSITORY,
   SHOP_LISTING,
   SHOP_REPOSITORY,
+  FOLLOW_MAILER,
+  FOLLOW_REPOSITORY,
+  NEWS_CATALOG,
+  SHOP_NEWS,
   VENDOR_NOTICE_MAILER,
   VENDOR_NOTICE_OUTBOX,
   VENDOR_ORDER_MAILER,
   VENDORS_RANDOM,
   VENDORS_TRANSACTION,
 } from "./application/ports.js";
+import { FollowNotifier } from "./application/follow-notifier.service.js";
+import { ShopFollowService } from "./application/shop-follow.service.js";
+import { FollowNewsScheduler } from "./infrastructure/follow-emails.js";
+import { MailFollowMailer } from "./infrastructure/follow-mailer.js";
+import { PrismaFollowRepository } from "./infrastructure/prisma-follow.repository.js";
+import {
+  ShopFollowController,
+  ShopFollowerController,
+} from "./interface/shop-follow.controller.js";
 import { VendorNotifier } from "./application/vendor-notifier.service.js";
 import { VendorNoticeScheduler } from "./infrastructure/vendor-notice-emails.js";
 import { PrismaVendorNotices } from "./infrastructure/prisma-vendor-notices.js";
@@ -88,6 +101,9 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     VendorShopImageController,
     AdminShopImageController,
     PublicShopImageController,
+    // Boutiques suivies (S9-T17, ADR-0080)
+    ShopFollowController,
+    ShopFollowerController,
     VendorProductController,
     ModerationController,
     // Fiches communes et offres (S7.5-T02)
@@ -116,6 +132,23 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     // Commandes des vendeurs (S6-T07) : décisions, e-mail « nouvelle commande »
     VendorOrderService,
     VendorOrderNotifier,
+    // Boutiques suivies et nouveautés (S9-T17, ADR-0080)
+    ShopFollowService,
+    FollowNotifier,
+    FollowNewsScheduler,
+    PrismaFollowRepository,
+    { provide: FOLLOW_REPOSITORY, useExisting: PrismaFollowRepository },
+    { provide: SHOP_NEWS, useExisting: PrismaFollowRepository },
+    { provide: NEWS_CATALOG, useExisting: VisibleOffers },
+    {
+      provide: FOLLOW_MAILER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) =>
+        new MailFollowMailer(
+          createMailTransport(config),
+          config.PUBLIC_SITE_URL ? new URL(config.PUBLIC_SITE_URL).origin : null,
+        ),
+    },
     // Avis des décisions de l'équipe (S9-T15, ADR-0078)
     VendorNotifier,
     VendorNoticeScheduler,
