@@ -302,7 +302,7 @@ export default async function StaffListingPage({
                   {offer.variants
                     .map(
                       (v) =>
-                        `${v.name} : ${formatFCFA(v.price)} (stock ${v.stock}${v.isActive ? "" : ", hors vente"})`,
+                        `${v.name} : ${formatFCFA(v.price)}${v.compareAtPrice === null ? "" : `, prix barré ${formatFCFA(v.compareAtPrice)}`} (stock ${v.stock}${v.isActive ? "" : ", hors vente"})`,
                     )
                     .join(" · ")}
                 </p>

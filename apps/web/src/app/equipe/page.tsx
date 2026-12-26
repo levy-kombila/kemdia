@@ -2,6 +2,7 @@ import {
   Banknote,
   ChevronRight,
   LifeBuoy,
+  Percent,
   Store,
   Tags,
   Truck,
@@ -65,7 +66,7 @@ export default async function StaffHomePage() {
   const catalog = hasRole(account.roles, "catalog");
   const api = staffApi();
   const finance = hasRole(account.roles, "finance");
-  const [products, shops, ready, cash, refunds, images] = await Promise.all([
+  const [products, shops, ready, cash, refunds, images, discounts] = await Promise.all([
     catalog ? api.moderationQueue(token, { status: "pending", limit: COUNT_LIMIT }) : null,
     catalog ? api.shops(token, { status: "pending", limit: COUNT_LIMIT }) : null,
     // Livraisons (S7-T02) : l'API renvoie 100 commandes prêtes au plus
@@ -75,6 +76,14 @@ export default async function StaffHomePage() {
     finance ? api.refunds(token, "to_do") : null,
     // Logos et couvertures (S9-T12)
     catalog ? api.pendingShopImages(token) : null,
+    // Fortes remises en ligne (S9-T19)
+    catalog
+      ? api.moderationQueue(token, {
+          status: "published",
+          discount: "strong",
+          limit: COUNT_LIMIT,
+        })
+      : null,
   ]);
 
   return (
@@ -108,6 +117,15 @@ export default async function StaffHomePage() {
             count={images.ok ? listed(images.data.items.length, 50) : null}
           />
         )}
+        {/* Pas une file à vider : une vraie liquidation y reste. Caché quand il n'y en a aucune. */}
+        {discounts && (!discounts.ok || discounts.data.items.length > 0) && (
+          <Counter
+            href="/equipe/moderation?statut=remises"
+            icon={Percent}
+            label="produits en ligne avec une forte remise"
+            count={discounts.ok ? counted(discounts.data) : null}
+          />
+        )}
         {ready && (
           <Counter
             href="/equipe/livraisons"
@@ -139,7 +157,7 @@ export default async function StaffHomePage() {
           />
         )}
       </div>
-      {[products, shops, ready, cash, refunds, images].some((r) => r && !r.ok) && (
+      {[products, shops, ready, cash, refunds, images, discounts].some((r) => r && !r.ok) && (
         <p className="text-ink-500 text-sm">
           « — » : nombre momentanément indisponible. Rechargez la page dans un instant.
         </p>

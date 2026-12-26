@@ -20,11 +20,13 @@ export const PRODUCT_STATUS: Record<VendorProductStatus, { label: string; tone: 
 
 /** Onglets de la file de modération (ceux que l'API sait lister). */
 export const MODERATION_TABS = [
-  { status: "pending", label: "À modérer" },
-  { status: "published", label: "Validés" },
-  { status: "rejected", label: "Refusés" },
+  { key: "pending", label: "À modérer", query: { status: "pending" } },
+  { key: "published", label: "Validés", query: { status: "published" } },
+  { key: "rejected", label: "Refusés", query: { status: "rejected" } },
+  // Produits EN LIGNE : un vendeur change son prix barré sans nouvelle modération (S9-T19, ADR-0082)
+  { key: "remises", label: "Fortes remises", query: { status: "published", discount: "strong" } },
 ] as const;
-export type ModerationTab = (typeof MODERATION_TABS)[number]["status"];
+export type ModerationTab = (typeof MODERATION_TABS)[number];
 
 /** Curseur de page renvoyé par l'API (`nextCursor`) : relu dans l'adresse, jamais transmis s'il a une autre forme. */
 export const CURSOR = /^[A-Za-z0-9_-]{20,120}$/;

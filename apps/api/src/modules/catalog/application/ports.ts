@@ -292,6 +292,8 @@ export interface VendorProductRepository {
   /** File de modération (produits des vendeurs), de la demande la plus ancienne à la plus récente. */
   moderationQueue(query: {
     status: ProductStatus;
+    /** Seulement les produits avec une forte remise sur une variante en vente (S9-T19) */
+    strongDiscount?: boolean | undefined;
     limit: number;
     after?: VendorProductCursor | undefined;
   }): Promise<{ items: VendorProductRecord[]; next: VendorProductCursor | null }>;

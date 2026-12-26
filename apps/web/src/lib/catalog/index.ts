@@ -137,8 +137,9 @@ export async function getBestsellers(limit = 8): Promise<ProductSummary[]> {
   return (await listProducts({ badge: "bestseller", sort: "ventes", pageSize: limit })).items;
 }
 
+/** Ventes flash de l'accueil : jamais un produit épuisé (S9-T19). */
 export async function getDeals(limit = 8): Promise<ProductSummary[]> {
-  return (await listProducts({ scope: "promotions", pageSize: limit })).items;
+  return (await listProducts({ scope: "promotions", inStock: true, pageSize: limit })).items;
 }
 
 /** Produits du même grand rayon que le produit affiché. */

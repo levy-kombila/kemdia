@@ -1,7 +1,7 @@
 import { encode } from "uqr";
 import { describe, expect, it } from "vitest";
 import { staffErrorFromParam, staffErrorMessage, staffNotice } from "./messages";
-import { categoryPathOf, staffImageSrc } from "./moderation-view";
+import { categoryPathOf, staffImageSrc, strongDiscountOf } from "./moderation-view";
 import { qrDrawing } from "./qr";
 import { canAccess, confirmedUntil, isAdmin, isStaff, staffPath } from "./roles";
 
@@ -152,5 +152,22 @@ describe("journal et messages de la Finance (S7.5-T05)", () => {
       expect(staffErrorFromParam(code)).toBe(staffErrorMessage(code));
     }
     expect(staffErrorFromParam("REFERENCE_INVALIDE")).toContain("Référence refusée");
+  });
+});
+
+describe("fortes remises (S9-T19)", () => {
+  const variant = (price: number, compareAtPrice: number | null, isActive = true) => ({
+    price,
+    compareAtPrice,
+    isActive,
+  });
+
+  it("la plus forte remise à partir de 70 %, variantes en vente seulement", () => {
+    expect(strongDiscountOf([variant(7_500, 90_000), variant(3_000, 10_000)])).toBe(92);
+    expect(strongDiscountOf([variant(3_000, 10_000)])).toBe(70);
+    // Même arrondi que l'étiquette du client : « -70 % » est signalé, « -69 % » non
+    expect(strongDiscountOf([variant(30_500, 100_000)])).toBe(70);
+    expect(strongDiscountOf([variant(30_501, 100_000), variant(5_000, null)])).toBeNull();
+    expect(strongDiscountOf([variant(7_500, 90_000, false)])).toBeNull();
   });
 });

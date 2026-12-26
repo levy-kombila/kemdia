@@ -355,9 +355,15 @@ export function createStaffApi(options: StaffApiOptions) {
   }
   const notFound = <T>(code: StaffFailureCode): StaffResult<T> => ({ ok: false, code });
 
-  function listQuery(params: { status?: string; after?: string; limit?: number }): string {
+  function listQuery(params: {
+    status?: string;
+    discount?: string;
+    after?: string;
+    limit?: number;
+  }): string {
     const query = new URLSearchParams();
     if (params.status) query.set("status", params.status);
+    if (params.discount) query.set("discount", params.discount);
     if (params.after) query.set("after", params.after);
     if (params.limit) query.set("limit", String(params.limit));
     const text = query.toString();
@@ -728,7 +734,13 @@ export function createStaffApi(options: StaffApiOptions) {
     // --- Modération des produits (S6-T02, modérateurs et administrateurs) ---
     moderationQueue: (
       token: string,
-      params: { status?: "pending" | "published" | "rejected"; after?: string; limit?: number },
+      params: {
+        status?: "pending" | "published" | "rejected";
+        /** Fortes remises seulement (S9-T19) */
+        discount?: "strong";
+        after?: string;
+        limit?: number;
+      },
     ): Promise<StaffResult<ModerationProductPage>> =>
       call("GET", `/moderation/products${listQuery(params)}`, token, ModerationProductPageSchema),
     moderationProduct: (

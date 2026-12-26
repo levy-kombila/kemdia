@@ -126,6 +126,15 @@ test.describe("espace de l'équipe : parcours complet", () => {
     await expect(page.getByRole("status")).toContainText("Produit validé");
     await expect(page.getByRole("link", { name: /Sac en raphia modération E2E/ })).toHaveCount(0);
 
+    // --- Fortes remises en ligne (S9-T19) : aucune dans les données de test, l'onglet l'explique ---
+    await page.getByRole("link", { name: "Fortes remises" }).click();
+    await expect(page).toHaveURL(/\/equipe\/moderation\?statut=remises$/);
+    await expect(
+      page.getByText(/Vérifiez que le prix barré a vraiment été pratiqué/),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("link", { name: "À modérer" }).click();
+
     // --- Modération : produit sans photo → refusé, avec un motif ---
     await page.getByRole("link", { name: /Bracelet à refuser E2E/ }).click();
     await page.getByText("Refuser le produit…").click();

@@ -185,6 +185,12 @@ describe("adaptateur de l'espace de l'équipe (S6-T05)", () => {
     expect(sent(queue.fetch).url).toBe(
       "http://serveur.test:4000/api/v1/moderation/products?status=rejected",
     );
+    // Fortes remises (S9-T19)
+    const strong = api(json(200, { items: [PRODUCT_VIEW], nextCursor: null }));
+    await strong.staff.moderationQueue(TOKEN, { status: "published", discount: "strong" });
+    expect(sent(strong.fetch).url).toBe(
+      "http://serveur.test:4000/api/v1/moderation/products?status=published&discount=strong",
+    );
   });
 
   it("décisions sur une boutique : valider sans corps, refuser et suspendre avec le motif", async () => {

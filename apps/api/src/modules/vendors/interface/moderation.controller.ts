@@ -62,6 +62,7 @@ export class ModerationController {
   ): Promise<ModerationProductPage> {
     const page = await this.moderation.queue({
       status: statusFromApi(query.status),
+      strongDiscount: query.discount === "strong",
       limit: query.limit,
       after: query.after ? decodeProductCursor(query.after) : undefined,
     });

@@ -1,3 +1,5 @@
+import { STRONG_DISCOUNT_PERCENT } from "@kemdia/contracts/constants";
+
 /** Description OpenAPI des boutiques (S6-T01) ; les schémas viennent de @kemdia/contracts. */
 
 const ref = (id: string) => ({ $ref: `#/components/schemas/${id}` });
@@ -715,10 +717,18 @@ export const vendorProductPaths = {
       description: `${MODERATION_RULES}\n\nPage suivante : repasser \`nextCursor\` dans \`after\`.`,
       operationId: "listProductsToModerate",
       security: bearer,
-      parameters: pageParams(
-        ["pending", "published", "rejected"],
-        "pending (par défaut) : la file à examiner",
-      ),
+      parameters: [
+        ...pageParams(
+          ["pending", "published", "rejected"],
+          "pending (par défaut) : la file à examiner",
+        ),
+        {
+          name: "discount",
+          in: "query",
+          description: `\`strong\` : seulement les produits dont une variante en vente a une remise de ${STRONG_DISCOUNT_PERCENT} % ou plus`,
+          schema: { type: "string", enum: ["strong"] },
+        },
+      ],
       responses: {
         "200": json("ModerationProductPage", "Une page de produits"),
         "400": problem("Paramètre invalide"),

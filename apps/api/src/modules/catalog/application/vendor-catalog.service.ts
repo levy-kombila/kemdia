@@ -517,6 +517,8 @@ export class VendorCatalog {
 
   moderationQueue(query: {
     status: ProductStatus;
+    /** Seulement les produits avec une forte remise sur une variante en vente (S9-T19) */
+    strongDiscount?: boolean | undefined;
     limit: number;
     after?: VendorProductCursor | undefined;
   }): Promise<Page> {

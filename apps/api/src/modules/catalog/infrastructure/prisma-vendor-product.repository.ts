@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { KEMDIA_SHOP_ID } from "@kemdia/contracts/constants";
+import { KEMDIA_SHOP_ID, STRONG_DISCOUNT_PERCENT } from "@kemdia/contracts/constants";
 import { TransactionContext } from "../../../database/transaction-context.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 import type {
   DerivedFields,
   InsertOutcome,
@@ -347,9 +347,12 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
 
   async moderationQueue(query: {
     status: ProductStatus;
+    /** Seulement les produits avec une forte remise sur une variante en vente (S9-T19) */
+    strongDiscount?: boolean | undefined;
     limit: number;
     after?: VendorProductCursor | undefined;
   }) {
+    if (query.strongDiscount) return this.strongDiscounts(query);
     const rows = await this.tx.db.product.findMany({
       where: {
         status: query.status,
@@ -369,6 +372,45 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
       include: withVariants,
     });
     return page(rows, query.limit, (row) => row.submittedAt);
+  }
+
+  /**
+   * Fortes remises (S9-T19, ADR-0082). Prisma ne compare pas deux colonnes avec un calcul : les identifiants de la page
+   * viennent d'une requête SQL (paramètres jamais concaténés), les produits de la lecture habituelle. `bigint` : un prix
+   * multiplié par 200 peut dépasser un entier de 4 octets. Même règle que `isStrongDiscount` du contrat.
+   *
+   * Tri par date de CRÉATION, pas d'envoi : une offre posée sur une fiche en ligne, ou remise en vente, n'a pas de date
+   * d'envoi (jamais modérée). Ce sont justement celles que personne n'a vues.
+   */
+  private async strongDiscounts(query: {
+    status: ProductStatus;
+    limit: number;
+    after?: VendorProductCursor | undefined;
+  }) {
+    const after = query.after
+      ? Prisma.sql`AND (p."created_at", p."id") > (${query.after.at}::timestamptz, ${query.after.id}::uuid)`
+      : Prisma.empty;
+    const ids = await this.tx.db.$queryRaw<{ id: string }[]>`
+      SELECT p."id"
+      FROM "catalog"."products" p
+      WHERE p."status" = ${query.status}::"catalog"."product_status"
+        AND p."shop_id" <> ${KEMDIA_SHOP_ID}::uuid
+        AND NOT p."shop_suspended"
+        AND EXISTS (
+          SELECT 1 FROM "catalog"."product_variants" v
+          WHERE v."product_id" = p."id" AND v."is_active"
+            AND v."price"::bigint * 200
+              <= v."compare_at_price"::bigint * ${201 - 2 * STRONG_DISCOUNT_PERCENT}::int
+        )
+        ${after}
+      ORDER BY p."created_at", p."id"
+      LIMIT ${query.limit + 1}`;
+    const rows = await this.tx.db.product.findMany({
+      where: { id: { in: ids.map((row) => row.id) } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: withVariants,
+    });
+    return page(rows, query.limit, (row) => row.createdAt);
   }
 
   countPending(shopId: string): Promise<number> {
