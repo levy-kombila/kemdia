@@ -13,6 +13,9 @@ export const SITE = {
   locale: "fr_GA",
 } as const;
 
+/** Rouge de la marque (`--color-brand-600`) : barre du navigateur et de l'application installée. */
+export const THEME_COLOR = "#d61f2c";
+
 /** Accroche du site ; en vitrine (S9-T05), sans promesse de livraison. */
 export function siteTagline(): string {
   return salesOpen() ? SITE.tagline : "Les produits des vendeurs du Gabon, en ligne";

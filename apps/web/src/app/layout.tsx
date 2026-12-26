@@ -15,7 +15,7 @@ import { Providers } from "@/components/providers/Providers";
 import { SESSION_COOKIE } from "@/lib/auth/cookies";
 import { sandboxPageEnabled } from "@/lib/payments/sandbox";
 import { salesOpen } from "@/lib/sales";
-import { SITE, siteDescription, siteTagline, siteUrl } from "@/lib/site";
+import { SITE, THEME_COLOR, siteDescription, siteTagline, siteUrl } from "@/lib/site";
 
 /**
  * Archivo à largeur variable (licence OFL, fichier dans app/fonts) : texte normal, titres élargis, prix condensés.
@@ -42,6 +42,8 @@ export function generateMetadata(): Metadata {
     },
     description: siteDescription(),
     applicationName: SITE.name,
+    // Nom sous l'icône de l'iPhone (S9-T18) ; Android le lit dans app/manifest.ts
+    appleWebApp: { title: SITE.name },
     keywords: ["e-commerce Gabon", "boutique en ligne Libreville", "vendeurs Gabon", "Kemdia"],
     openGraph: {
       type: "website",
@@ -56,7 +58,7 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#d61f2c",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
 };

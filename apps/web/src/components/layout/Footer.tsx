@@ -14,6 +14,7 @@ import {
 import { ALL_SHOPS_HREF } from "@/lib/shops";
 import Link from "next/link";
 import { ReportProblemLink } from "@/components/feedback/ReportProblemLink";
+import { InstallAppLink } from "@/components/layout/InstallAppLink";
 import { HydrateWhenVisible } from "@/components/ui/HydrateWhenVisible";
 import { Logo } from "@/components/ui/Logo";
 import { salesOpen } from "@/lib/sales";
@@ -45,9 +46,9 @@ export function Footer() {
   const badges = open ? BADGES : SHOWCASE_BADGES;
   return (
     // Hors écran à l'ouverture de toutes les pages : mise en page calculée à l'approche (S3-T08). Hauteur réservée
-    // au moins égale à celle du pied de page sur mobile (74rem depuis le bouton « Signaler un problème », S8-T02) :
+    // au moins égale à celle du pied de page sur mobile (78rem à 320 px, avec le lien « Installer l'application », S9-T18) :
     // sinon sa dernière ligne déborde de la place réservée et paraît sans fond (contraste refusé par axe)
-    <footer className="bg-ink-900 mt-16 text-white/70 [contain-intrinsic-size:auto_74rem] [content-visibility:auto]">
+    <footer className="bg-ink-900 mt-16 text-white/70 [contain-intrinsic-size:auto_78rem] [content-visibility:auto]">
       {/* Rendu interactif à l'approche seulement (S8-T04, ADR-0059) : ses 11 liens ne sont pas hydratés à
           l'ouverture de la page, où le pied est hors écran ; avant cela, ses liens restent de simples liens */}
       <HydrateWhenVisible>
@@ -84,6 +85,9 @@ export function Footer() {
                 a derrière (pied de page hors écran sur mobile, vu par axe) */}
               <li>
                 <ReportProblemLink className="text-ink-900 hover:bg-ink-100 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-semibold" />
+              </li>
+              <li>
+                <InstallAppLink className="inline-flex items-center gap-2 py-1.5 hover:text-white" />
               </li>
             </ul>
           </div>

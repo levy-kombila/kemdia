@@ -349,6 +349,7 @@ le client n'a pas décidé.
 | S9-T15 | E-mails aux vendeurs : demande reçue, boutique, produits, vérification et images validés ou refusés — ADR-0078 — Choix du 2026-12-26                              | ✅                       |
 | S9-T16 | Google : icône Kemdia, nom et logo du site, descriptions propres ; centre d'aide rempli — ADR-0079 — Choix du 2026-12-26                                          | ✅                       |
 | S9-T17 | Suivre une boutique ; e-mail des nouveautés, un par semaine au plus ; contrat 2.13.0 — ADR-0080 — Choix du 2026-12-26                                             | ✅                       |
+| S9-T18 | Site installable : icône Kemdia sur l'écran d'accueil, lien dans le pied de page, explications — ADR-0081 — Choix du 2026-12-26                                   | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |
