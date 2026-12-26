@@ -139,6 +139,22 @@ export function PrivacyPolicy() {
         </li>
       </ul>
 
+      <h2 className="text-xl font-bold">Position GPS</h2>
+      <p>
+        Elle est lue seulement si vous touchez un bouton de position{" "}
+        <strong>et que vous donnez votre accord</strong> à votre navigateur.
+      </p>
+      <ul>
+        <li>
+          Client : elle sert à trouver votre ville ou la distance des boutiques. Le calcul se fait
+          sur votre appareil : elle n&apos;est ni envoyée à {SITE.name}, ni enregistrée.
+        </li>
+        <li>
+          Vendeur : le point de repère et la position que vous enregistrez pour votre boutique sont
+          facultatifs et publics. Vous pouvez les retirer à tout moment dans « Ma boutique ».
+        </li>
+      </ul>
+
       <h2 className="text-xl font-bold">Vos droits</h2>
       <p>
         Vous pouvez à tout moment accéder à vos données, les faire corriger, les récupérer

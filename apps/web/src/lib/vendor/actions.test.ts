@@ -107,6 +107,8 @@ describe("demande de boutique", () => {
     expect(api.applyShop).toHaveBeenCalledWith(TOKEN, {
       ...REQUEST,
       neighborhood: "",
+      landmark: "",
+      position: null,
       phone: "+241077987654",
     });
   });
@@ -462,12 +464,16 @@ describe("« Ma boutique » (S7.5-T07)", () => {
       await actions.updateShopProfileAction({
         city: "Libreville",
         neighborhood: "Glass",
+        landmark: "Face au marché",
+        position: "0.3924, 9.4536",
         description: "Robes et chemises cousues.",
       }),
     ).toEqual({ ok: true });
     expect(api.updateShop).toHaveBeenCalledWith(TOKEN, {
       city: "Libreville",
       neighborhood: "Glass",
+      landmark: "Face au marché",
+      position: { lat: 0.3924, lng: 9.4536 },
       description: "Robes et chemises cousues.",
     });
   });

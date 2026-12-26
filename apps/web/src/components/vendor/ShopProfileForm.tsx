@@ -11,12 +11,13 @@ import {
   type ShopProfileInput,
 } from "@/lib/vendor/forms";
 import { ShopPlaceFields } from "./ShopPlaceFields";
+import { ShopSpotFields } from "./ShopSpotFields";
 
 type Errors = Partial<Record<ShopProfileFields, string>>;
 const UNAVAILABLE = "Service momentanément indisponible. Réessayez dans quelques instants.";
 
 /**
- * « Ma boutique » (S7.5-T07) : ville, quartier et description, changés tout de suite (sans nouvel examen) et montrés
+ * « Ma boutique » (S7.5-T07) : lieu et description, changés tout de suite (sans nouvel examen) et montrés
  * sur la page publique de la boutique. Le nom ne change pas ici : il passe par l'équipe Kemdia.
  */
 export function ShopProfileForm({ initial }: { initial: ShopProfileInput }) {
@@ -77,9 +78,24 @@ export function ShopProfileForm({ initial }: { initial: ShopProfileInput }) {
         neighborhood={values.neighborhood}
         onChange={(place) => {
           setSaved(false);
-          setValues((v) => ({ ...v, ...place }));
+          // Autre ville : l'ancien lieu ne peut plus être le bon
+          setValues((v) => ({
+            ...v,
+            ...place,
+            ...(place.city !== v.city ? { landmark: "", position: "" } : {}),
+          }));
         }}
         errors={{ city: errors.city, neighborhood: errors.neighborhood }}
+      />
+      <ShopSpotFields
+        key={values.city}
+        landmark={values.landmark}
+        position={values.position}
+        onChange={(spot) => {
+          setSaved(false);
+          setValues((v) => ({ ...v, ...spot }));
+        }}
+        errors={{ landmark: errors.landmark, position: errors.position }}
       />
       <TextAreaField
         label="Description"

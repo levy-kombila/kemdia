@@ -1,3 +1,4 @@
+import { formatPosition } from "@/lib/geo";
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,6 +68,8 @@ export default async function VendorShopPage({
         initial={{
           city: shop.city,
           neighborhood: shop.neighborhood ?? "",
+          landmark: shop.landmark ?? "",
+          position: shop.position ? formatPosition(shop.position) : "",
           description: shop.description,
         }}
       />

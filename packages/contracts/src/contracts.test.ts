@@ -530,7 +530,17 @@ describe("livraison (barèmes partagés, S5-T02)", () => {
     for (const city of CITIES) {
       expect(ZONES[city.zone]).toBeDefined();
       expect(city.neighborhoods).not.toContain(OTHER_NEIGHBORHOOD);
+      // Listes officielles (S9-T21) : ni doublon (casse et accents ignorés), ni nom trop long, ni espace autour
+      const keys = city.neighborhoods.map((n) =>
+        n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(),
+      );
+      expect(new Set(keys).size, city.name).toBe(keys.length);
+      expect(city.neighborhoods.every((n) => n === n.trim() && n.length <= 80)).toBe(true);
     }
+    // Un nom déjà enregistré par une boutique ou une commande ne se retire jamais
+    expect(getCity("libreville")!.neighborhoods).toEqual(
+      expect.arrayContaining(["Akébé", "Glass", "Lalala", "Mindoubé", "Ntoum", "Owendo", "PK5"]),
+    );
     expect(getCity("inconnue")).toBeUndefined();
   });
 

@@ -67,6 +67,10 @@ export interface SellerProfile {
   slug: string;
   city: string;
   neighborhood: string | null;
+  /** Repère et position GPS publics (S9-T21). */
+  landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
   description: string;
   official: boolean;
   active: boolean;

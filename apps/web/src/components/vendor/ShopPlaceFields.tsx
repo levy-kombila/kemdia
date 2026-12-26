@@ -48,7 +48,7 @@ export function ShopPlaceFields({
         onChange={(e) => onChange({ city, neighborhood: e.target.value })}
         error={errors.neighborhood}
         disabled={!current}
-        hint="Les clients du même quartier voient votre boutique en premier."
+        hint="Choisissez le plus précis : les clients du même quartier voient votre boutique en premier."
       >
         <option value="">{OTHER_NEIGHBORHOOD}</option>
         {current?.neighborhoods.map((n) => (

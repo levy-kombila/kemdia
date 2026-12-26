@@ -27,12 +27,14 @@ export const SHOP_RULES = {
   descriptionMax: 500,
   reasonMin: 5,
   reasonMax: 300,
+  landmarkMin: 5,
+  landmarkMax: 200,
 } as const;
 
 /** Taille maximale de l'adresse lisible de base (un suffixe « -xxxx » peut s'y ajouter en cas de doublon). */
 const SLUG_BASE_MAX = 60;
 
-export interface Shop {
+export interface Shop extends ShopSpot {
   id: string;
   kind: ShopKind;
   ownerAccountId: string | null;
@@ -53,8 +55,16 @@ export interface Shop {
   createdAt: Date;
 }
 
+/** Où trouver la boutique (S9-T21, ADR-0084) : donné par le vendeur, facultatif, PUBLIC. */
+export interface ShopSpot {
+  landmark: string | null;
+  /** Position GPS, 5 décimales ; les deux nombres ou aucun. */
+  latitude: number | null;
+  longitude: number | null;
+}
+
 /** Demande de boutique, nettoyée et vérifiée. */
-export interface ShopApplication {
+export interface ShopApplication extends ShopSpot {
   name: string;
   nameKey: string;
   slugBase: string;
@@ -143,6 +153,33 @@ function requireLength(value: string, min: number, max: number, label: string): 
   return value;
 }
 
+const round5 = (n: number) => Math.round(n * 1e5) / 1e5;
+
+/**
+ * Repère et position saisis (S9-T21). Absent : `current` est gardé (un ancien site qui ne connaît pas ces champs
+ * n'efface rien) ; vide ou `null` : retiré. Le cadre du Gabon est vérifié par le contrat et par la base.
+ */
+export function resolveSpot(
+  input: {
+    landmark?: string | undefined;
+    position?: { lat: number; lng: number } | null | undefined;
+  },
+  current: ShopSpot = { landmark: null, latitude: null, longitude: null },
+): ShopSpot {
+  let { landmark, latitude, longitude } = current;
+  if (input.landmark !== undefined) {
+    const text = cleanLine(input.landmark);
+    landmark = text
+      ? requireLength(text, SHOP_RULES.landmarkMin, SHOP_RULES.landmarkMax, "le point de repère")
+      : null;
+  }
+  if (input.position !== undefined) {
+    latitude = input.position ? round5(input.position.lat) : null;
+    longitude = input.position ? round5(input.position.lng) : null;
+  }
+  return { landmark, latitude, longitude };
+}
+
 /**
  * Vérifie une demande de boutique. Refuse un nom qui reprend « Kemdia » (on ne se fait pas passer pour la boutique
  * officielle), un nom sans lettre ni chiffre latin, un mobile qui n'est pas gabonais.
@@ -152,6 +189,8 @@ export function validateApplication(input: {
   city: string;
   /** Déjà vérifié par l'application (liste officielle des quartiers de la ville). */
   neighborhood?: string | null;
+  landmark?: string | undefined;
+  position?: { lat: number; lng: number } | null | undefined;
   phone: string;
   description: string;
 }): ShopApplication {
@@ -198,6 +237,7 @@ export function validateApplication(input: {
     slugBase: slugOf(plainKey),
     city,
     neighborhood: input.neighborhood ?? null,
+    ...resolveSpot(input),
     contactPhone,
     description,
   };
@@ -225,6 +265,9 @@ export function newShop(
     slug,
     city: application.city,
     neighborhood: application.neighborhood,
+    landmark: application.landmark,
+    latitude: application.latitude,
+    longitude: application.longitude,
     contactPhone: application.contactPhone,
     description: application.description,
     status: "pending",
@@ -251,6 +294,9 @@ export function resubmit(shop: Shop, application: ShopApplication, slug: string,
     slug,
     city: application.city,
     neighborhood: application.neighborhood,
+    landmark: application.landmark,
+    latitude: application.latitude,
+    longitude: application.longitude,
     contactPhone: application.contactPhone,
     description: application.description,
     status: "pending",
@@ -263,7 +309,7 @@ export function resubmit(shop: Shop, application: ShopApplication, slug: string,
 }
 
 /** Ce que le vendeur change lui-même dans « Ma boutique » (S7.5-T07) : jamais le nom, l'adresse ni le téléphone. */
-export interface ShopProfile {
+export interface ShopProfile extends ShopSpot {
   /** Ville et quartier déjà vérifiés par l'application (listes officielles de la livraison). */
   city: string;
   neighborhood: string | null;
@@ -294,7 +340,8 @@ export function updateProfile(shop: Shop, profile: ShopProfile): Shop {
     SHOP_RULES.descriptionMax,
     "la description",
   );
-  return { ...shop, city, neighborhood: profile.neighborhood, description };
+  const { neighborhood, landmark, latitude, longitude } = profile;
+  return { ...shop, city, neighborhood, landmark, latitude, longitude, description };
 }
 
 export type ShopDecision = "approve" | "reject" | "suspend";

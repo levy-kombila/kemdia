@@ -15,6 +15,8 @@ const ADMIN_SHOP = {
   slug: "atelier-nze",
   city: "Libreville",
   neighborhood: null,
+  landmark: null,
+  position: null,
   description: "Pagnes et tissus wax de qualité.",
   status: "pending",
   statusReason: null,

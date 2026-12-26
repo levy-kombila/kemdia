@@ -133,6 +133,10 @@ model Seller {
   city         String   @db.VarChar(60)
   /// Quartier (liste officielle de la livraison) ; vide si non choisi (S7.5-T07)
   neighborhood String?  @db.VarChar(80)
+  /// Point de repère et position GPS donnés par le vendeur (S9-T21) ; vides si non donnés ; publics
+  landmark     String?  @db.VarChar(200)
+  latitude     Float?
+  longitude    Float?
   description  String   @default("") @db.VarChar(500)
   /// Boutique Kemdia (« Boutique officielle »)
   official     Boolean  @default(false)

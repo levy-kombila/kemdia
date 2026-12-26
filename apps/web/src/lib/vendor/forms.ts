@@ -1,4 +1,5 @@
 // Lu aussi par le navigateur : seulement les constantes du contrat (pas de Zod)
+import { formatPosition, parsePosition } from "@/lib/geo";
 import { SHOP_LIMITS, VENDOR_PRODUCT_LIMITS } from "@kemdia/contracts/constants";
 import { CITIES, OTHER_NEIGHBORHOOD } from "@kemdia/contracts/delivery";
 import { normalizeGabonPhone } from "@/lib/auth/validation";
@@ -45,7 +46,11 @@ export function parseAmount(value: unknown, max = PRICE_MAX): number | null {
 
 // --- Demande de boutique ---
 
-export type ShopRequestFields = "name" | "city" | "neighborhood" | "phone" | "description";
+/** Point de repère et position « latitude, longitude » (S9-T21) : facultatifs, vides si non donnés. */
+export type ShopSpotFields = "landmark" | "position";
+
+export type ShopRequestFields =
+  "name" | "city" | "neighborhood" | ShopSpotFields | "phone" | "description";
 export type ShopRequestInput = Record<ShopRequestFields, string>;
 export type ShopRequestCheck =
   | { ok: true; value: ShopRequestInput }
@@ -83,6 +88,27 @@ export function checkShopPlace(
   return { city: city.name, neighborhood: quarter, errors: {} };
 }
 
+export function checkShopSpot(
+  rawLandmark: unknown,
+  rawPosition: unknown,
+): Record<ShopSpotFields, string> & { errors: Partial<Record<ShopSpotFields, string>> } {
+  const S = SHOP_LIMITS;
+  const landmark = clean(str(rawLandmark, 1000) ?? "").replace(/\s+/g, " ");
+  const text = clean(str(rawPosition, 100) ?? "");
+  const position = text ? parsePosition(text) : null;
+  const errors: Partial<Record<ShopSpotFields, string>> = {};
+  if (landmark && !between(landmark, S.landmarkMin, S.landmarkMax))
+    errors.landmark = `Point de repère : ${S.landmarkMin} à ${S.landmarkMax} caractères, ou rien.`;
+  if (text && !position)
+    errors.position = "Position au Gabon attendue, comme « 0.39240, 9.45360 », ou rien.";
+  return { landmark, position: position ? formatPosition(position) : "", errors };
+}
+
+/** Corps envoyé à l'API : la position en nombres, `null` si le vendeur n'en donne pas. */
+export function shopBody<T extends { position: string }>(value: T) {
+  return { ...value, position: value.position ? parsePosition(value.position) : null };
+}
+
 export function checkShopRequest(input: unknown): ShopRequestCheck {
   const raw = (input ?? {}) as Record<string, unknown>;
   const S = SHOP_LIMITS;
@@ -90,7 +116,8 @@ export function checkShopRequest(input: unknown): ShopRequestCheck {
   const place = checkShopPlace(raw.city, raw.neighborhood);
   const description = clean(str(raw.description, 2000) ?? "");
   const phone = normalizeGabonPhone(str(raw.phone, 30) ?? "");
-  const errors: Partial<Record<ShopRequestFields, string>> = { ...place.errors };
+  const spot = checkShopSpot(raw.landmark, raw.position);
+  const errors: Partial<Record<ShopRequestFields, string>> = { ...place.errors, ...spot.errors };
   if (!between(name, S.nameMin, S.nameMax))
     errors.name = `Nom de la boutique : ${S.nameMin} à ${S.nameMax} caractères.`;
   if (!phone) errors.phone = "Mobile gabonais attendu : 06… (Moov) ou 07… (Airtel).";
@@ -103,6 +130,8 @@ export function checkShopRequest(input: unknown): ShopRequestCheck {
       name,
       city: place.city,
       neighborhood: place.neighborhood,
+      landmark: spot.landmark,
+      position: spot.position,
       phone: phone.value,
       description,
     },
@@ -111,7 +140,7 @@ export function checkShopRequest(input: unknown): ShopRequestCheck {
 
 // --- « Ma boutique » (S7.5-T07) : ville, quartier, description ---
 
-export type ShopProfileFields = "city" | "neighborhood" | "description";
+export type ShopProfileFields = "city" | "neighborhood" | ShopSpotFields | "description";
 export type ShopProfileInput = Record<ShopProfileFields, string>;
 
 export function checkShopProfile(
@@ -123,11 +152,21 @@ export function checkShopProfile(
   const S = SHOP_LIMITS;
   const place = checkShopPlace(raw.city, raw.neighborhood);
   const description = clean(str(raw.description, 2000) ?? "");
-  const errors: Partial<Record<ShopProfileFields, string>> = { ...place.errors };
+  const spot = checkShopSpot(raw.landmark, raw.position);
+  const errors: Partial<Record<ShopProfileFields, string>> = { ...place.errors, ...spot.errors };
   if (!between(description, S.descriptionMin, S.descriptionMax))
     errors.description = `Décrivez ce que vous vendez : ${S.descriptionMin} à ${S.descriptionMax} caractères.`;
   if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, value: { city: place.city, neighborhood: place.neighborhood, description } };
+  return {
+    ok: true,
+    value: {
+      city: place.city,
+      neighborhood: place.neighborhood,
+      landmark: spot.landmark,
+      position: spot.position,
+      description,
+    },
+  };
 }
 
 // --- Produit ---

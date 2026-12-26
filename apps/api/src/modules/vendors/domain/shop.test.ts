@@ -52,6 +52,9 @@ describe("Demande de boutique (S6-T01)", () => {
       slugBase: "chez-ali-electronique",
       city: "Libreville",
       neighborhood: null,
+      landmark: null,
+      latitude: null,
+      longitude: null,
       contactPhone: "+241077123456",
       description: "Téléphones, chargeurs et accessoires d'origine, garantis 6 mois.",
     });
