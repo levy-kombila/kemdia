@@ -100,6 +100,7 @@ export class VendorProductService {
     accountId: string,
     query: {
       status?: VendorProductStatus | undefined;
+      maxStock?: number | undefined;
       limit: number;
       after?: VendorProductCursor | undefined;
     },

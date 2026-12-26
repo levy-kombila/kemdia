@@ -13,7 +13,9 @@ import {
   PaymentSchema,
   ProblemDetailsSchema,
   ShopSchema,
+  VendorDashboardSchema,
   VendorOrderPageSchema,
+  VendorProductPageSchema,
   VendorOrderSchema,
   VendorProductSchema,
   type Order,
@@ -34,6 +36,7 @@ import { Account } from "../src/modules/identity/domain/account.js";
 import { requireIdentifier } from "../src/modules/identity/domain/identifier.js";
 import { PrismaAccountRepository } from "../src/modules/identity/infrastructure/prisma-account.repository.js";
 import { OverdueOrdersScheduler } from "../src/modules/orders/infrastructure/overdue-orders.js";
+import { VendorOrders } from "../src/modules/orders/index.js";
 import { PaymentService } from "../src/modules/payments/index.js";
 import {
   PAYMENT_PROVIDER,
@@ -306,6 +309,97 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
         .body,
     );
     expect(page.items.map((o) => o.reference)).toEqual([order.reference]);
+  });
+
+  it("tableau de bord (S9-T03) : à traiter, ventes acceptées et non annulées, stock ; chacun le sien", async () => {
+    const [mine, other] = [await openVendor(), await openVendor()];
+    const dashboard = async (vendor: Vendor) =>
+      matches(
+        VendorDashboardSchema,
+        (await call("get", "/api/v1/vendors/dashboard", vendor.session.token).expect(200)).body,
+      );
+    const lowStock = async () =>
+      matches(
+        VendorProductPageSchema,
+        (await call("get", "/api/v1/vendors/products?stock=low", mine.session.token).expect(200))
+          .body,
+      ).items.length;
+    const none = { orders: 0, amount: 0 };
+    expect(await dashboard(mine)).toMatchObject({
+      orders: { toProcess: 0, nextDueAt: null },
+      sales: { current: none, previous: none },
+      products: { published: 1, pending: 0, lowStock: 0, outOfStock: 0 },
+      followers: 0,
+    });
+    expect(await lowStock()).toBe(0);
+
+    const kept = await placeOrder([mine.variantId]);
+    const cancelled = await placeOrder([mine.variantId]);
+    const waiting = await dashboard(mine);
+    expect(waiting.orders.toProcess).toBe(2);
+    expect(waiting.orders.nextDueAt).toBe(
+      (await orderRow(kept.reference)).shopParts[0]!.dueAt!.toISOString(),
+    );
+    expect(waiting.sales.current).toEqual(none);
+
+    await accept(mine, kept.reference).expect(200);
+    await refuse(mine, cancelled.reference).expect(200);
+    const sold = { orders: 1, amount: mine.price };
+    const after = await dashboard(mine);
+    expect(after.orders).toEqual({ toProcess: 0, nextDueAt: null });
+    expect(after.sales.current).toEqual(sold);
+    expect(after.sales.days.at(-1)).toMatchObject(sold);
+    // Commande de deux boutiques : acceptée par l'une, refusée par l'autre, donc annulée : ce n'est plus une vente
+    const broken = await placeOrder([mine.variantId, other.variantId]);
+    await accept(mine, broken.reference).expect(200);
+    expect((await dashboard(mine)).sales.current).toEqual({ orders: 2, amount: 2 * mine.price });
+    await refuse(other, broken.reference).expect(200);
+    expect((await dashboard(mine)).sales.current).toEqual(sold);
+    // Une autre boutique ne voit rien
+    expect((await dashboard(other)).sales.current).toEqual(none);
+
+    await prisma.productVariant.update({ where: { id: mine.variantId }, data: { stock: 3 } });
+    expect((await dashboard(mine)).products).toMatchObject({ lowStock: 1, outOfStock: 0 });
+    expect(await lowStock()).toBe(1);
+    await prisma.productVariant.update({ where: { id: mine.variantId }, data: { stock: 0 } });
+    expect((await dashboard(mine)).products).toMatchObject({ lowStock: 1, outOfStock: 1 });
+
+    // Ni client ni visiteur ; boutique suspendue : refusé
+    await call("get", "/api/v1/vendors/dashboard", client.token).expect(403);
+    await call("get", "/api/v1/vendors/dashboard").expect(401);
+    await call("post", `/api/v1/admin/shops/${mine.shopId}/suspend`, admin.token)
+      .send({ reason: "Articles contrefaits signalés" })
+      .expect(200);
+    await call("get", "/api/v1/vendors/dashboard", mine.session.token).expect(403);
+  });
+
+  it("ventes par jour (S9-T03) : chaque boutique son montant ; minuit à Libreville, pas à Londres", async () => {
+    const [mine, other] = [await openVendor(15_000), await openVendor(4_000)];
+    const order = await placeOrder([mine.variantId, other.variantId]);
+    await accept(mine, order.reference).expect(200);
+    await accept(other, order.reference).expect(200);
+    const { id: orderId } = await orderRow(order.reference);
+    const service = app.get(VendorOrders);
+    // 23 h 30 à Londres le 10 : 0 h 30 le 11 à Libreville
+    const openedAt = new Date("2026-06-10T23:30:00.000Z");
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+      await tx.orderShopPart.updateMany({
+        where: { orderId, shopId: { in: [mine.shopId, other.shopId] } },
+        data: { openedAt },
+      });
+    });
+    service.clock = () => new Date("2026-06-11T12:00:00.000Z");
+    try {
+      const today = (await service.activity(mine.shopId, 30)).sales.days.at(-1);
+      expect(today).toEqual({ date: "2026-06-11", orders: 1, amount: 15_000 });
+      expect((await service.activity(other.shopId, 30)).sales.current.amount).toBe(4_000);
+      // 60 jours plus tard : plus dans la période, ni dans celle d'avant
+      service.clock = () => new Date("2026-08-10T12:00:00.000Z");
+      expect((await service.activity(mine.shopId, 30)).sales.previous.orders).toBe(0);
+    } finally {
+      service.clock = () => new Date();
+    }
   });
 
   it("isolement : une autre boutique, un client ou un visiteur ne voient pas la commande", async () => {

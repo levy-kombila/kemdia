@@ -289,6 +289,7 @@ describe("schémas", () => {
       "StartPaymentRequest",
       "SupportAccount",
       "Variant",
+      "VendorDashboard",
       "VendorKyc",
       "VendorListing",
       "VendorListingPage",

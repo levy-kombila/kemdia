@@ -9,6 +9,7 @@ import {
   refusalReasonOf,
   type VendorView,
 } from "../domain/shop-part.js";
+import { dayStart, shopSales, type ShopSales } from "../domain/shop-sales.js";
 import { OrderCancelHooks } from "./order-cancel-hooks.js";
 import {
   COUPON_REPOSITORY,
@@ -67,6 +68,21 @@ export class VendorOrders {
     query: { view?: VendorView | undefined; limit: number; before?: VendorOrderCursor | undefined },
   ): Promise<{ items: VendorOrderSummaryRecord[]; next: VendorOrderCursor | null }> {
     return this.orders.listForShop(shopId, query);
+  }
+
+  /** Chiffres du tableau de bord (S9-T03) : commandes à traiter et ventes des `days` derniers jours. */
+  async activity(
+    shopId: string,
+    days: number,
+  ): Promise<{ toProcess: number; nextDueAt: Date | null; sales: ShopSales }> {
+    const now = this.clock();
+    const pending = await this.orders.pendingForShop(shopId);
+    const rows = await this.orders.salesForShop(shopId, dayStart(now, 2 * days - 1));
+    return {
+      toProcess: pending.count,
+      nextDueAt: pending.nextDueAt,
+      sales: shopSales(rows, now, days),
+    };
   }
 
   async get(shopId: string, reference: string): Promise<VendorOrderRecord> {

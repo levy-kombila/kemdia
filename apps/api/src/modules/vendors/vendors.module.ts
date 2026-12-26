@@ -58,6 +58,8 @@ import { VendorOrderNotifier } from "./application/vendor-order-notifier.service
 import { VendorOrderService } from "./application/vendor-order.service.js";
 import { VendorOrderEmailScheduler } from "./infrastructure/vendor-order-emails.js";
 import { MailVendorOrderMailer } from "./infrastructure/vendor-order-mailer.js";
+import { VendorDashboardService } from "./application/vendor-dashboard.service.js";
+import { VendorDashboardController } from "./interface/vendor-dashboard.controller.js";
 import { VendorOrderController } from "./interface/vendor-order.controller.js";
 import { ProductModerationService } from "./application/product-moderation.service.js";
 import { ListingAdminService } from "./application/listing-admin.service.js";
@@ -125,6 +127,8 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     VendorProductImageController,
     ModerationImageController,
     VendorOrderController,
+    // Tableau de bord (S9-T03, ADR-0090)
+    VendorDashboardController,
     VendorKycController,
     AdminKycController,
   ],
@@ -148,6 +152,7 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     // Commandes des vendeurs (S6-T07) : décisions, e-mail « nouvelle commande »
     VendorOrderService,
     VendorOrderNotifier,
+    VendorDashboardService,
     // Boutiques suivies et nouveautés (S9-T17, ADR-0080)
     ShopFollowService,
     FollowNotifier,

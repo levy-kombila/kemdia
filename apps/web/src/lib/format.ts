@@ -27,6 +27,11 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
   timeZone: GABON,
 });
+const shortDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  timeZone: GABON,
+});
 const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   hour: "2-digit",
   minute: "2-digit",
@@ -36,6 +41,11 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
 /** "2026-10-15T13:52:00Z" → "15 octobre 2026" (heure du Gabon) */
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso));
+}
+
+/** "2026-10-15" → "15 oct." (heure du Gabon) */
+export function formatShortDate(iso: string): string {
+  return shortDateFormat.format(new Date(iso));
 }
 
 /** "2026-10-15T13:52:00Z" → "14:52" (heure du Gabon) */

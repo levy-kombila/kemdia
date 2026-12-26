@@ -163,6 +163,7 @@ describe("Description OpenAPI", () => {
       "/api/v1/support/accounts/lookup",
       "/api/v1/support/accounts/{accountId}/orders",
       "/api/v1/support/accounts/{accountId}/orders/{reference}",
+      "/api/v1/vendors/dashboard",
       "/api/v1/vendors/kyc",
       "/api/v1/vendors/kyc/documents/{kind}",
       "/api/v1/vendors/kyc/submit",

@@ -639,6 +639,10 @@ export const VENDOR_IMAGE_PATH_PATTERN =
 export const MAX_PENDING_PRODUCTS_PER_SHOP = 50;
 export const VENDOR_PRODUCT_PAGE_DEFAULT = 50;
 export const VENDOR_PRODUCT_PAGE_MAX = 100;
+/** Tableau de bord du vendeur (S9-T03) : jours affichés, comparés aux jours d'avant. */
+export const VENDOR_SALES_DAYS = 30;
+/** « À réapprovisionner » : produit en ligne dont une variante en vente a ce stock ou moins. */
+export const VENDOR_LOW_STOCK = 3;
 /**
  * Forte remise (S9-T19, ADR-0082) : à partir de ce pourcentage, l'équipe vérifie que le prix barré est vrai. Rien n'est
  * bloqué : une vraie liquidation peut dépasser ce seuil.

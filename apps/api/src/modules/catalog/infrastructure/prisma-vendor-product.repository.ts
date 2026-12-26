@@ -5,6 +5,7 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import type {
   DerivedFields,
   InsertOutcome,
+  ShopProductCounts,
   VendorProductCursor,
   VendorProductRecord,
   VendorProductRepository,
@@ -23,6 +24,13 @@ const withVariants = {
     },
   },
 } satisfies Prisma.ProductInclude;
+
+/** En ligne, avec une variante en vente presque épuisée (S9-T03). */
+const lowStock = (max: number) =>
+  ({
+    status: "PUBLISHED",
+    variants: { some: { isActive: true, stock: { lte: max } } },
+  }) satisfies Prisma.ProductWhereInput;
 
 type Row = Prisma.ProductGetPayload<{ include: typeof withVariants }>;
 
@@ -322,6 +330,7 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
     shopId: string,
     query: {
       status?: ProductStatus | undefined;
+      maxStock?: number | undefined;
       limit: number;
       after?: VendorProductCursor | undefined;
     },
@@ -330,6 +339,7 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
       where: {
         shopId,
         ...(query.status ? { status: query.status } : {}),
+        ...(query.maxStock === undefined ? {} : lowStock(query.maxStock)),
         ...(query.after
           ? {
               OR: [
@@ -344,6 +354,23 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
       include: withVariants,
     });
     return page(rows, query.limit, (row) => row.createdAt);
+  }
+
+  async countForShop(shopId: string, maxStock: number): Promise<ShopProductCounts> {
+    const { product } = this.tx.db;
+    const groups = await product.groupBy({ by: ["status"], where: { shopId }, _count: true });
+    return {
+      byStatus: Object.fromEntries(groups.map((g) => [g.status, g._count])),
+      lowStock: await product.count({ where: { shopId, ...lowStock(maxStock) } }),
+      outOfStock: await product.count({
+        where: {
+          shopId,
+          status: "PUBLISHED",
+          // Comme « à réapprovisionner » : une variante en vente au moins
+          variants: { some: { isActive: true }, none: { isActive: true, stock: { gt: 0 } } },
+        },
+      }),
+    };
   }
 
   async moderationQueue(query: {

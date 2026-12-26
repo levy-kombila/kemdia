@@ -1,61 +1,20 @@
 import { formatPosition } from "@/lib/geo";
-import {
-  ChevronRight,
-  ClipboardList,
-  Clock,
-  PackageCheck,
-  PackagePlus,
-  PackageX,
-  ShieldCheck,
-  Store,
-} from "lucide-react";
+import { Clock, PackagePlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FormAlert } from "@/components/ui/Field";
 import { ShopRequestForm } from "@/components/vendor/ShopRequestForm";
+import { VendorDashboard } from "@/components/vendor/VendorDashboard";
 import { VendorShell } from "@/components/vendor/VendorShell";
 import { formatGabonPhone } from "@/lib/auth/validation";
 import { formatDateTime } from "@/lib/format";
 import { first } from "@/lib/search-params";
-import { KYC_STATUS, SHOP_STATUS } from "@/lib/vendor/labels";
+import { SHOP_STATUS } from "@/lib/vendor/labels";
 import { vendorErrorFromParam, vendorNotice } from "@/lib/vendor/messages";
 import { readShop, requireAccount, vendorApi } from "@/lib/vendor/vendor";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
-
-/** Produits lus pour les compteurs : au-delà, « 100+ ». */
-const COUNT_LIMIT = 100;
-/** Commandes à traiter comptées au plus (au-delà : « 50+ ») */
-const ORDER_COUNT_LIMIT = 50;
-
-function Counter({
-  href,
-  icon: Icon,
-  label,
-  count,
-}: {
-  href: string;
-  icon: typeof Store;
-  label: string;
-  count: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="hover:ring-brand-100 flex items-center gap-4 rounded-xl bg-white p-5 transition hover:ring-4"
-    >
-      <span className="bg-brand-50 text-brand-700 flex size-12 shrink-0 items-center justify-center rounded-full">
-        <Icon className="size-6" aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-3xl font-extrabold">{count}</span>
-        <span className="text-ink-500 text-sm font-medium">{label}</span>
-      </span>
-      <ChevronRight className="text-ink-400 size-5" aria-hidden />
-    </Link>
-  );
-}
 
 /**
  * Accueil de l'espace vendeur (S6-T06) : selon la boutique du compte - pas de boutique → la demande ; demande en cours,
@@ -140,29 +99,18 @@ export default async function VendorHomePage({
     );
   }
 
-  const [page, orders, kyc] = await Promise.all([
-    vendorApi().products(member.token, { limit: COUNT_LIMIT }),
-    vendorApi().orders(member.token, { status: "pending", limit: ORDER_COUNT_LIMIT }),
+  const [dashboard, kyc] = await Promise.all([
+    vendorApi().dashboard(member.token),
     vendorApi().kyc(member.token),
   ]);
-  const toProcess = orders.ok
-    ? `${orders.data.items.length}${orders.data.nextCursor ? "+" : ""}`
-    : "-";
-  // Pas encore de dossier : « à commencer » ; vérification indisponible : rien n'est affiché
-  const kycState = kyc.ok
-    ? KYC_STATUS[kyc.data.status]
-    : kyc.code === "KYC_INTROUVABLE"
-      ? { label: "À commencer", tone: "wait" as const }
-      : null;
-  const count = (status: string) => {
-    if (!page.ok) return "-";
-    const n = page.data.items.filter((p) => p.status === status).length;
-    return page.data.nextCursor ? `${n}+` : String(n);
-  };
+  // Pas encore de dossier, à compléter ou refusé ; vérification indisponible : rien n'est affiché
+  const kycToDo = kyc.ok
+    ? kyc.data.status === "draft" || kyc.data.status === "rejected"
+    : kyc.code === "KYC_INTROUVABLE";
 
   return (
     <VendorShell section="accueil" menu title={shop.name} notice={notice} error={error}>
-      <p className="text-ink-500 flex items-center gap-2 text-sm">
+      <p className="text-ink-500 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <StatusBadge tone="ok">Boutique active</StatusBadge> {shop.city}
         {shop.neighborhood ? ` - ${shop.neighborhood}` : ""} ·{" "}
         <Link href={`/boutique/${shop.slug}`} className="text-brand-700 underline">
@@ -173,56 +121,14 @@ export default async function VendorHomePage({
           Partager ma boutique
         </Link>
       </p>
-      {!page.ok && (
+      {dashboard.ok ? (
+        <VendorDashboard data={dashboard.data} kycToDo={kycToDo} />
+      ) : (
         <FormAlert>
-          Vos produits sont momentanément illisibles. Rechargez dans un instant.
+          Vos chiffres sont momentanément illisibles. Rechargez dans un instant ; vos commandes et
+          vos produits restent ouverts dans le menu.
         </FormAlert>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Counter
-          href="/vendeur/commandes?statut=pending"
-          icon={ClipboardList}
-          label="commandes à accepter ou refuser (24 h)"
-          count={toProcess}
-        />
-        {kycState && (
-          <Link
-            href="/vendeur/verification"
-            className="hover:ring-brand-100 flex flex-col gap-2 rounded-xl bg-white p-4 transition hover:ring-4"
-          >
-            <span className="flex items-center gap-2 font-semibold">
-              <ShieldCheck className="text-brand-600 size-5" aria-hidden /> Vérification de la
-              boutique
-            </span>
-            <StatusBadge tone={kycState.tone}>{kycState.label}</StatusBadge>
-            {kycState.tone !== "ok" && (
-              <span className="text-ink-500 text-sm">
-                Nécessaire pour recevoir l&apos;argent de vos ventes.
-              </span>
-            )}
-          </Link>
-        )}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Counter
-          href="/vendeur/produits?statut=published"
-          icon={PackageCheck}
-          label="en ligne"
-          count={count("published")}
-        />
-        <Counter
-          href="/vendeur/produits?statut=pending"
-          icon={Clock}
-          label="en attente de validation"
-          count={count("pending")}
-        />
-        <Counter
-          href="/vendeur/produits?statut=rejected"
-          icon={PackageX}
-          label="refusés (à corriger)"
-          count={count("rejected")}
-        />
-      </div>
       <Link
         href="/vendeur/produits/nouveau"
         className="bg-brand-600 hover:bg-brand-700 inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white"

@@ -252,6 +252,14 @@ export interface VendorProductCursor {
 /** Création d'un produit : faite, adresse ou référence déjà prise (l'essai seul est annulé, pas la transaction). */
 export type InsertOutcome = "inserted" | "slug_taken" | "import_reference_taken";
 
+export type ShopProductCounts = {
+  byStatus: Partial<Record<ProductStatus, number>>;
+  /** En ligne, une variante en vente au moins à réapprovisionner */
+  lowStock: number;
+  /** En ligne, plus aucune variante à vendre */
+  outOfStock: number;
+};
+
 export interface VendorProductRepository {
   findById(id: string): Promise<VendorProductRecord | null>;
   /** Lit le produit et le verrouille (ainsi que ses variantes) jusqu'à la fin de la transaction. */
@@ -285,10 +293,14 @@ export interface VendorProductRepository {
     shopId: string,
     query: {
       status?: ProductStatus | undefined;
+      /** Seulement en ligne, avec une variante en vente à ce stock ou moins (S9-T03) */
+      maxStock?: number | undefined;
       limit: number;
       after?: VendorProductCursor | undefined;
     },
   ): Promise<{ items: VendorProductRecord[]; next: VendorProductCursor | null }>;
+  /** Nombre de produits d'une boutique par statut, et ceux à réapprovisionner (S9-T03). */
+  countForShop(shopId: string, maxStock: number): Promise<ShopProductCounts>;
   /** File de modération (produits des vendeurs), de la demande la plus ancienne à la plus récente. */
   moderationQueue(query: {
     status: ProductStatus;

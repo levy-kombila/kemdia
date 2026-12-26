@@ -1,3 +1,4 @@
+import type { ShopProductCounts } from "./ports.js";
 import { Inject, Injectable } from "@nestjs/common";
 // Boutique Kemdia (S6-T01) : ses produits ne passent jamais par la modération
 import {
@@ -301,11 +302,17 @@ export class VendorCatalog {
     shopId: string,
     query: {
       status?: ProductStatus | undefined;
+      maxStock?: number | undefined;
       limit: number;
       after?: VendorProductCursor | undefined;
     },
   ): Promise<Page> {
     return this.products.listForShop(shopId, query);
+  }
+
+  /** Nombre de produits par statut et à réapprovisionner (S9-T03). */
+  counts(shopId: string, maxStock: number): Promise<ShopProductCounts> {
+    return this.products.countForShop(shopId, maxStock);
   }
 
   /** Titre, description, marque, catégorie : le produit repasse en modération. */
