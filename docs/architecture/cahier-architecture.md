@@ -68,6 +68,7 @@
 | **4.57** | 2026-12-26 | S9     | Tiret simple partout dans le code et les textes du site (ADR-0086) : §3.60 (nouvelle), contrat 2.16.2                                                                                                                                                                                                                                                                         |
 | **4.58** | 2026-12-26 | S9     | Mises à jour regroupées, port 443 occupé dans la CI (ADR-0087) : §3.61 (nouvelle)                                                                                                                                                                                                                                                                                             |
 | **4.59** | 2026-12-26 | S9     | Lien d'installation dans le menu et le compte (ADR-0088) : §3.62 (nouvelle)                                                                                                                                                                                                                                                                                                   |
+| **4.60** | 2026-12-26 | S9     | Caddy sur 127.0.0.1 dans la CI (ADR-0089) : §3.61                                                                                                                                                                                                                                                                                                                             |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1519,8 +1520,9 @@ Décision : [ADR-0086](adr/0086-tiret-simple.md). Le code et les textes du site 
 
 ### 3.61 Mises à jour et port 443 de la CI (S9-T23)
 
-Décision : [ADR-0087](adr/0087-mises-a-jour-regroupees.md). Cinq PR Dependabot en une. L'action `pile-serveur` essaie six fois de
-démarrer Caddy et écrit dans le journal quel programme occupe les ports 80 et 443.
+Décision : [ADR-0087](adr/0087-mises-a-jour-regroupees.md). Cinq PR Dependabot en une. Dans la CI,
+l'action `pile-serveur` fait écouter Caddy sur 127.0.0.1 : certaines machines GitHub occupent 127.0.0.2:443
+([ADR-0089](adr/0089-caddy-adresse-locale-ci.md), S9-T27).
 
 ### 3.62 Lien d'installation visible (S9-T25)
 
