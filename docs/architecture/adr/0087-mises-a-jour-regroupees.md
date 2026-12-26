@@ -1,6 +1,6 @@
 # ADR-0087 - Mises à jour regroupées et port 443 occupé dans la CI
 
-- **Statut** : Accepté
+- **Statut** : Accepté ; point 3 remplacé par [ADR-0089](0089-caddy-adresse-locale-ci.md)
 - **Date** : 2026-12-26
 - **Tâche** : S9-T23
 
