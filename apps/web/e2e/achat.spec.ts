@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { MAILPIT_URL, lastCode } from "./mailpit";
 
 /**
@@ -12,6 +12,7 @@ const SANDBOX = !!process.env.E2E_SANDBOX;
 /** 70 000 FCFA dans le catalogue de démonstration (packages/contracts/src/demo) */
 const COD_PRODUCT = "musculation-elite-generic-blanc";
 const PASSWORD = "Mangue2026";
+const UUID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/;
 const unique = () => `achat.${Date.now()}.${Math.floor(Math.random() * 1e6)}@exemple.ga`;
 /**
  * Numéro Airtel (07…) tiré au hasard : l'API limite les demandes de paiement vers un même numéro (5 par heure, tous
@@ -149,9 +150,24 @@ test.describe("premier achat avec un compte neuf", () => {
     await page.goto("/connexion?retour=/");
     await signUp(page);
     // Produit du catalogue de démonstration sous le plafond provisoire du paiement à la livraison (100 000 FCFA)
+    // Réseau lent (S9-T28) : la lecture du panier du compte attend que le client ait touché le bouton.
+    // Elle se reconnaît à l'absence d'identifiant : l'ajout, lui, envoie celui de la variante.
+    const sendsVariant = (r: Request) => r.method() === "POST" && UUID.test(r.postData() ?? "");
+    let clicked!: () => void;
+    const afterClick = new Promise<void>((resolve) => (clicked = resolve));
+    await page.route("**/produit/**", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && !sendsVariant(request)) await afterClick;
+      await route.continue();
+    });
     await page.goto(`/produit/${COD_PRODUCT}`);
+    // Enregistré par le serveur avant de changer de page : `goto` coupe les demandes en cours
+    const saved = page.waitForResponse((r) => sendsVariant(r.request()));
     await page.getByRole("button", { name: "Ajouter au panier" }).last().click();
     await expect(page.getByText(/ajouté au panier/).first()).toBeVisible();
+    clicked();
+    expect((await saved).ok()).toBe(true);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await page.goto("/commande");
     await fillCheckout(page);
     await page.getByRole("radio", { name: /Paiement à la livraison/ }).check();

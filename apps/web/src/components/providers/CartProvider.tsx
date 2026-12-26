@@ -45,6 +45,9 @@ const STORAGE_KEY = CART_STORAGE_KEY;
  */
 export type CartMode = "local" | "server";
 
+/** Modification faite pendant la lecture du panier du compte : rejouée quand on sait où vit le panier (S9-T28) */
+type WaitingChange = { action: CartAction; send: () => Promise<CartActionResult> };
+
 type CartApi = {
   state: CartState;
   hydrated: boolean;
@@ -122,7 +125,11 @@ export function CartProvider({
   const { notify } = useOptionalToast();
 
   // Lus par les actions (stables) sans les recréer à chaque changement
-  const modeRef = useRef<CartMode>("local");
+  // `syncing` : panier du compte demandé, réponse attendue ; les modifications attendent dans `waiting` (ADR-0092)
+  const modeRef = useRef<CartMode | "syncing">("local");
+  const waiting = useRef<WaitingChange[]>([]);
+  /** Panier du navigateur au début de l'attente (un autre onglet peut le vider entre-temps) */
+  const beforeSync = useRef<CartState>(emptyCart);
   const confirmed = useRef<CartState>(emptyCart);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(0);
@@ -143,77 +150,6 @@ export function CartProvider({
     setMode("server");
     dispatch({ type: "hydrate", state: server });
   }, []);
-
-  // Chargement, puis à chaque connexion / déconnexion
-  useEffect(() => {
-    // Ancien panier (v1, sans variantes) : abandonné et effacé proprement (S3-T05)
-    try {
-      for (const key of LEGACY_CART_STORAGE_KEYS) window.localStorage.removeItem(key);
-    } catch {
-      /* stockage bloqué : rien à effacer */
-    }
-    const local = readLocal();
-    const loadLocal = () => {
-      showLocal(local);
-      setHydrated(true);
-    };
-    if (!signedIn) {
-      loadLocal();
-      return;
-    }
-    let cancelled = false;
-    // Réunion idempotente (relecture de sécurité du S5-T01) : le panier du navigateur garde un identifiant de réunion,
-    // tiré une fois et renvoyé tel quel tant qu'il ne change pas. Double rendu, deuxième onglet, réponse perdue :
-    // l'API n'applique qu'une fois la même réunion. Le panier du navigateur n'est vidé qu'après la réponse.
-    let pending: CartState = local;
-    if (local.lines.length && !local.mergeId) {
-      pending = { ...local, mergeId: newMergeId() };
-      writeLocal(pending);
-    }
-    syncCart(linesToMerge(pending), pending.mergeId)
-      .catch(() => ({ status: "unavailable" as const }))
-      .then((result) => {
-        if (result.status === "signed-in") {
-          // Réunie (ou déjà réunie) : le panier du navigateur n'a plus lieu d'être, sauf s'il a changé entre-temps
-          if (pending.mergeId && readLocal().mergeId === pending.mergeId) writeLocal(emptyCart);
-          if (cancelled) return;
-          showServer(fromServerCart(result.cart));
-          if (result.ignored > 0) {
-            notifyRef.current(
-              result.ignored === 1
-                ? "Un article de votre panier n'est plus disponible : il n'a pas été repris."
-                : `${result.ignored} articles de votre panier ne sont plus disponibles : ils n'ont pas été repris.`,
-              "error",
-            );
-          }
-        } else {
-          // Session refusée ou API injoignable : le panier du navigateur reste, avec son identifiant de réunion
-          // (renvoyé au prochain chargement : s'il avait déjà été appliqué, rien ne double)
-          if (cancelled) return;
-          showLocal(readLocal());
-        }
-        setHydrated(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [signedIn, showLocal, showServer]);
-
-  // Synchronisation entre onglets : panier du navigateur seulement
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && modeRef.current === "local") {
-        dispatch({ type: "hydrate", state: readLocal() });
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  // Le panier du navigateur est enregistré ; JAMAIS celui du compte (il serait réuni une seconde fois)
-  useEffect(() => {
-    if (hydrated && mode === "local") writeLocal(state);
-  }, [state, hydrated, mode]);
 
   /**
    * Connecté : la modification s'affiche tout de suite, puis l'API répond avec le panier vérifié.
@@ -247,38 +183,133 @@ export function CartProvider({
     [showLocal],
   );
 
+  /** Fin de l'attente, panier du navigateur : il reçoit les modifications faites entre-temps. */
+  const finishLocal = useCallback(() => {
+    const changes = waiting.current.splice(0);
+    showLocal(changes.reduce((cart, { action }) => cartReducer(cart, action), readLocal()));
+    setHydrated(true);
+  }, [showLocal]);
+
+  /** Fin de l'attente, panier du compte : les modifications faites entre-temps lui sont envoyées, dans l'ordre. */
+  const finishServer = useCallback(
+    (server: CartState) => {
+      showServer(server);
+      for (const { action, send } of waiting.current.splice(0)) viaServer(action, send);
+      setHydrated(true);
+    },
+    [showServer, viaServer],
+  );
+
+  // Chargement, puis à chaque connexion / déconnexion
+  useEffect(() => {
+    // Ancien panier (v1, sans variantes) : abandonné et effacé proprement (S3-T05)
+    try {
+      for (const key of LEGACY_CART_STORAGE_KEYS) window.localStorage.removeItem(key);
+    } catch {
+      /* stockage bloqué : rien à effacer */
+    }
+    if (!signedIn) {
+      finishLocal();
+      return;
+    }
+    const local = readLocal();
+    modeRef.current = "syncing";
+    beforeSync.current = local;
+    let cancelled = false;
+    // Réunion idempotente (relecture de sécurité du S5-T01) : le panier du navigateur garde un identifiant de réunion,
+    // tiré une fois et renvoyé tel quel tant qu'il ne change pas. Double rendu, deuxième onglet, réponse perdue :
+    // l'API n'applique qu'une fois la même réunion. Le panier du navigateur n'est vidé qu'après la réponse.
+    let pending: CartState = local;
+    if (local.lines.length && !local.mergeId) {
+      pending = { ...local, mergeId: newMergeId() };
+      writeLocal(pending);
+    }
+    syncCart(linesToMerge(pending), pending.mergeId)
+      .catch(() => ({ status: "unavailable" as const }))
+      .then((result) => {
+        if (result.status === "signed-in") {
+          // Réunie (ou déjà réunie) : le panier du navigateur n'a plus lieu d'être, sauf s'il a changé entre-temps
+          if (pending.mergeId && readLocal().mergeId === pending.mergeId) writeLocal(emptyCart);
+          if (cancelled) return;
+          finishServer(fromServerCart(result.cart));
+          if (result.ignored > 0) {
+            notifyRef.current(
+              result.ignored === 1
+                ? "Un article de votre panier n'est plus disponible : il n'a pas été repris."
+                : `${result.ignored} articles de votre panier ne sont plus disponibles : ils n'ont pas été repris.`,
+              "error",
+            );
+          }
+        } else {
+          // Session refusée ou API injoignable : le panier du navigateur reste, avec son identifiant de réunion
+          // (renvoyé au prochain chargement : s'il avait déjà été appliqué, rien ne double). Modifié pendant l'attente,
+          // il perd cet identifiant : si seule la réponse s'était perdue, il est réuni deux fois (accepté, ADR-0023)
+          if (cancelled) return;
+          finishLocal();
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, finishLocal, finishServer]);
+
+  // Synchronisation entre onglets : panier du navigateur seulement
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && modeRef.current === "local") {
+        dispatch({ type: "hydrate", state: readLocal() });
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  // Le panier du navigateur est enregistré ; JAMAIS celui du compte (il serait réuni une seconde fois), ni pendant
+  // l'attente du panier du compte (la réunion en cours perdrait son identifiant, et serait refaite)
+  useEffect(() => {
+    if (hydrated && mode === "local" && modeRef.current === "local") writeLocal(state);
+  }, [state, hydrated, mode]);
+
+  /** Modification demandée par le client : appliquée là où vit le panier, ou mise en attente si on ne le sait pas encore. */
+  const change = useCallback(
+    (action: CartAction, send: () => Promise<CartActionResult>) => {
+      if (modeRef.current === "server") return viaServer(action, send);
+      if (modeRef.current === "syncing") waiting.current.push({ action, send });
+      dispatch(action);
+    },
+    [viaServer],
+  );
+
   const add = useCallback<CartApi["add"]>(
     (line, quantity = 1) => {
       const q = clampQuantity(quantity);
-      if (modeRef.current === "server")
-        viaServer({ type: "add", line, quantity: q }, () => addToServerCart(line.variantId, q));
-      else dispatch({ type: "add", line, quantity: q });
+      change({ type: "add", line, quantity: q }, () => addToServerCart(line.variantId, q));
     },
-    [viaServer],
+    [change],
   );
   const setQuantity = useCallback<CartApi["setQuantity"]>(
     (variantId, quantity) => {
       const q = clampQuantity(quantity);
-      if (modeRef.current === "server")
-        viaServer({ type: "setQuantity", variantId, quantity: q }, () =>
-          setServerCartQuantity(variantId, q),
-        );
-      else dispatch({ type: "setQuantity", variantId, quantity: q });
+      change({ type: "setQuantity", variantId, quantity: q }, () =>
+        setServerCartQuantity(variantId, q),
+      );
     },
-    [viaServer],
+    [change],
   );
   const remove = useCallback(
-    (variantId: string) => {
-      if (modeRef.current === "server")
-        viaServer({ type: "remove", variantId }, () => removeFromServerCart(variantId));
-      else dispatch({ type: "remove", variantId });
-    },
-    [viaServer],
+    (variantId: string) =>
+      change({ type: "remove", variantId }, () => removeFromServerCart(variantId)),
+    [change],
   );
   const clear = useCallback(() => {
-    if (modeRef.current === "server") viaServer({ type: "clear" }, () => clearServerCart());
-    else dispatch({ type: "clear" });
-  }, [viaServer]);
+    if (modeRef.current !== "syncing") return change({ type: "clear" }, () => clearServerCart());
+    // Panier du compte pas encore affiché : seuls les articles que le client voit sont retirés, un par un
+    const seen = waiting.current.reduce(
+      (cart, { action }) => cartReducer(cart, action),
+      beforeSync.current,
+    );
+    for (const { variantId } of seen.lines) remove(variantId);
+  }, [change, remove]);
 
   const reload = useCallback(async () => {
     if (modeRef.current !== "server") return;
