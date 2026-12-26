@@ -135,7 +135,7 @@ export class CatalogService {
   ) {}
 
   /**
-   * Annuaire des boutiques (S7.5-T07) : boutiques actives, la boutique officielle d'abord, puis celles du quartier du
+   * Annuaire des boutiques (S7.5-T07) : boutiques actives, la boutique officielle d'abord (si elle a un produit), puis celles du quartier du
    * client, puis par nom. Une ville ou un quartier mal formé est ignoré (jamais d'erreur).
    */
   async listShops(input: { city?: unknown; neighborhood?: unknown; page?: unknown }) {

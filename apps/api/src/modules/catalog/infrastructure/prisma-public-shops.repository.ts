@@ -13,6 +13,16 @@ const PLAIN = "AAAAAACEEEEIIIINOOOOOUUUUYYaaaaaaceeeeiiiinooooouuuuyy";
 /** Un mot venu de `searchable` ne contient que [a-z0-9] : ni `%`, ni `_`, ni `\` à échapper dans LIKE. */
 const SEARCH_TERM = /^[a-z0-9]{1,40}$/;
 
+/**
+ * Boutique officielle sans aucun produit en ligne (S9-T22, ADR-0085) : ni dans l'annuaire, ni dans les suggestions. Elle
+ * revient seule avec son premier produit. Mêmes conditions que `withCounts`. Les boutiques des vendeurs restent listées.
+ */
+const NOT_EMPTY_OFFICIAL = Prisma.sql`(NOT s."official" OR EXISTS (
+  SELECT 1 FROM "catalog"."products" p
+  JOIN "catalog"."listings" l ON l."id" = p."listing_id"
+  WHERE p."shop_id" = s."shop_id" AND p."status" = 'PUBLISHED' AND NOT p."shop_suspended"
+    AND l."status" = 'PUBLISHED' AND l."merged_into_id" IS NULL))`;
+
 type SellerRow = {
   shop_id: string;
   name: string;
@@ -46,7 +56,7 @@ export class PrismaPublicShopsRepository implements PublicShops {
   }): Promise<Page<PublicShop>> {
     const cityFilter = query.city ? Prisma.sql`AND s."city" = ${query.city}` : Prisma.empty;
     const counted = await this.prisma.$queryRaw<{ total: number }[]>`
-      SELECT count(*)::int AS total FROM "catalog"."sellers" s WHERE s."active" ${cityFilter}`;
+      SELECT count(*)::int AS total FROM "catalog"."sellers" s WHERE s."active" AND ${NOT_EMPTY_OFFICIAL} ${cityFilter}`;
     const total = counted[0]?.total ?? 0;
     const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
     const page = Math.min(query.page, totalPages);
@@ -59,7 +69,7 @@ export class PrismaPublicShopsRepository implements PublicShops {
              s."active", s."since", s."logo_version", s."cover_version",
              s."landmark", s."latitude", s."longitude"
       FROM "catalog"."sellers" s
-      WHERE s."active" ${cityFilter}
+      WHERE s."active" AND ${NOT_EMPTY_OFFICIAL} ${cityFilter}
       ORDER BY s."official" DESC, ${nearFirst} lower(s."name"), s."shop_id"
       LIMIT ${query.pageSize} OFFSET ${(page - 1) * query.pageSize}`;
     return {
@@ -91,7 +101,7 @@ export class PrismaPublicShopsRepository implements PublicShops {
     return this.prisma.$queryRaw<ShopSuggestion[]>`
       SELECT s."slug", s."name", s."city", s."official"
       FROM "catalog"."sellers" s
-      WHERE s."active" AND ${Prisma.join(each, " AND ")}
+      WHERE s."active" AND ${NOT_EMPTY_OFFICIAL} AND ${Prisma.join(each, " AND ")}
       ORDER BY s."official" DESC, lower(s."name"), s."shop_id"
       LIMIT ${Math.min(limit, 10)}`;
   }
