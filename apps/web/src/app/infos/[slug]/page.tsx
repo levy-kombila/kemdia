@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
+import { HelpCenter } from "@/components/legal/HelpCenter";
 import { LegalNotice } from "@/components/legal/LegalNotice";
 import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy";
 import { CITIES, formatDelay } from "@/lib/delivery";
@@ -8,7 +9,7 @@ import { formatFCFA } from "@/lib/format";
 import { SalesClosedNotice } from "@/components/layout/SalesClosedNotice";
 import { salesOpen } from "@/lib/sales";
 import { deliveryTariffs } from "@/lib/shipping/tariffs";
-import { INFO_PAGES, SITE, type InfoSlug } from "@/lib/site";
+import { infoDescription, INFO_PAGES, SITE, type InfoSlug } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,12 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: isInfoSlug(slug) ? INFO_PAGES[slug] : "Page introuvable" };
+  if (!isInfoSlug(slug)) return { title: "Page introuvable" };
+  return {
+    title: INFO_PAGES[slug],
+    description: infoDescription(slug),
+    alternates: { canonical: `/infos/${slug}` },
+  };
 }
 
 /** Barème en vigueur (S7-T02) : réglé par l'équipe dans l'API, gardé 5 minutes par le site. */
@@ -78,12 +84,7 @@ const CONTENT: Record<InfoSlug, React.ReactNode> = {
       </ul>
     </>
   ),
-  "centre-aide": (
-    <p>
-      Retrouvez bientôt ici les réponses aux questions fréquentes : commande, paiement, livraison,
-      retours.
-    </p>
-  ),
+  "centre-aide": <HelpCenter />,
   livraison: (
     <>
       <p>

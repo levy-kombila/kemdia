@@ -57,5 +57,26 @@ export const INFO_PAGES = {
 
 export type InfoSlug = keyof typeof INFO_PAGES;
 
+/** Une phrase par page d'information : celle que Google montre sous le titre (S9-T16). Rien que la page ne dise déjà. */
+export function infoDescription(slug: InfoSlug): string {
+  const open = salesOpen();
+  const descriptions: Record<InfoSlug, string> = {
+    "a-propos": "La mission de Kemdia, la place de marché en ligne des vendeurs du Gabon.",
+    contact: "Joindre l'équipe Kemdia : téléphone et e-mail du service client.",
+    "centre-aide":
+      "Les réponses aux questions sur votre compte, la recherche, les boutiques et la vente sur Kemdia.",
+    livraison: open
+      ? "Villes, délais et frais de livraison de Kemdia au Gabon, et règles de retour."
+      : "Les conditions de livraison de Kemdia seront publiées avant l'ouverture des commandes.",
+    paiement: open
+      ? "Les moyens de paiement de Kemdia : Mobile Money et paiement à la livraison."
+      : "Les moyens de paiement de Kemdia seront publiés avant l'ouverture des commandes.",
+    cgv: "Les conditions générales de vente de Kemdia seront publiées avant l'ouverture des commandes.",
+    confidentialite: "Comment Kemdia utilise et protège vos données personnelles.",
+    "mentions-legales": "Les informations légales du site Kemdia.",
+  };
+  return descriptions[slug];
+}
+
 /** Adresse publique d'une boutique, à partager (S9-T11). */
 export const shopUrl = (slug: string): string => `${siteUrl()}/boutique/${slug}`;
