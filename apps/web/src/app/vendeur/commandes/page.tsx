@@ -1,6 +1,7 @@
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { VendorOrderSummary } from "@kemdia/contracts";
 import { FormAlert } from "@/components/ui/Field";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { VendorShell } from "@/components/vendor/VendorShell";
@@ -14,6 +15,42 @@ import { requireActiveVendor, vendorApi } from "@/lib/vendor/vendor";
 export const metadata: Metadata = { title: "Mes commandes" };
 
 const PAGE_SIZE = 20;
+
+/** Ligne du tableau (S9-T03) : sur téléphone, l'état et la ville passent sous le numéro. */
+function OrderRow({ order }: { order: VendorOrderSummary }) {
+  const state = ORDER_STATUS[order.status];
+  const delivery = deliveryState(order.status, order.orderStatus);
+  const badges = (
+    <span className="flex flex-wrap gap-1">
+      <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      {delivery && <StatusBadge tone={delivery.tone}>{delivery.label}</StatusBadge>}
+    </span>
+  );
+  return (
+    <tr className="hover:bg-ink-50">
+      <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+        <Link href={`/vendeur/commandes/${order.reference}`} className="block">
+          <span className="text-brand-700 font-bold underline">{order.reference}</span>
+          <span className="text-ink-500 block">
+            {order.status === "pending"
+              ? `Répondre avant le ${formatDateTime(order.dueAt)}`
+              : `Reçue le ${formatDateTime(order.receivedAt)}`}
+          </span>
+          <span className="text-ink-500 block lg:hidden">{order.cityName}</span>
+          <span className="mt-1 block md:hidden">{badges}</span>
+        </Link>
+      </th>
+      <td className="hidden px-4 py-3 md:table-cell">{badges}</td>
+      <td className="hidden px-4 py-3 lg:table-cell">{order.cityName}</td>
+      <td className="px-3 py-3 text-right tabular-nums sm:px-4">
+        <span className="font-semibold">{formatFCFA(order.subtotal)}</span>
+        <span className="text-ink-500 block text-xs">
+          {order.itemCount} article{order.itemCount > 1 ? "s" : ""}
+        </span>
+      </td>
+    </tr>
+  );
+}
 
 /**
  * « Mes commandes » (S6-T07, BR-013) : commandes qui contiennent des produits de la boutique, de la plus récente à la
@@ -83,40 +120,32 @@ export default async function VendorOrdersPage({
         </div>
       ) : (
         <>
-          <ul className="space-y-2">
-            {result.data.items.map((order) => {
-              const state = ORDER_STATUS[order.status];
-              const delivery = deliveryState(order.status, order.orderStatus);
-              return (
-                <li key={order.reference}>
-                  <Link
-                    href={`/vendeur/commandes/${order.reference}`}
-                    className="hover:ring-brand-100 flex items-center gap-3 rounded-xl bg-white p-4 transition hover:ring-4"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{order.reference}</span>
-                        <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
-                        {delivery && (
-                          <StatusBadge tone={delivery.tone}>{delivery.label}</StatusBadge>
-                        )}
-                      </span>
-                      <span className="text-ink-600 mt-1 block text-sm">
-                        {order.itemCount} article{order.itemCount > 1 ? "s" : ""} ·{" "}
-                        {formatFCFA(order.subtotal)} · {order.cityName}
-                      </span>
-                      <span className="text-ink-500 block text-sm">
-                        {order.status === "pending"
-                          ? `Répondre avant le ${formatDateTime(order.dueAt)}`
-                          : `Reçue le ${formatDateTime(order.receivedAt)}`}
-                      </span>
-                    </span>
-                    <ChevronRight className="text-ink-400 size-5 shrink-0" aria-hidden />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="overflow-hidden rounded-xl bg-white">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Mes commandes</caption>
+              <thead className="border-ink-100 text-ink-500 border-b text-left">
+                <tr>
+                  <th scope="col" className="px-3 py-2.5 font-medium sm:px-4">
+                    Commande
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">
+                    État
+                  </th>
+                  <th scope="col" className="hidden px-4 py-2.5 font-medium lg:table-cell">
+                    Ville
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium sm:px-4">
+                    Montant
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-ink-100 divide-y">
+                {result.data.items.map((order) => (
+                  <OrderRow key={order.reference} order={order} />
+                ))}
+              </tbody>
+            </table>
+          </div>
           {result.data.nextCursor && (
             <Link
               href={`/vendeur/commandes?${status ? `statut=${status}&` : ""}avant=${result.data.nextCursor}`}

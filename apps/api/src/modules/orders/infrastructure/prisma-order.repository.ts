@@ -1,3 +1,4 @@
+import type { DaySales } from "../domain/shop-sales.js";
 import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { TransactionContext } from "../../../database/transaction-context.js";
@@ -509,6 +510,32 @@ export class PrismaOrderRepository implements OrderRepository {
           ? { openedAt: last.openedAt, orderId: last.orderId }
           : null,
     };
+  }
+
+  async pendingForShop(shopId: string) {
+    const { _count, _min } = await this.tx.db.orderShopPart.aggregate({
+      where: { shopId, ...OPENED, ...viewFilter("pending") },
+      _count: true,
+      _min: { dueAt: true },
+    });
+    return { count: _count, nextDueAt: _min.dueAt };
+  }
+
+  async salesForShop(shopId: string, since: Date): Promise<DaySales[]> {
+    // Index (shop_id, opened_at) : seules les commandes de cette boutique, sur la période.
+    // Prisma écrit l'heure UTC sans fuseau : la base la range dans le sien (UTC en production, Libreville sur un poste).
+    // On relit donc dans le fuseau de la base, puis on ajoute l'heure de Libreville : juste dans les deux cas.
+    const rows = await this.tx.db.$queryRaw<{ date: string; orders: number; amount: bigint }[]>`
+      SELECT to_char(
+               (p."opened_at" AT TIME ZONE current_setting('TimeZone')) + interval '1 hour', 'YYYY-MM-DD'
+             ) AS date,
+             count(*)::int AS orders, sum(p."subtotal")::bigint AS amount
+      FROM "orders"."order_shop_parts" p
+      JOIN "orders"."orders" o ON o."id" = p."order_id"
+      WHERE p."shop_id" = ${shopId}::uuid AND p."opened_at" >= ${since}
+        AND p."status" = 'ACCEPTED' AND o."status" <> 'CANCELLED'
+      GROUP BY 1`;
+    return rows.map((r) => ({ ...r, amount: Number(r.amount) }));
   }
 
   async findForShop(

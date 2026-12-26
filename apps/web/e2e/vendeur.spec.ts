@@ -103,6 +103,10 @@ test.describe("espace vendeur : parcours", () => {
     await expect(
       page.getByRole("heading", { name: "Boutique de Fatou E2E", level: 1 }),
     ).toBeVisible();
+    // Tableau de bord (S9-T03) : ce qui attend le vendeur, ses chiffres, ses ventes
+    await expect(page.getByRole("heading", { name: "À faire" })).toBeVisible();
+    await expect(page.getByText("Produits en ligne")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ventes des 30 derniers jours" })).toBeVisible();
     await expectAccessible(page);
 
     // --- Nouveau produit, deux variantes ---
@@ -199,8 +203,13 @@ test.describe("espace vendeur : parcours", () => {
       .getByRole("navigation", { name: "Espace vendeur" })
       .getByRole("link", { name: "Mes produits" })
       .click();
-    await expect(page.getByRole("link", { name: /Chemise en pagne E2E/ })).toBeVisible();
+    const products = page.getByRole("table", { name: "Mes produits" });
+    await expect(products.getByRole("link", { name: /Chemise en pagne E2E/ })).toBeVisible();
     await expectAccessible(page);
+    // À réapprovisionner (S9-T03) : seulement les produits en ligne, pas celui qui attend sa validation
+    await page.getByRole("link", { name: "À réapprovisionner" }).click();
+    await expect(page).toHaveURL(/\/vendeur\/produits\?stock=bas$/);
+    await expect(page.getByRole("link", { name: /Chemise en pagne E2E/ })).toHaveCount(0);
 
     // Produit d'un autre vendeur : introuvable
     const other = await page.goto(`/vendeur/produits/${OTHER_PRODUCT}`);

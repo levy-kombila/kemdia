@@ -20,6 +20,7 @@ import {
   type ShopImages,
   VENDOR_ERROR_CODES,
   ListingCorrectionSchema,
+  VendorDashboardSchema,
   VendorKycSchema,
   VendorListingPageSchema,
   VendorListingSchema,
@@ -37,6 +38,7 @@ import {
   type ListingCorrection,
   type OfferLine,
   type VendorErrorCode,
+  type VendorDashboard,
   type VendorKyc,
   type VendorListing,
   type VendorListingPage,
@@ -256,13 +258,18 @@ export function createVendorApi(options: VendorApiOptions) {
     updateShop: (token: string, request: ShopProfileRequest): Promise<VendorResult<Shop>> =>
       call("PATCH", "/vendors/shop", token, ShopSchema, { json: request }),
 
+    // --- Tableau de bord (S9-T03, ADR-0090) ---
+    dashboard: (token: string): Promise<VendorResult<VendorDashboard>> =>
+      call("GET", "/vendors/dashboard", token, VendorDashboardSchema),
+
     // --- Produits (S6-T02) ---
     products: (
       token: string,
-      params: { status?: VendorProductStatus; after?: string; limit?: number },
+      params: { status?: VendorProductStatus; stock?: "low"; after?: string; limit?: number },
     ): Promise<VendorResult<VendorProductPage>> => {
       const query = new URLSearchParams();
       if (params.status) query.set("status", params.status);
+      if (params.stock) query.set("stock", params.stock);
       if (params.after) query.set("after", params.after);
       if (params.limit) query.set("limit", String(params.limit));
       const text = query.toString();

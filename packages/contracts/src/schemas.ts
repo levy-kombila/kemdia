@@ -78,6 +78,8 @@ import {
   PRODUCT_IMAGE_LIMITS,
   VENDOR_PRODUCT_PAGE_DEFAULT,
   VENDOR_PRODUCT_PAGE_MAX,
+  VENDOR_LOW_STOCK,
+  VENDOR_SALES_DAYS,
   STRONG_DISCOUNT_PERCENT,
   VENDOR_PRODUCT_STATUSES,
   VENDOR_ORDER_PAGE_DEFAULT,
@@ -1972,6 +1974,12 @@ export const VENDOR_PRODUCT_CURSOR_PATTERN = /^[A-Za-z0-9_-]{20,120}$/;
 
 export const VendorProductListParamsSchema = z.strictObject({
   status: z.enum(VENDOR_PRODUCT_STATUSES).optional(),
+  stock: z
+    .enum(["low"])
+    .optional()
+    .describe(
+      `« low » : seulement les produits en ligne dont une variante en vente a ${VENDOR_LOW_STOCK} articles ou moins`,
+    ),
   limit: z.coerce
     .number()
     .int()
@@ -1994,6 +2002,44 @@ export const VendorProductPageSchema = z
 export type VendorProductPage = z.infer<typeof VendorProductPageSchema>;
 
 export const VendorProductIdParamsSchema = z.strictObject({ productId: uuidInput });
+
+// --- Tableau de bord du vendeur (S9-T03, ADR-0090) ---
+
+const salesTotal = z.object({
+  orders: z.int().nonnegative(),
+  amount: z.int().nonnegative().describe("Articles de la boutique, en FCFA"),
+});
+
+export const VendorDashboardSchema = z
+  .object({
+    orders: z.object({
+      toProcess: z.int().nonnegative().describe("Commandes à accepter ou refuser"),
+      nextDueAt: z.iso.datetime().nullable().describe("Première échéance de réponse"),
+    }),
+    sales: z.object({
+      days: z
+        .array(salesTotal.extend({ date: z.iso.date().describe("Jour à Libreville") }))
+        .length(VENDOR_SALES_DAYS)
+        .describe("Un élément par jour, du plus ancien à aujourd'hui"),
+      current: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} derniers jours`),
+      previous: salesTotal.describe(`Total des ${VENDOR_SALES_DAYS} jours d'avant`),
+    }),
+    products: z.object({
+      draft: z.int().nonnegative(),
+      pending: z.int().nonnegative(),
+      published: z.int().nonnegative(),
+      rejected: z.int().nonnegative(),
+      archived: z.int().nonnegative(),
+      lowStock: z.int().nonnegative().describe("En ligne, à réapprovisionner"),
+      outOfStock: z.int().nonnegative().describe("En ligne, plus rien à vendre"),
+    }),
+    followers: z.int().nonnegative().describe("Clients qui suivent la boutique"),
+  })
+  .meta({
+    id: "VendorDashboard",
+    description: "Chiffres de MA boutique ; ventes : commandes acceptées et non annulées",
+  });
+export type VendorDashboard = z.infer<typeof VendorDashboardSchema>;
 
 // --- Photos des produits (S6-T04, ADR-0035) ---
 

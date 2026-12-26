@@ -29,6 +29,7 @@ import {
   type VendorProductPage,
   type VendorVariantUpdateRequest,
 } from "@kemdia/contracts";
+import { VENDOR_LOW_STOCK } from "@kemdia/contracts/constants";
 import { auditContextOf } from "../../audit/index.js";
 import {
   AccountRateLimit,
@@ -84,6 +85,7 @@ export class VendorProductController {
     const page = await withVendorsErrors(() =>
       this.products.list(session.account.id, {
         status: query.status ? statusFromApi(query.status) : undefined,
+        maxStock: query.stock === "low" ? VENDOR_LOW_STOCK : undefined,
         limit: query.limit,
         after: query.after ? decodeProductCursor(query.after) : undefined,
       }),

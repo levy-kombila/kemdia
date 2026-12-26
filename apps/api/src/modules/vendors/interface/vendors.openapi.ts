@@ -478,6 +478,20 @@ const LISTING_RULES = [
 const adminListing = (description: string) => json("AdminListing", description);
 
 export const vendorProductPaths = {
+  "/api/v1/vendors/dashboard": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Chiffres de ma boutique (S9-T03)",
+      description:
+        "Rôle **vendeur** et boutique **active**. Ventes : commandes acceptées par la boutique et non annulées, au montant de ses articles, par jour de Libreville. Aucune donnée de client.",
+      operationId: "getVendorDashboard",
+      security: bearer,
+      responses: {
+        "200": json("VendorDashboard", "Commandes à traiter, ventes, produits, abonnés"),
+        ...vendorErrors,
+      },
+    },
+  },
   "/api/v1/vendors/products": {
     post: {
       tags: ["Produits des vendeurs"],
@@ -507,10 +521,19 @@ export const vendorProductPaths = {
       description: VENDOR_RULES,
       operationId: "listVendorProducts",
       security: bearer,
-      parameters: pageParams(
-        ["draft", "pending", "published", "rejected", "archived"],
-        "Seulement les produits dans cet état",
-      ),
+      parameters: [
+        ...pageParams(
+          ["draft", "pending", "published", "rejected", "archived"],
+          "Seulement les produits dans cet état",
+        ),
+        {
+          name: "stock",
+          in: "query",
+          description:
+            "`low` : seulement les produits en ligne dont une variante en vente a 3 articles ou moins",
+          schema: { type: "string", enum: ["low"] },
+        },
+      ],
       responses: {
         "200": json("VendorProductPage", "Une page de produits"),
         "400": problem("Paramètre invalide"),

@@ -1,3 +1,4 @@
+import type { DaySales } from "../domain/shop-sales.js";
 import type { ZoneId } from "@kemdia/contracts/delivery";
 import type { DescribedLine, ReservedVariant } from "../../catalog/index.js";
 import type { Cart, CartLine } from "../domain/cart.js";
@@ -178,6 +179,10 @@ export interface OrderRepository {
     shopId: string,
     query: { view?: VendorView | undefined; limit: number; before?: VendorOrderCursor | undefined },
   ): Promise<{ items: VendorOrderSummaryRecord[]; next: VendorOrderCursor | null }>;
+  /** Commandes de la boutique à traiter, et la première échéance (S9-T03). */
+  pendingForShop(shopId: string): Promise<{ count: number; nextDueAt: Date | null }>;
+  /** Commandes acceptées et non annulées de la boutique, par jour de Libreville, depuis `since` (S9-T03). */
+  salesForShop(shopId: string, since: Date): Promise<DaySales[]>;
   /** Commande de la boutique (part ouverte), avec SES lignes seulement ; `lock` : commande verrouillée. */
   findForShop(shopId: string, reference: string, lock?: boolean): Promise<VendorOrderRecord | null>;
   /** E-mails « nouvelle commande » dont c'est l'heure (parts ouvertes, pas encore envoyés). */
