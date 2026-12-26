@@ -54,7 +54,7 @@ import { PaymentsPersonalData } from "./infrastructure/payments-personal-data.js
 /**
  * Module payments (ADR-0006, S5-T04, ADR-0026) : essais de paiement Mobile Money, encaissement à la livraison,
  * remboursements. Change le statut des commandes par le port public du module orders (`OrderPayments`).
- * Fournisseur : opérateur simulé (téléphone simulé, notifications signées — S5-T05) sur le poste de développement et
+ * Fournisseur : opérateur simulé (téléphone simulé, notifications signées - S5-T05) sur le poste de développement et
  * la démo, aucun ailleurs (question ouverte n° 7).
  */
 @Module({
@@ -69,7 +69,7 @@ import { PaymentsPersonalData } from "./infrastructure/payments-personal-data.js
     FinanceController,
   ],
   providers: [
-    // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
+    // Données personnelles (S7-T08) : copie, effacement - utilisé par le module privacy
     PaymentsPersonalData,
     PaymentService,
     PaymentAdminService,

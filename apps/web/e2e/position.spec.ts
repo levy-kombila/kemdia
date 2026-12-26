@@ -26,7 +26,7 @@ test("ville trouvée avec la position : le client choisit ensuite son quartier",
   await expect(dialog.getByLabel("Ville", { exact: true })).toHaveValue("libreville");
   const { violations } = await new AxeBuilder({ page }).include("dialog").analyze();
   expect(violations).toEqual([]);
-  await dialog.getByLabel(/Quartier/).selectOption("Owendo — Akournam 1");
+  await dialog.getByLabel(/Quartier/).selectOption("Owendo - Akournam 1");
   await dialog.getByRole("button", { name: "Enregistrer ma ville" }).click();
   await expect(dialog).toBeHidden();
   expect(leaks).toEqual([]);

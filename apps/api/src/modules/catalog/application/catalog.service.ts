@@ -1,3 +1,4 @@
+import { neighborhoodName } from "@kemdia/contracts/delivery";
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { MAX_AVAILABILITY_LINES, MAX_QUERY_LENGTH } from "@kemdia/contracts/constants";
 import { CategoryTree, type Category, type CategoryNode } from "../domain/category.js";
@@ -42,12 +43,12 @@ const SHOP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Quartier passé dans l'adresse : 2 à 80 caractères, lettres, chiffres, espaces et ponctuation simple. Tous les noms du
- * contrat doivent passer, dont « Owendo — Port » (S9-T21).
+ * contrat doivent passer, dont « Owendo - Port » (S9-T21).
  */
 export function parsePlaceName(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
-  const text = value.trim();
-  return /^[\p{L}0-9][\p{L}0-9 '’.()—-]{1,79}$/u.test(text) ? text : undefined;
+  const text = neighborhoodName(value);
+  return /^[\p{L}0-9][\p{L}0-9 '’.()-]{1,79}$/u.test(text) ? text : undefined;
 }
 
 /** Suggestions pendant la frappe (S7.5-T06) : 8 au plus en tout ; 10 avec les boutiques (S8-T05). */
@@ -135,7 +136,7 @@ export class CatalogService {
   ) {}
 
   /**
-   * Annuaire des boutiques (S7.5-T07) : boutiques actives, la boutique officielle d'abord, puis celles du quartier du
+   * Annuaire des boutiques (S7.5-T07) : boutiques actives, la boutique officielle d'abord (si elle a un produit), puis celles du quartier du
    * client, puis par nom. Une ville ou un quartier mal formé est ignoré (jamais d'erreur).
    */
   async listShops(input: { city?: unknown; neighborhood?: unknown; page?: unknown }) {

@@ -50,7 +50,7 @@ describe("Réveil de l'API au démarrage du site (démo Render, S3-T07)", () => 
       "awake",
     );
     expect(waking).toHaveBeenCalledTimes(4);
-    expect(log).toHaveBeenCalledWith("Kemdia — réveil de l'API : prête en 9.0 s");
+    expect(log).toHaveBeenCalledWith("Kemdia - réveil de l'API : prête en 9.0 s");
 
     t = 0;
     const stuck = vi.fn(() => Promise.resolve(new Response("", { status: 502 })));

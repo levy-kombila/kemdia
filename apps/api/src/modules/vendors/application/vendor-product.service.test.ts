@@ -268,7 +268,7 @@ describe("VendorProductService (S6-T02)", () => {
   });
 });
 
-describe("VendorProductService — offres sur une fiche commune (S7.5-T02)", () => {
+describe("VendorProductService - offres sur une fiche commune (S7.5-T02)", () => {
   const LISTING = "88888888-8888-4888-8888-888888888888";
 
   it("offre sur une fiche en ligne : pour SA boutique, tracée « offer.created » (sans modération)", async () => {
@@ -346,7 +346,7 @@ describe("VendorProductService — offres sur une fiche commune (S7.5-T02)", () 
   });
 });
 
-describe("VendorProductService — photos (S6-T04)", () => {
+describe("VendorProductService - photos (S6-T04)", () => {
   it("ajout : vérification rapide, réencodage HORS transaction, puis rangement sous verrou ; photo tracée (id, empreinte)", async () => {
     const { vendor, audit, calls } = setup(shopOf("active"));
     const after = await vendor.addImage(AWA, PRODUCT, new Uint8Array([1, 2, 3]), CTX);

@@ -88,7 +88,7 @@ export default async function ShopsPage({ searchParams }: Props) {
         <p className="text-ink-500 text-sm" role="status">
           {result.total} boutique{result.total > 1 ? "s" : ""}
           {filters.city ? ` à ${filters.city}` : ""}
-          {filters.neighborhood ? ` — celles de ${filters.neighborhood} d'abord` : ""}
+          {filters.neighborhood ? ` - celles de ${filters.neighborhood} d'abord` : ""}
         </p>
       </header>
 

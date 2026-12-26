@@ -17,7 +17,7 @@ const clean = (s: string, max: number) =>
 
 /**
  * E-mails de livraison au client (S7-T02). Même transport que les factures (`EMAIL_TRANSPORT`, ADR-0016) : aucune
- * nouvelle variable. Ils disent seulement la commande et la ville — jamais le motif d'un échec ni l'adresse.
+ * nouvelle variable. Ils disent seulement la commande et la ville - jamais le motif d'un échec ni l'adresse.
  */
 export class MailShipmentMailer implements ShipmentMailer {
   readonly available: boolean;

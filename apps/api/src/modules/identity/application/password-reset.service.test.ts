@@ -140,7 +140,7 @@ describe("Mot de passe oublié (FR-012)", () => {
       userAgent: "Chrome",
       context,
     });
-    // Journal d'audit (S4-T06) : qui, quoi, d'où — jamais le mot de passe ni le code
+    // Journal d'audit (S4-T06) : qui, quoi, d'où - jamais le mot de passe ni le code
     expect(audit.entries).toEqual([
       {
         action: "password.reset",

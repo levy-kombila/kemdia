@@ -1,7 +1,7 @@
 // Lu aussi par le navigateur : seulement les constantes du contrat (pas de Zod)
 import { formatPosition, parsePosition } from "@/lib/geo";
 import { SHOP_LIMITS, VENDOR_PRODUCT_LIMITS } from "@kemdia/contracts/constants";
-import { CITIES, OTHER_NEIGHBORHOOD } from "@kemdia/contracts/delivery";
+import { CITIES, neighborhoodName, OTHER_NEIGHBORHOOD } from "@kemdia/contracts/delivery";
 import { normalizeGabonPhone } from "@/lib/auth/validation";
 import { isUuid } from "./images";
 
@@ -69,7 +69,7 @@ export function checkShopPlace(
   errors: Partial<Record<"city" | "neighborhood", string>>;
 } {
   const cityName = clean(str(rawCity, 200) ?? "");
-  const quarter = clean(str(rawNeighborhood, 200) ?? "");
+  const quarter = neighborhoodName(clean(str(rawNeighborhood, 200) ?? ""));
   const city = CITIES.find((c) => c.name === cityName);
   if (!city)
     return {

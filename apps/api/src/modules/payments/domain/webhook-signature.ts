@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Signature des notifications de l'opérateur (S5-T05, ADR-0027) — TypeScript pur (cryptographie de Node seulement).
+ * Signature des notifications de l'opérateur (S5-T05, ADR-0027) - TypeScript pur (cryptographie de Node seulement).
  *
  * En-tête : `t=<secondes Unix>,v1=<HMAC-SHA256 hexadécimal>`, calculé sur `<t>.<corps brut>` avec la clé partagée.
  * L'horodatage est signé avec le corps : une notification interceptée ne peut pas être rejouée plus tard en changeant

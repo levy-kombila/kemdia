@@ -43,7 +43,7 @@ export function ShopCard({
       <span className="text-ink-500 flex items-center gap-1 text-sm">
         <MapPin className="size-4 shrink-0" aria-hidden />
         {shop.city}
-        {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+        {shop.neighborhood ? ` - ${shop.neighborhood}` : ""}
         {distance && <strong className="text-ink-900 ml-1 font-semibold">{distance}</strong>}
       </span>
       {shop.description && (

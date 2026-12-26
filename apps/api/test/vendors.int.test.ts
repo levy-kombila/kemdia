@@ -377,6 +377,39 @@ describe("Boutiques (PostgreSQL, HTTP)", () => {
     });
   });
 
+  it("boutique officielle (S9-T22) : cachée de l'annuaire et des suggestions tant qu'elle est vide", async () => {
+    const pub = (url: string) =>
+      request(app.getHttpServer()).get(url).set("X-Kemdia-Internal-Key", INTERNAL_KEY).expect(200);
+    const directory = async () =>
+      matches(PublicShopPageSchema, (await pub("/api/v1/shops?ville=Libreville")).body);
+    const suggested = async () => {
+      const { body } = await pub("/api/v1/products/suggestions?q=kemdia");
+      return JSON.stringify((body as { shops: unknown }).shops);
+    };
+
+    const full = await directory();
+    expect(full.items[0]).toMatchObject({ slug: "kemdia", official: true });
+    expect(await suggested()).toContain('"kemdia"');
+    const official = await prisma.seller.findFirstOrThrow({ where: { official: true } });
+    const online = await prisma.product.findMany({
+      where: { shopId: official.shopId, status: "PUBLISHED" },
+      select: { id: true },
+    });
+    const ids = { id: { in: online.map((p) => p.id) } };
+    await prisma.product.updateMany({ where: ids, data: { status: "ARCHIVED" } });
+    try {
+      const empty = await directory();
+      expect(empty.items.map((s) => s.slug)).not.toContain("kemdia");
+      expect(empty.total).toBe(full.total - 1);
+      expect(await suggested()).not.toContain('"kemdia"');
+      // Son adresse répond toujours : un ancien lien ne casse pas
+      expect((await pub("/api/v1/shops/kemdia")).body).toMatchObject({ productCount: 0 });
+    } finally {
+      await prisma.product.updateMany({ where: ids, data: { status: "PUBLISHED" } });
+    }
+    expect((await directory()).total).toBe(full.total);
+  });
+
   it("S7.5-T07 : « Ma boutique », page publique et annuaire (quartier d'abord), sans téléphone", async () => {
     const patch = (body: object, token = client.token) =>
       request(app.getHttpServer())

@@ -26,7 +26,7 @@ export async function GET(
   { params }: { params: Promise<{ number: string }> },
 ): Promise<Response> {
   const { number } = await params;
-  // Lien venu d'un autre site : refusé, sans rien demander à l'API (pas de fausse ligne au journal — relecture)
+  // Lien venu d'un autre site : refusé, sans rien demander à l'API (pas de fausse ligne au journal - relecture)
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") return text(404, "Facture introuvable.");
   const token = await sessionToken();

@@ -60,7 +60,7 @@ export class VendorNotifier {
         // Ni l'adresse ni le contenu dans les journaux
         const last = notices.some((notice) => notice.attempts >= NOTICE_MAX_ATTEMPTS);
         this.logger.warn(
-          `boutique ${shopId} : e-mail impossible${last ? ` — abandonné après ${NOTICE_MAX_ATTEMPTS} essais` : ""} : ${
+          `boutique ${shopId} : e-mail impossible${last ? ` - abandonné après ${NOTICE_MAX_ATTEMPTS} essais` : ""} : ${
             error instanceof Error ? error.message : "erreur inconnue"
           }`,
         );

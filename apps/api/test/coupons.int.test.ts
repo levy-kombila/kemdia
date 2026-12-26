@@ -318,7 +318,7 @@ describe("Coupons (PostgreSQL, HTTP)", () => {
     expect(released.every((r) => r.releasedAt !== null)).toBe(true);
   });
 
-  it("BR-030 : limite d'utilisations comptée de façon atomique — deux clients pour la dernière, un seul l'obtient", async () => {
+  it("BR-030 : limite d'utilisations comptée de façon atomique - deux clients pour la dernière, un seul l'obtient", async () => {
     const coupon = await createCoupon({
       code: newCode(),
       kind: "fixed",

@@ -16,7 +16,7 @@ type Row = {
 
 /**
  * Réservation du stock (S5-T02, BR-012). Chaque ligne est UNE mise à jour conditionnelle : elle ne réussit que si le
- * stock suffit, le produit est publié et la variante active — la ligne de la variante reste verrouillée jusqu'à la fin
+ * stock suffit, le produit est publié et la variante active - la ligne de la variante reste verrouillée jusqu'à la fin
  * de la transaction de la commande. Deux commandes simultanées ne peuvent donc pas vendre le même dernier article.
  */
 @Injectable()

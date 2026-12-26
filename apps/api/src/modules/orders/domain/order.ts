@@ -2,7 +2,7 @@ import { normalizeGabonPhone } from "./gabon-phone.js";
 import { OrdersError } from "./orders-error.js";
 
 /**
- * Commande (S5-T02, ADR-0024) — TypeScript pur.
+ * Commande (S5-T02, ADR-0024) - TypeScript pur.
  *
  * En attente de paiement (Mobile Money) → confirmée → en préparation → expédiée → livrée ; annulée.
  * Le paiement à la livraison est confirmé tout de suite (rien à attendre en ligne).
@@ -28,7 +28,7 @@ export const PAYMENT_WINDOW_MS = 30 * 60_000;
 
 /**
  * Changements de statut permis. BR-010 : une commande livrée n'est plus annulable. S7-T01 : une commande expédiée dont
- * la livraison a échoué peut être annulée par un administrateur (module shipping) — jamais par le client.
+ * la livraison a échoué peut être annulée par un administrateur (module shipping) - jamais par le client.
  */
 const NEXT: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   pending_payment: ["confirmed", "cancelled"],

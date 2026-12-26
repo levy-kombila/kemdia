@@ -1,5 +1,5 @@
 /**
- * Factures et avoirs (S5-T06, ADR-0028) — TypeScript pur.
+ * Factures et avoirs (S5-T06, ADR-0028) - TypeScript pur.
  *
  * Une facture est établie quand le paiement est reçu (Mobile Money confirmé, ou espèces encaissées) ; un avoir du même
  * montant quand une commande facturée est annulée. Numéros par année, sans trou : « KMD-F-2026-000001 » (facture),
@@ -8,7 +8,7 @@
 export const INVOICE_KINDS = ["invoice", "credit_note"] as const;
 export type InvoiceKind = (typeof INVOICE_KINDS)[number];
 
-/** Gabon : heure d'Afrique de l'Ouest (UTC+1, sans heure d'été) — une facture du 31 décembre à 23 h 30 est de l'année en cours. */
+/** Gabon : heure d'Afrique de l'Ouest (UTC+1, sans heure d'été) - une facture du 31 décembre à 23 h 30 est de l'année en cours. */
 const GABON_OFFSET_MS = 60 * 60_000;
 export const MAX_SEQUENCE = 999_999;
 /** Envois d'une facture par e-mail : 5 essais au plus, de plus en plus espacés (une panne d'une heure ne fait rien perdre). */
@@ -88,7 +88,7 @@ export interface InvoiceRecord {
   emailSentAt: Date | null;
 }
 
-/** Montants d'une facture : mêmes règles que la commande (BR-004) — sinon, on n'émet rien. */
+/** Montants d'une facture : mêmes règles que la commande (BR-004) - sinon, on n'émet rien. */
 export function assertInvoiceAmounts(invoice: {
   subtotal: number;
   discount: number;

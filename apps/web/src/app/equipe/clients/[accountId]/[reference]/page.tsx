@@ -56,7 +56,7 @@ export default async function SupportOrderPage({
           {order.lines.map((line) => (
             <li key={line.variantId} className="flex justify-between gap-3 py-2">
               <span>
-                {line.title} — {line.variantName} × {line.quantity}
+                {line.title} - {line.variantName} × {line.quantity}
               </span>
               <span className="font-semibold">{formatFCFA(line.lineTotal)}</span>
             </li>
@@ -86,7 +86,7 @@ export default async function SupportOrderPage({
           {order.delivery.fullName} · {order.delivery.phone}
         </p>
         <p>
-          {order.delivery.cityName}, {order.delivery.neighborhood} — {order.delivery.landmark}
+          {order.delivery.cityName}, {order.delivery.neighborhood} - {order.delivery.landmark}
         </p>
       </section>
 
@@ -95,7 +95,7 @@ export default async function SupportOrderPage({
         <ol className="space-y-1">
           {order.history.map((step) => (
             <li key={`${step.status}-${step.at}`}>
-              {formatDateTime(step.at)} — {statusLabel(step.status)}
+              {formatDateTime(step.at)} - {statusLabel(step.status)}
             </li>
           ))}
         </ol>

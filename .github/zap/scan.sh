@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# scan.sh — test d'intrusion OWASP ZAP de Kemdia dans la CI (S7-T07, ADR-0046).
+# scan.sh - test d'intrusion OWASP ZAP de Kemdia dans la CI (S7-T07, ADR-0046).
 #
 #   .github/zap/scan.sh <passif|actif> <site|api> <url> <dossier des rapports>
 #
@@ -80,7 +80,7 @@ done
 
 status=0
 for role in "${ROLES[@]}"; do
-  echo "::group::ZAP $MODE — $CIBLE — $role"
+  echo "::group::ZAP $MODE - $CIBLE - $role"
   code=$(cat "$OUT/zap-$CIBLE-$role.code" 2>/dev/null || echo inconnu)
   echo "code de sortie de ZAP : $code"
   tail -n 15 "$OUT/zap-$CIBLE-$role.log" 2>/dev/null || true
@@ -103,7 +103,7 @@ order = {"3": "Élevé", "2": "Moyen", "1": "Faible", "0": "Info"}
 counts = {k: 0 for k in order}
 for a in alerts:
     counts[a["riskcode"]] = counts.get(a["riskcode"], 0) + 1
-lines = [f"### ZAP {mode} — {cible} — {role}", "",
+lines = [f"### ZAP {mode} - {cible} - {role}", "",
          " · ".join(f"{order[k]} : {counts[k]}" for k in order), ""]
 blocking = [a for a in alerts if a["riskcode"] in ("2", "3")]
 if alerts:
@@ -115,7 +115,7 @@ with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
     f.write("\n".join(lines) + "\n")
 for a in blocking:
     urls = ", ".join(sorted({i.get("uri", "") for i in a.get("instances", [])})[:3])
-    print(f"::error title=ZAP {cible} {role}::{order[a['riskcode']]} — {a['name']} (règle {a['pluginid']}) : {urls}")
+    print(f"::error title=ZAP {cible} {role}::{order[a['riskcode']]} - {a['name']} (règle {a['pluginid']}) : {urls}")
 sys.exit(1 if blocking else 0)
 PY
   then

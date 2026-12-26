@@ -67,7 +67,7 @@ export function resolveCatalogSource(env: Record<string, string | undefined>): C
 
   const missing = [
     !API_URL &&
-      "API_URL : obligatoire (adresse de l'API, ex. http://localhost:4000 — voir README, « Démarrage rapide »)",
+      "API_URL : obligatoire (adresse de l'API, ex. http://localhost:4000 - voir README, « Démarrage rapide »)",
     !API_INTERNAL_KEY &&
       "API_INTERNAL_KEY : obligatoire (même clé que dans apps/api/.env ; sans elle, tous les visiteurs partagent la limite de débit de l'API)",
   ].filter((problem): problem is string => Boolean(problem));

@@ -10,6 +10,10 @@ describe("annuaire des boutiques (S7.5-T07)", () => {
       page: 1,
     });
     // Quartier d'une autre ville, ville inconnue, page farfelue : ignorés
+    // Lien partagé avec l'ancien tiret cadratin (S9-T24)
+    expect(
+      parseShopFilters({ ville: "Libreville", quartier: "Owendo \u2014 Port" }).neighborhood,
+    ).toBe("Owendo - Port");
     expect(parseShopFilters({ ville: "Oyem", quartier: "Akébé" })).toEqual({
       city: "Oyem",
       page: 1,

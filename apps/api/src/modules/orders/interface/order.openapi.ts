@@ -149,7 +149,7 @@ export const orderPaths = {
         ...common,
         "404": problem("`COMMANDE_INTROUVABLE`"),
         "409": problem(
-          "`ANNULATION_IMPOSSIBLE` (déjà expédiée ou livrée — BR-010 —, ou Mobile Money déjà payée) ou `PANIER_OCCUPE`",
+          "`ANNULATION_IMPOSSIBLE` (déjà expédiée ou livrée - BR-010 -, ou Mobile Money déjà payée) ou `PANIER_OCCUPE`",
         ),
       },
     },

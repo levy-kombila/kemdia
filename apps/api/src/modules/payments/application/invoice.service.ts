@@ -114,7 +114,7 @@ export class InvoiceService {
       buyer: {
         name: d.fullName,
         phone: d.phone,
-        address: `${d.neighborhood} — ${d.landmark}, ${d.cityName}`,
+        address: `${d.neighborhood} - ${d.landmark}, ${d.cityName}`,
       },
       lines,
       paymentMethod: payment.method,
@@ -179,7 +179,7 @@ export class InvoiceService {
   }
 
   /**
-   * Rattrapage (tâche planifiée) : commandes payées, non annulées, sans facture — par exemple payées avant que
+   * Rattrapage (tâche planifiée) : commandes payées, non annulées, sans facture - par exemple payées avant que
    * l'entreprise soit renseignée. Chaque commande dans sa propre transaction, verrouillée. Renvoie le nombre établi.
    */
   async issueMissingInvoices(limit = 20): Promise<number> {
@@ -238,7 +238,7 @@ export class InvoiceService {
       } catch (error) {
         const last = invoice.emailAttempts + 1 >= MAX_EMAIL_ATTEMPTS;
         this.logger.warn(
-          `envoi de ${invoice.number} impossible${last ? " — abandonné après 5 essais" : ""} : ${
+          `envoi de ${invoice.number} impossible${last ? " - abandonné après 5 essais" : ""} : ${
             error instanceof Error ? error.message : "erreur inconnue"
           }`,
         );

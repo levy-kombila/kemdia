@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Dernier filet de sécurité : erreur dans le gabarit commun lui-même (rare — l'en-tête tolère déjà une panne
+ * Dernier filet de sécurité : erreur dans le gabarit commun lui-même (rare - l'en-tête tolère déjà une panne
  * du catalogue). Page autonome, sans détail technique, avec son propre <html>.
  */
 export default function GlobalError({

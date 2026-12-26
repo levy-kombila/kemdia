@@ -1,7 +1,7 @@
 import { OrdersError } from "./orders-error.js";
 
 /**
- * Coupons de réduction (S5-T03, ADR-0025) — TypeScript pur.
+ * Coupons de réduction (S5-T03, ADR-0025) - TypeScript pur.
  *
  * - Pourcentage (plafond en FCFA possible) ou montant fixe, **sur les articles seulement** (jamais la livraison).
  * - Par défaut, pas sur les articles déjà en promotion (prix barré) : BR-031, réglable coupon par coupon.
@@ -70,7 +70,7 @@ export function validateCouponRules(rules: CouponRules): CouponRules {
   if (rules.minSubtotal !== null && !inRange(rules.minSubtotal, 0, COUPON_LIMITS.minSubtotalMax))
     invalid("minimum : entier positif ou nul, 100 000 000 FCFA au plus");
   // Montant fixe : le minimum d'articles doit dépasser le montant, sinon des articles deviendraient gratuits
-  // (commande à 0 FCFA impossible à payer — relecture de sécurité du S5-T03)
+  // (commande à 0 FCFA impossible à payer - relecture de sécurité du S5-T03)
   if (rules.kind === "fixed" && (rules.minSubtotal === null || rules.minSubtotal <= rules.value))
     invalid("minimum : obligatoire pour un montant fixe, et supérieur à ce montant");
   if (rules.endsAt && rules.endsAt <= rules.startsAt) invalid("fin : après le début");

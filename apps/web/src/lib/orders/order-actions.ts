@@ -65,7 +65,7 @@ export type PlaceOrderResult =
   { ok: true; reference: string; paymentError?: OrderFailureCode } | Failure;
 
 /**
- * Passe la commande du panier du compte, puis — Mobile Money — envoie aussitôt la demande de validation sur le
+ * Passe la commande du panier du compte, puis - Mobile Money - envoie aussitôt la demande de validation sur le
  * téléphone. Renvoyée avec la même clé (réseau coupé, double clic), l'API rend la commande déjà créée, jamais une
  * deuxième ; la demande de paiement n'est alors pas renvoyée si elle est déjà en attente (`PAIEMENT_EN_COURS`).
  */

@@ -45,7 +45,7 @@ import { ShippingPersonalData } from "./infrastructure/shipping-personal-data.js
     CustomerShipmentController,
   ],
   providers: [
-    // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
+    // Données personnelles (S7-T08) : copie, effacement - utilisé par le module privacy
     ShippingPersonalData,
     TariffService,
     ShipmentService,

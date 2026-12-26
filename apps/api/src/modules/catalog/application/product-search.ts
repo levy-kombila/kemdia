@@ -12,7 +12,7 @@ import {
 import { searchable } from "../domain/values.js";
 
 /**
- * Validation d'une recherche venant de l'extérieur (URL, API) — même principe que le site (leçon MED-13) :
+ * Validation d'une recherche venant de l'extérieur (URL, API) - même principe que le site (leçon MED-13) :
  * liste blanche, bornes, et jamais d'erreur sur une valeur farfelue : elle est simplement ignorée.
  */
 

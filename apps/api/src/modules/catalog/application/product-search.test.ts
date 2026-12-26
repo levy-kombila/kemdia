@@ -7,7 +7,7 @@ import {
   parseProductSearch,
 } from "./product-search.js";
 
-describe("parseProductSearch — validation des recherches (leçon MED-13)", () => {
+describe("parseProductSearch - validation des recherches (leçon MED-13)", () => {
   it("valeurs par défaut", () => {
     expect(parseProductSearch({})).toEqual({
       terms: [],

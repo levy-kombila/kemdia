@@ -1,4 +1,4 @@
-import { CITIES, OTHER_NEIGHBORHOOD } from "@kemdia/contracts/delivery";
+import { CITIES, neighborhoodName, OTHER_NEIGHBORHOOD } from "@kemdia/contracts/delivery";
 import { VendorsError } from "../domain/vendors-error.js";
 
 /**
@@ -13,7 +13,7 @@ export function resolveShopPlace(
   if (!found) {
     throw new VendorsError("BOUTIQUE_INVALIDE", "la ville doit être choisie dans la liste");
   }
-  const quarter = neighborhood?.trim() ?? "";
+  const quarter = neighborhoodName(neighborhood ?? "");
   if (!quarter || quarter === OTHER_NEIGHBORHOOD) return { city: found.name, neighborhood: null };
   if (!found.neighborhoods.includes(quarter)) {
     throw new VendorsError(

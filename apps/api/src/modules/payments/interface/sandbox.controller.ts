@@ -28,7 +28,7 @@ import { SANDBOX_OPERATOR, SandboxOperator } from "../infrastructure/sandbox-ope
 import { withPaymentsErrors } from "./payments-http-errors.js";
 
 /**
- * Téléphone simulé du bac à sable (`/api/v1/sandbox/mobile-money/requests`, S5-T05, ADR-0027) — poste de
+ * Téléphone simulé du bac à sable (`/api/v1/sandbox/mobile-money/requests`, S5-T05, ADR-0027) - poste de
  * développement et démo seulement : ailleurs, 404. Le compte connecté voit SES demandes de paiement et les valide
  * (code PIN fictif) ou les refuse ; l'opérateur simulé envoie alors une notification signée à l'API.
  */

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# restore.sh — restauration des sauvegardes restic de Kemdia (S7-T05, ADR-0044). En root.
+# restore.sh - restauration des sauvegardes restic de Kemdia (S7-T05, ADR-0044). En root.
 #
 #   sudo /opt/kemdia/bin/restore.sh liste [--s3]
 #       sauvegardes disponibles

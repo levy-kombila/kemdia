@@ -58,7 +58,7 @@ function Counter({
 }
 
 /**
- * Accueil de l'espace vendeur (S6-T06) : selon la boutique du compte — pas de boutique → la demande ; demande en cours,
+ * Accueil de l'espace vendeur (S6-T06) : selon la boutique du compte - pas de boutique → la demande ; demande en cours,
  * refusée ou boutique suspendue → où elle en est (et une nouvelle demande après un refus) ; boutique active → tableau
  * de bord.
  */
@@ -113,10 +113,10 @@ export default async function VendorHomePage({
             <dt className="font-semibold">Ville</dt>
             <dd>
               {shop.city}
-              {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+              {shop.neighborhood ? ` - ${shop.neighborhood}` : ""}
             </dd>
             <dt className="font-semibold">Mobile</dt>
-            <dd>{shop.phone ? formatGabonPhone(shop.phone) : "—"}</dd>
+            <dd>{shop.phone ? formatGabonPhone(shop.phone) : "-"}</dd>
           </dl>
         </section>
         {shop.status === "rejected" && (
@@ -147,7 +147,7 @@ export default async function VendorHomePage({
   ]);
   const toProcess = orders.ok
     ? `${orders.data.items.length}${orders.data.nextCursor ? "+" : ""}`
-    : "—";
+    : "-";
   // Pas encore de dossier : « à commencer » ; vérification indisponible : rien n'est affiché
   const kycState = kyc.ok
     ? KYC_STATUS[kyc.data.status]
@@ -155,7 +155,7 @@ export default async function VendorHomePage({
       ? { label: "À commencer", tone: "wait" as const }
       : null;
   const count = (status: string) => {
-    if (!page.ok) return "—";
+    if (!page.ok) return "-";
     const n = page.data.items.filter((p) => p.status === status).length;
     return page.data.nextCursor ? `${n}+` : String(n);
   };
@@ -164,7 +164,7 @@ export default async function VendorHomePage({
     <VendorShell section="accueil" menu title={shop.name} notice={notice} error={error}>
       <p className="text-ink-500 flex items-center gap-2 text-sm">
         <StatusBadge tone="ok">Boutique active</StatusBadge> {shop.city}
-        {shop.neighborhood ? ` — ${shop.neighborhood}` : ""} ·{" "}
+        {shop.neighborhood ? ` - ${shop.neighborhood}` : ""} ·{" "}
         <Link href={`/boutique/${shop.slug}`} className="text-brand-700 underline">
           Voir ma page publique
         </Link>{" "}

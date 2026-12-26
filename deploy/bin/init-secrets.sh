@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# init-secrets.sh — secrets d'un environnement Kemdia, tirés au hasard SUR LE SERVEUR (S7-T04, ADR-0043).
+# init-secrets.sh - secrets d'un environnement Kemdia, tirés au hasard SUR LE SERVEUR (S7-T04, ADR-0043).
 # À lancer UNE fois par environnement, en root :
 #
 #   sudo /opt/kemdia/bin/init-secrets.sh production kemdia.com
@@ -68,12 +68,12 @@ stage() { # stage <variable> : contenu sur l'entrée standard ; chemin du fichie
 }
 
 stage DB_TMP <<SECRETS
-# Kemdia $ENVNAME — PostgreSQL. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
+# Kemdia $ENVNAME - PostgreSQL. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
 POSTGRES_PASSWORD=$DB_PASSWORD
 SECRETS
 
 stage API_TMP <<SECRETS
-# Kemdia $ENVNAME — API. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
+# Kemdia $ENVNAME - API. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
 # Garder une copie de TOTP_ENCRYPTION_KEY et KYC_ENCRYPTION_KEY dans un gestionnaire de mots de passe :
 # perdues, les doubles authentifications et les dossiers des vendeurs deviennent illisibles.
 # Valeur ajoutée à la main contenant « \$ » : l'écrire « \$\$ » (docker compose lit ce fichier et interprète « \$ »).
@@ -91,7 +91,7 @@ EMAIL_TRANSPORT=none
 SECRETS
 
 stage WEB_TMP <<SECRETS
-# Kemdia $ENVNAME — site. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
+# Kemdia $ENVNAME - site. Généré le $NOW par init-secrets.sh. Ne jamais copier dans Git ni dans un message.
 API_INTERNAL_KEY=$INTERNAL_KEY
 SITE_URL=https://$DOMAIN
 # Vitrine (ADR-0068) : même valeur que dans le fichier api
@@ -104,7 +104,7 @@ for pair in "$DB_TMP:$DB_FILE" "$API_TMP:$API_FILE" "$WEB_TMP:$WEB_FILE"; do
 done
 TMPS=()
 
-printf "✅ Secrets de %s écrits dans %s (db, api, web — 0640 root:%s). Aucun n'a été affiché.\n" \
+printf "✅ Secrets de %s écrits dans %s (db, api, web - 0640 root:%s). Aucun n'a été affiché.\n" \
   "$ENVNAME" "$DIR" "$GROUP"
 printf '   Sauvegarde : copier TOTP_ENCRYPTION_KEY et KYC_ENCRYPTION_KEY de %s dans ton gestionnaire de mots de passe.\n' \
   "$API_FILE"

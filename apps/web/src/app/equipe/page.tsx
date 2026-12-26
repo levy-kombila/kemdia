@@ -42,7 +42,7 @@ function Counter({
         <Icon className="size-6" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-3xl font-extrabold">{count ?? "—"}</span>
+        <span className="block text-3xl font-extrabold">{count ?? "-"}</span>
         <span className="text-ink-500 text-sm font-medium">{label}</span>
       </span>
       <ChevronRight className="text-ink-400 size-5" aria-hidden />
@@ -90,7 +90,7 @@ export default async function StaffHomePage() {
     <StaffShell section="accueil" roles={account.roles} title={`Bonjour ${account.firstName}`}>
       <p className="text-ink-500 text-sm">
         Session confirmée jusqu&apos;à{" "}
-        {factor.verifiedUntil ? formatTime(factor.verifiedUntil) : "—"}.
+        {factor.verifiedUntil ? formatTime(factor.verifiedUntil) : "-"}.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {products && (
@@ -159,7 +159,7 @@ export default async function StaffHomePage() {
       </div>
       {[products, shops, ready, cash, refunds, images, discounts].some((r) => r && !r.ok) && (
         <p className="text-ink-500 text-sm">
-          « — » : nombre momentanément indisponible. Rechargez la page dans un instant.
+          « - » : nombre momentanément indisponible. Rechargez la page dans un instant.
         </p>
       )}
       <ul className="flex flex-wrap gap-2">

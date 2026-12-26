@@ -77,7 +77,7 @@ export default async function ShopPage({
           </Row>
           <Row label="Ville">
             {shop.city}
-            {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+            {shop.neighborhood ? ` - ${shop.neighborhood}` : ""}
           </Row>
           {shop.landmark && <Row label="Repère">{shop.landmark}</Row>}
           {shop.position && (
@@ -92,7 +92,7 @@ export default async function ShopPage({
               </a>
             </Row>
           )}
-          <Row label="Mobile">{shop.phone ? formatGabonPhone(shop.phone) : "—"}</Row>
+          <Row label="Mobile">{shop.phone ? formatGabonPhone(shop.phone) : "-"}</Row>
           <Row label="Description">
             <p className="whitespace-pre-line">{shop.description}</p>
           </Row>

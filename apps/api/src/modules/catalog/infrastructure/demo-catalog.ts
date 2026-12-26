@@ -20,7 +20,7 @@ export interface PreparedCatalog {
   products: { product: Product; searchText: string }[];
 }
 
-/** Transforme les données de démonstration en objets du domaine (vérifiés) — sans rien écrire. */
+/** Transforme les données de démonstration en objets du domaine (vérifiés) - sans rien écrire. */
 export function prepareDemoCatalog(data: DemoCatalog): PreparedCatalog {
   const slugOf = new Map(data.categories.map((c) => [c.id, c.slug]));
   const categoryId = (legacyId: string) => {

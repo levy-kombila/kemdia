@@ -84,7 +84,7 @@ export default async function FollowedShopsPage({
                     </Link>
                     <p className="text-ink-500 truncate text-sm">
                       {shop.city}
-                      {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+                      {shop.neighborhood ? ` - ${shop.neighborhood}` : ""}
                     </p>
                   </div>
                   <FollowButton slug={shop.slug} shopName={shop.name} following />

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# deploy.sh — déploiement de Kemdia (site + API) sur le serveur, migrations, retour arrière.
+# deploy.sh - déploiement de Kemdia (site + API) sur le serveur, migrations, retour arrière.
 #
 # Appelé par GitHub Actions via SSH avec une clé RESTREINTE (« forced command ») :
 # cette clé ne peut exécuter QUE ce script, rien d'autre.
@@ -152,7 +152,7 @@ else
 fi
 
 # --- 4. Ménage : nos images que plus aucun état ne cite (relecture S7-T04 : jamais celles de la version en ligne
-# ni de la précédente, dans aucun des deux environnements — sinon le retour arrière ne pourrait plus démarrer)
+# ni de la précédente, dans aucun des deux environnements - sinon le retour arrière ne pourrait plus démarrer)
 KEEP=$(sed -n 's/^KEMDIA_\(API_\)\{0,1\}IMAGE=//p' "$STATE_DIR"/*.env 2>/dev/null | sort -u)
 docker image ls --digests --format '{{.Repository}}@{{.Digest}}' |
   grep -E "^${REG_RE}/(web|api)@sha256:[a-f0-9]{64}$" |

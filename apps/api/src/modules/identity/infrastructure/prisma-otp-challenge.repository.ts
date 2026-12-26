@@ -51,7 +51,7 @@ export class PrismaOtpChallengeRepository implements OtpChallengeRepository {
     await this.prisma.$transaction(async (tx) => {
       // Verrou propre à cette destination, libéré à la fin de la transaction. « try » : si une autre demande
       // pour la même adresse le tient déjà, on refuse tout de suite (429) au lieu d'attendre en occupant
-      // une connexion à la base — une rafale de demandes ne peut pas épuiser les connexions de l'API.
+      // une connexion à la base - une rafale de demandes ne peut pas épuiser les connexions de l'API.
       const [lock] = await tx.$queryRaw<{ locked: boolean }[]>`
         SELECT pg_try_advisory_xact_lock(hashtextextended(${`otp:${s.destination}`}, 0)) AS "locked"`;
       if (!lock?.locked) {

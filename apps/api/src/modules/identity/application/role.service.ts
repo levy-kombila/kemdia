@@ -36,7 +36,7 @@ const inactive = () =>
   );
 
 /**
- * Attribution des rôles (S4-T06, ADR-0020) — ferme CRIT-06 et MED-07 de l'audit Django.
+ * Attribution des rôles (S4-T06, ADR-0020) - ferme CRIT-06 et MED-07 de l'audit Django.
  *
  * - Par l'API : un administrateur accorde ou retire `vendor` ou un rôle de l'équipe (`catalog`, `logistics`, `finance`, `support`) à un AUTRE compte.
  * - Par la commande serveur (`admin:grant`, `admin:revoke`) : le rôle `admin`, et lui seul.

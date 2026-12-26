@@ -42,7 +42,7 @@ const expiredTicket = () =>
   new IdentityError("CODE_EXPIRE", "inscription expirée ou remplacée : recommencez l'inscription");
 
 /**
- * Inscription (FR-001) et vérification de l'identifiant par un code (BR-041, HIGH-11) — ADR-0016.
+ * Inscription (FR-001) et vérification de l'identifiant par un code (BR-041, HIGH-11) - ADR-0016.
  *
  * - L'inscription n'écrit AUCUN compte : elle crée un ticket qui porte prénom, nom et hachage du mot de passe,
  *   et envoie un code. Le compte est créé, déjà vérifié, quand le bon code revient avec ce ticket.

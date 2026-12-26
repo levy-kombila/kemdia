@@ -4,7 +4,7 @@ import type { OrderRecord } from "./ports.js";
 /** Action d'un autre module quand le client annule sa commande, DANS la transaction de l'annulation. */
 export type ClientCancelHook = (order: OrderRecord, now: Date) => Promise<void>;
 /**
- * Action d'un autre module quand un VENDEUR fait annuler la commande (refus, ou pas de réponse à temps — S6-T07), DANS
+ * Action d'un autre module quand un VENDEUR fait annuler la commande (refus, ou pas de réponse à temps - S6-T07), DANS
  * la transaction de l'annulation. Une erreur annule tout (la commande reste ouverte).
  */
 export type VendorCancelHook = (order: OrderRecord, now: Date) => Promise<void>;

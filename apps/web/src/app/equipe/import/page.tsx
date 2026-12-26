@@ -89,7 +89,7 @@ export default async function CatalogImportPage({
           <ul className="mt-3 columns-1 gap-6 sm:columns-2">
             {categories.map((c) => (
               <li key={c.slug}>
-                <code>{c.slug}</code> — {c.name}
+                <code>{c.slug}</code> - {c.name}
               </li>
             ))}
           </ul>

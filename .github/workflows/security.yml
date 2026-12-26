@@ -1,4 +1,4 @@
-# Sécurité continue (DevSecOps) — répond aux catégories de failles de l'ancien projet :
+# Sécurité continue (DevSecOps) - répond aux catégories de failles de l'ancien projet :
 # secrets dans Git (CRIT-02/05), dépendances vulnérables (HIGH-07), injections / XSS (CRIT-04).
 # Toutes les actions sont épinglées par SHA de commit (protection contre le détournement de tags).
 name: Sécurité

@@ -68,8 +68,8 @@ jobs:
               || { echo "::error::Le tag $version ne pointe pas sur un commit de main."; exit 1; }
             # S7.5-T01 : les images sont publiées pendant que les tests tournent encore ; avant toute promotion, les
             # jobs de TEST de la CI/CD de ce commit sur main doivent être verts (les déploiements staging et démo
-            # n'en font pas partie : une panne de Render ne bloque pas la production — relecture S7.5-T01)
-            required=("Lint · Types · Tests · Build" "API — migrations et intégration (PostgreSQL)"
+            # n'en font pas partie : une panne de Render ne bloque pas la production - relecture S7.5-T01)
+            required=("Lint · Types · Tests · Build" "API - migrations et intégration (PostgreSQL)"
               "Bout en bout et performance (site + API + PostgreSQL)" "Pile serveur (Caddy · site · API · PostgreSQL)"
               "Image Docker (build · scan · publication)" "Image Docker de l'API (build · scan · migrations · publication)")
             echo "Attente des tests de la CI/CD de main pour $GITHUB_SHA…"
@@ -86,7 +86,7 @@ jobs:
                   if [ -z "$line" ] || [ "$(cut -f2 <<<"$line")" != completed ]; then pending=1
                   elif [ "$(cut -f3 <<<"$line")" != success ]; then failed="$failed « $name »"; fi
                 done
-                [ -z "$failed" ] || { echo "::error::Tests de la CI/CD pas verts pour ce commit :$failed — rien n'est promu."; exit 1; }
+                [ -z "$failed" ] || { echo "::error::Tests de la CI/CD pas verts pour ce commit :$failed - rien n'est promu."; exit 1; }
                 [ "$pending" = 0 ] && { ok=1; echo "✅ tests de la CI/CD verts (run $run)"; break; }
               fi
               sleep 30

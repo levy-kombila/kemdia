@@ -82,8 +82,8 @@ export const PAYOUT_LABEL: Record<KycPayoutMethod, string> = {
   bank: "Compte bancaire",
 };
 export const DOCUMENT_LABEL: Record<KycDocumentKind, string> = {
-  id_front: "Pièce d'identité — recto",
-  id_back: "Pièce d'identité — verso",
+  id_front: "Pièce d'identité - recto",
+  id_back: "Pièce d'identité - verso",
   rccm: "Extrait RCCM",
 };
 /** Champ signalé après un refus de l'API (`?champ=…`, liste fermée). */

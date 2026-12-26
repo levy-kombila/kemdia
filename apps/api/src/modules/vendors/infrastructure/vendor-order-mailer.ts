@@ -28,7 +28,7 @@ export const librevilleTime = (date: Date) =>
 /**
  * E-mail « nouvelle commande » au vendeur (S6-T07). Même transport que les factures et les codes d'identité
  * (`EMAIL_TRANSPORT`, ADR-0016) : aucune nouvelle variable. Il dit seulement : la commande, le nombre d'articles, le
- * montant pour la boutique et l'échéance — aucune donnée du client.
+ * montant pour la boutique et l'échéance - aucune donnée du client.
  */
 export class MailVendorOrderMailer implements VendorOrderMailer {
   readonly available: boolean;
@@ -52,7 +52,7 @@ export class MailVendorOrderMailer implements VendorOrderMailer {
     ];
     await this.transport.send({
       to,
-      subject: `Nouvelle commande ${notice.reference} — à accepter avant le ${due}`,
+      subject: `Nouvelle commande ${notice.reference} - à accepter avant le ${due}`,
       text: paragraphs.join("\n\n"),
       // Paragraphes échappés un par un (le nom de la boutique est saisi par le vendeur)
       html: paragraphs.map((p) => `<p>${escape(p)}</p>`).join(""),

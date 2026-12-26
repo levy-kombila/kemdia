@@ -984,7 +984,7 @@ export const OrderQuoteSchema = z
     mobileMoney: z
       .object({ allowed: z.boolean() })
       .describe(
-        "Paiement Mobile Money possible sur cet environnement (un fournisseur est branché) — S5-T07",
+        "Paiement Mobile Money possible sur cet environnement (un fournisseur est branché) - S5-T07",
       ),
   })
   .meta({
@@ -1074,7 +1074,7 @@ export const OrderSchema = z
     paidAt: z.iso
       .datetime()
       .nullable()
-      .describe("Paiement reçu (Mobile Money confirmé ou espèces encaissées) — S5-T04"),
+      .describe("Paiement reçu (Mobile Money confirmé ou espèces encaissées) - S5-T04"),
     canCancel: z.boolean().describe("Le client peut encore l'annuler (avant l'expédition)"),
     history: z
       .array(z.object({ status: z.enum(ORDER_STATUSES), at: z.iso.datetime() }))
@@ -1160,7 +1160,7 @@ const couponFields = {
     .describe("Utilisations par compte (vide : sans limite)"),
   stackableWithSales: z
     .boolean()
-    .describe("S'applique aussi aux articles déjà en promotion (prix barré) — BR-031"),
+    .describe("S'applique aussi aux articles déjà en promotion (prix barré) - BR-031"),
 };
 
 export const CouponCreateRequestSchema = z

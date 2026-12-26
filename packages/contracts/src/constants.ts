@@ -658,7 +658,7 @@ export function isStrongDiscount(price: number, compareAtPrice: number | null): 
 
 /**
  * Délai du vendeur pour accepter ou refuser sa part d'une commande, à partir de la confirmation de la commande (payée,
- * ou paiement à la livraison) — BR-013, choix du 2026-10-17. Sans réponse : la commande entière est annulée.
+ * ou paiement à la livraison) - BR-013, choix du 2026-10-17. Sans réponse : la commande entière est annulée.
  */
 export const VENDOR_ORDER_RESPONSE_HOURS = 24;
 /**

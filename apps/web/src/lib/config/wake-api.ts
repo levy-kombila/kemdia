@@ -47,18 +47,18 @@ export async function wakeCatalogApi(
       // Corps jamais lu : libéré tout de suite (connexion rendue)
       await response.body?.cancel().catch(() => undefined);
       if (response.ok) {
-        log(`Kemdia — réveil de l'API : prête en ${elapsed()} s`);
+        log(`Kemdia - réveil de l'API : prête en ${elapsed()} s`);
         return "awake";
       }
       // Render répond 502 tant que l'API démarre (constaté sur la démo le 2026-10-09) : on patiente
       if (!GATEWAY_STATUSES.has(response.status) || now() + WAKE_RETRY_MS >= deadline) {
-        log(`Kemdia — réveil de l'API : réponse ${response.status} après ${elapsed()} s`);
+        log(`Kemdia - réveil de l'API : réponse ${response.status} après ${elapsed()} s`);
         return "failed";
       }
       await sleep(WAKE_RETRY_MS);
     }
   } catch {
-    log("Kemdia — réveil de l'API : pas de réponse (le premier affichage peut échouer)");
+    log("Kemdia - réveil de l'API : pas de réponse (le premier affichage peut échouer)");
     return "failed";
   }
 }

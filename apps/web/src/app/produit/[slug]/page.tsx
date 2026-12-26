@@ -54,12 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: "website",
       url: `/produit/${product.slug}`,
-      title: `${product.title} — ${price}`,
+      title: `${product.title} - ${price}`,
       description,
       siteName: SITE.name,
       locale: SITE.locale,
     },
-    twitter: { card: "summary_large_image", title: `${product.title} — ${price}`, description },
+    twitter: { card: "summary_large_image", title: `${product.title} - ${price}`, description },
     other: {
       "product:price:amount": String(product.price),
       "product:price:currency": "XAF",

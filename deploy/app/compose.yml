@@ -1,11 +1,11 @@
-# Pile applicative Kemdia — une instance par environnement (staging, production), sur le même serveur.
+# Pile applicative Kemdia - une instance par environnement (staging, production), sur le même serveur.
 # S7-T04 (ADR-0043) : site + API + PostgreSQL 18, chacun dans son conteneur durci.
 #
 #   Variables d'interpolation : /opt/kemdia/state/<env>.env, écrit par deploy.sh (environnement, images, version).
 #   Secrets : /opt/kemdia/secrets/<env>.{db,api,web}.env, écrits UNE fois par init-secrets.sh (jamais dans Git).
 #
 # Réseaux (aucun port publié : seul Caddy reçoit Internet) :
-#   edge     Caddy ↔ site — un réseau PAR environnement (kemdia-edge-<env>, créé par setup-server.sh) : un site de
+#   edge     Caddy ↔ site - un réseau PAR environnement (kemdia-edge-<env>, créé par setup-server.sh) : un site de
 #            préproduction compromis ne peut pas joindre directement le site de production (relecture S7-T04)
 #   app      site ↔ API ; sortie Internet de l'API (Brevo, plus tard Mobile Money)
 #   private  API ↔ PostgreSQL, SANS sortie (internal) : le site ne voit jamais la base

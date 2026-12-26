@@ -16,7 +16,7 @@ export const shipmentEmailRetryDelayMs = (attempt: number) =>
 
 /**
  * L'e-mail a-t-il encore un sens ? « En route » : seulement si la livraison est en route au moment de l'envoi (pas
- * après un échec noté entre-temps — relecture de sécurité du S7-T02), « livrée » : seulement si elle est livrée.
+ * après un échec noté entre-temps - relecture de sécurité du S7-T02), « livrée » : seulement si elle est livrée.
  */
 function stillRelevant(email: ShipmentEmailRecord): boolean {
   return email.kind === "delivered"
@@ -72,7 +72,7 @@ export class ShipmentNotifier {
         const last = email.attempts + 1 >= MAX_EMAIL_ATTEMPTS;
         // Nom de l'erreur seulement : le message du fournisseur peut contenir l'adresse du client
         this.logger.warn(
-          `e-mail de livraison de ${email.orderReference} impossible${last ? " — abandonné après 5 essais" : ""} : ${
+          `e-mail de livraison de ${email.orderReference} impossible${last ? " - abandonné après 5 essais" : ""} : ${
             error instanceof Error ? error.name : "erreur inconnue"
           }`,
         );

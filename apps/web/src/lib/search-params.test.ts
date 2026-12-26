@@ -8,7 +8,7 @@ import {
   parseSort,
 } from "./search-params";
 
-describe("parseSort (liste blanche — leçon MED-13)", () => {
+describe("parseSort (liste blanche - leçon MED-13)", () => {
   it("accepte les valeurs connues", () => {
     expect(parseSort("prix-asc")).toBe("prix-asc");
     expect(parseSort("note")).toBe("note");

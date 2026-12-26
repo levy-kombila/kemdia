@@ -81,7 +81,7 @@ export class OrderPayments {
 
   /**
    * Espèces encaissées pour une commande à la livraison verrouillée : notée payée (le client ne peut plus l'annuler en
-   * ligne — relecture de sécurité du S5-T04). Sans effet si elle l'était déjà.
+   * ligne - relecture de sécurité du S5-T04). Sans effet si elle l'était déjà.
    */
   async recordCashCollected(order: OrderRecord, now: Date): Promise<void> {
     if (order.paymentMethod !== "cod" || order.status === "cancelled") {

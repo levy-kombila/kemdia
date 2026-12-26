@@ -21,7 +21,7 @@ results.sort((a, b) => order.indexOf(a.page) - order.indexOf(b.page));
 if (process.argv.includes("--annotations")) {
   for (const r of results) {
     console.log(
-      `::notice title=Performance — ${r.page}::premier affichage ${r.fcp} ms · plus grand élément ${r.lcp} ms · ` +
+      `::notice title=Performance - ${r.page}::premier affichage ${r.fcp} ms · plus grand élément ${r.lcp} ms · ` +
         `décalages ${r.cls} · blocage ${r.tbt} ms (budget ${r.budget.tbt}${r.budget.tbtMax ? `, bloquant au-delà de ${r.budget.tbtMax}` : ""}` +
         `${r.tbtRuns ? ` ; chargements ${r.tbtRuns.join(", ")}` : ""}) · JS ${r.jsKb} Ko · total ${r.totalKb} Ko · ` +
         `processeur ×${r.cpu}${r.calibration ? ` (étalon ${r.calibration.benchMs} ms${r.calibration.clamped ? ", hors bornes" : ""})` : ""}`,
@@ -48,7 +48,7 @@ console.log(
             ? `, ${calibration.referenceMs} ms sur la machine de référence)`
             : ", sans référence : ×4 fixe)") +
           (calibration.clamped
-            ? " — ⚠️ **machine hors des bornes** (×2 à ×8) : mesures moins comparables, relancer la CI si un budget échoue"
+            ? " - ⚠️ **machine hors des bornes** (×2 à ×8) : mesures moins comparables, relancer la CI si un budget échoue"
             : "")
         : ""),
     "",

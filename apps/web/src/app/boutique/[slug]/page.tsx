@@ -22,7 +22,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shop = await getShop((await params).slug);
   if (!shop) return { title: "Boutique introuvable" };
-  const title = `${shop.name} — boutique à ${shop.city}`;
+  const title = `${shop.name} - boutique à ${shop.city}`;
   const description = shop.description.slice(0, 160) || `Les produits de ${shop.name} sur Kemdia.`;
   return {
     title,
@@ -83,7 +83,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-4" aria-hidden />
                 {shop.city}
-                {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+                {shop.neighborhood ? ` - ${shop.neighborhood}` : ""}
               </span>
               <span>{sellingSince(shop.since)}</span>
               <span>{productCountLabel(shop.productCount)}</span>

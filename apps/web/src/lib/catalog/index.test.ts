@@ -48,7 +48,7 @@ describe("catalogue des pages", () => {
     await expect(catalog.getCategoryTree()).rejects.toThrow(catalog.BUILD_READ_ERROR);
   });
 
-  it("API_URL définie : l'API seule — si elle tombe, erreur (pas de catalogue de secours)", async () => {
+  it("API_URL définie : l'API seule - si elle tombe, erreur (pas de catalogue de secours)", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const fetch = vi.fn<(url: string) => Promise<Response>>(() =>
       Promise.reject(new TypeError("fetch failed")),

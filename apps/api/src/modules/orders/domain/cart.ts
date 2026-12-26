@@ -1,7 +1,7 @@
 import { OrdersError } from "./orders-error.js";
 
 /**
- * Panier serveur d'un compte (S5-T01, ADR-0023) — TypeScript pur, sans base ni framework.
+ * Panier serveur d'un compte (S5-T01, ADR-0023) - TypeScript pur, sans base ni framework.
  *
  * Le panier ne garde que des **variantes et des quantités** : jamais de prix (BR-004, ils sont relus dans le
  * catalogue à chaque lecture). Il n'est **pas une réservation** : le stock n'est réservé qu'à la création de la
