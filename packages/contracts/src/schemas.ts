@@ -65,6 +65,7 @@ import {
   SLUG_PATTERN,
   SHOP_KINDS,
   SHOP_IMAGE_KINDS,
+  GABON_BOUNDS,
   SHOP_LIMITS,
   SHIPMENT_STATUSES,
   SHIPPING_LIMITS,
@@ -1533,6 +1534,27 @@ export type BillingSettings = z.infer<typeof BillingSettingsSchema>;
  */
 const shopText = (max: number) => z.string().max(max * 2);
 
+/** Position GPS (S9-T21) : degrés décimaux, au Gabon seulement ; l'API garde 5 décimales (environ un mètre). */
+const shopPosition = z.strictObject({
+  lat: z.number().min(GABON_BOUNDS.latMin).max(GABON_BOUNDS.latMax),
+  lng: z.number().min(GABON_BOUNDS.lngMin).max(GABON_BOUNDS.lngMax),
+});
+const shopSpotRequest = {
+  landmark: shopText(SHOP_LIMITS.landmarkMax)
+    .optional()
+    .describe(
+      `Point de repère PUBLIC (${SHOP_LIMITS.landmarkMin} à ${SHOP_LIMITS.landmarkMax} caractères) ; vide : aucun ; absent : inchangé`,
+    ),
+  position: shopPosition
+    .nullable()
+    .optional()
+    .describe("Position GPS PUBLIQUE de la boutique ; null : aucune ; absente : inchangée"),
+};
+const shopSpot = {
+  landmark: z.string().nullable().describe("Point de repère donné par le vendeur (S9-T21)"),
+  position: shopPosition.nullable().describe("Position GPS donnée par le vendeur (S9-T21)"),
+};
+
 export const ShopApplicationRequestSchema = z
   .strictObject({
     name: shopText(SHOP_LIMITS.nameMax).describe(
@@ -1548,6 +1570,7 @@ export const ShopApplicationRequestSchema = z
       .describe(
         "Quartier de la liste de la ville ; vide ou « Autre quartier » : non précisé (S7.5-T07)",
       ),
+    ...shopSpotRequest,
     phone: z.string().max(30).describe("Mobile gabonais de contact (06… ou 07…)"),
     description: shopText(SHOP_LIMITS.descriptionMax).describe(
       `Ce que vend la boutique (${SHOP_LIMITS.descriptionMin} à ${SHOP_LIMITS.descriptionMax} caractères)`,
@@ -1567,6 +1590,7 @@ const shopFields = {
   slug,
   city: z.string(),
   neighborhood: z.string().nullable().describe("Quartier (S7.5-T07) ; vide : non précisé"),
+  ...shopSpot,
   description: z.string(),
   status: z.enum(SHOP_STATUSES),
   statusReason: z
@@ -1591,11 +1615,15 @@ export const ShopProfileRequestSchema = z
       .max(80)
       .optional()
       .describe("Quartier de la liste de la ville ; vide ou « Autre quartier » : non précisé"),
+    ...shopSpotRequest,
     description: shopText(SHOP_LIMITS.descriptionMax).describe(
       `Ce que vend la boutique (${SHOP_LIMITS.descriptionMin} à ${SHOP_LIMITS.descriptionMax} caractères)`,
     ),
   })
-  .meta({ id: "ShopProfileRequest", description: "Ville, quartier et description de sa boutique" });
+  .meta({
+    id: "ShopProfileRequest",
+    description: "Lieu (ville, quartier, repère, position) et description de sa boutique",
+  });
 export type ShopProfileRequest = z.infer<typeof ShopProfileRequestSchema>;
 
 const shopImageVersion = z.string().regex(AVATAR_VERSION_PATTERN);
@@ -1607,6 +1635,7 @@ export const PublicShopSchema = z
     name: z.string(),
     city: z.string(),
     neighborhood: z.string().nullable(),
+    ...shopSpot,
     description: z.string(),
     official: z.boolean().describe("Boutique Kemdia (« Boutique officielle »)"),
     since: z.iso.datetime().describe("Vend sur Kemdia depuis (première validation)"),

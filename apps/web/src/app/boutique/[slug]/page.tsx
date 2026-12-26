@@ -1,4 +1,5 @@
-import { BadgeCheck, MapPin } from "lucide-react";
+import { mapHref } from "@/lib/geo";
+import { BadgeCheck, ExternalLink, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
@@ -87,6 +88,21 @@ export default async function ShopPage({ params, searchParams }: Props) {
               <span>{sellingSince(shop.since)}</span>
               <span>{productCountLabel(shop.productCount)}</span>
             </p>
+            {(shop.landmark || shop.position) && (
+              <p className="text-ink-700 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                {shop.landmark && <span>Repère : {shop.landmark}</span>}
+                {shop.position && (
+                  <a
+                    href={mapHref(shop.position)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brand-700 inline-flex items-center gap-1 font-semibold underline"
+                  >
+                    Voir sur la carte <ExternalLink className="size-4" aria-hidden />
+                  </a>
+                )}
+              </p>
+            )}
             {shop.description && (
               <p className="text-ink-700 max-w-3xl whitespace-pre-line text-sm">
                 {shop.description}

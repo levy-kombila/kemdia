@@ -133,6 +133,11 @@ export function presentPublicShop(shop: PublicShop): PublicShopDto {
     name: shop.name,
     city: shop.city,
     neighborhood: shop.neighborhood,
+    landmark: shop.landmark,
+    position:
+      shop.latitude === null || shop.longitude === null
+        ? null
+        : { lat: shop.latitude, lng: shop.longitude },
     description: shop.description,
     official: shop.official,
     since: shop.since.toISOString(),

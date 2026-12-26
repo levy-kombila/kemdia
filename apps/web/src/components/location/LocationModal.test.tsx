@@ -28,7 +28,7 @@ function OpenButton() {
 }
 
 describe("fenêtre « ville de livraison » (S7-T03)", () => {
-  it("absente au chargement (ni rendue ni hydratée), montée à la première ouverture", () => {
+  it("absente au chargement (ni rendue ni hydratée), montée à la première ouverture", async () => {
     render(
       <Providers>
         <OpenButton />
@@ -36,6 +36,7 @@ describe("fenêtre « ville de livraison » (S7-T03)", () => {
     );
     expect(screen.queryByText(/Où souhaitez-vous être livré/)).toBeNull();
     act(() => screen.getByRole("button", { name: "Choisir la ville" }).click());
-    expect(screen.getByText(/Où souhaitez-vous être livré/)).toBeTruthy();
+    // Téléchargée à ce moment-là seulement (S9-T21)
+    expect(await screen.findByText(/Où souhaitez-vous être livré/)).toBeTruthy();
   });
 });

@@ -1,3 +1,4 @@
+import { mapHref } from "@/lib/geo";
 import { SHOP_LIMITS } from "@kemdia/contracts/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -74,7 +75,23 @@ export default async function ShopPage({
             </StatusBadge>
             {!partner && <span className="text-ink-500 ml-2 text-sm">Boutique de Kemdia</span>}
           </Row>
-          <Row label="Ville">{shop.city}</Row>
+          <Row label="Ville">
+            {shop.city}
+            {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+          </Row>
+          {shop.landmark && <Row label="Repère">{shop.landmark}</Row>}
+          {shop.position && (
+            <Row label="Position">
+              <a
+                href={mapHref(shop.position)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-700 font-semibold underline"
+              >
+                Voir sur la carte
+              </a>
+            </Row>
+          )}
           <Row label="Mobile">{shop.phone ? formatGabonPhone(shop.phone) : "—"}</Row>
           <Row label="Description">
             <p className="whitespace-pre-line">{shop.description}</p>

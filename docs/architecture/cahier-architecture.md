@@ -63,6 +63,7 @@
 | **4.52** | 2026-12-26 | S9     | Site installable sur le téléphone (ADR-0081) : §3.55 (nouvelle)                                                                                                                                                                                                                                                                                                               |
 | **4.53** | 2026-12-26 | S9     | Fortes remises signalées à l'équipe, ventes flash sans produit épuisé (ADR-0082) : §3.56 (nouvelle), contrat 2.14.0                                                                                                                                                                                                                                                           |
 | **4.54** | 2026-12-26 | S9     | Fermeture définitive d'une boutique (ADR-0083) : §3.57 (nouvelle), contrat 2.15.0                                                                                                                                                                                                                                                                                             |
+| **4.55** | 2026-12-26 | S9     | Lieu exact des boutiques, quartiers officiels, position du client (ADR-0084) : §3.58 (nouvelle), contrat 2.16.0                                                                                                                                                                                                                                                               |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1494,6 +1495,12 @@ Décision : [ADR-0083](adr/0083-fermeture-definitive-boutique.md). `POST /admin/
 retapé) : `ShopClosureService` (module `vendors`) efface la boutique dans une transaction, avec `CatalogShopRemoval` (offres,
 fiches, photos) et `OrdersPurchases.existForShop` (refus si une commande la concerne). Fiche partagée : gardée, ses photos portées par
 un produit archivé sans boutique (`shop_id = id`), qui n'est jamais une offre.
+
+### 3.58 Lieu des boutiques et position du client (S9-T21)
+
+Décision : [ADR-0084](adr/0084-position-boutiques-quartiers.md). `landmark` et `position {lat, lng}`, facultatifs et publics, sur
+`vendors.shops`, copiés dans `catalog.sellers` ; la base refuse une position incomplète ou hors du Gabon. La position du client
+reste dans son navigateur (`lib/geo.ts`) : ville la plus proche et tri par distance. Quartiers : `packages/contracts/src/delivery.ts`.
 
 ## 4. Choix technologiques
 

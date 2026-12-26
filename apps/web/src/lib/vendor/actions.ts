@@ -16,6 +16,7 @@ import {
   checkShopRequest,
   checkVariants,
   parseAmount,
+  shopBody,
   STOCK_MAX,
   type ProductErrors,
 } from "./forms";
@@ -63,7 +64,7 @@ export async function applyShopAction(input: unknown): Promise<{ ok: true } | Ve
   if (!token) return signedOut;
   const checked = checkShopRequest(input);
   if (!checked.ok) return invalid(checked.errors);
-  const result = await vendorApi().applyShop(token, checked.value);
+  const result = await vendorApi().applyShop(token, shopBody(checked.value));
   if (!result.ok) {
     if (result.code === "NOM_BOUTIQUE_PRIS")
       return invalid({ name: vendorErrorMessage(result.code) });
@@ -72,7 +73,7 @@ export async function applyShopAction(input: unknown): Promise<{ ok: true } | Ve
   return { ok: true };
 }
 
-/** « Ma boutique » (S7.5-T07) : ville, quartier et description ; le nom ne change pas ici. */
+/** « Ma boutique » (S7.5-T07) : lieu (ville, quartier, repère, position) et description ; le nom ne change pas ici. */
 export async function updateShopProfileAction(
   input: unknown,
 ): Promise<{ ok: true } | VendorFormFailure> {
@@ -80,7 +81,7 @@ export async function updateShopProfileAction(
   if (!token) return signedOut;
   const checked = checkShopProfile(input);
   if (!checked.ok) return invalid(checked.errors);
-  const result = await vendorApi().updateShop(token, checked.value);
+  const result = await vendorApi().updateShop(token, shopBody(checked.value));
   if (!result.ok) return failure(token, result);
   // La page publique de la boutique et l'annuaire se mettent à jour (cache du site : 60 s au plus)
   return { ok: true };

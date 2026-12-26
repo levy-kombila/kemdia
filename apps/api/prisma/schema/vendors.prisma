@@ -39,6 +39,10 @@ model Shop {
   city           String     @db.VarChar(60)
   /// Quartier (liste officielle de la livraison, S7.5-T07) ; vide = « Autre quartier » ou pas encore choisi
   neighborhood   String?    @db.VarChar(80)
+  /// Point de repère et position GPS donnés par le vendeur (S9-T21) ; vides si non donnés ; publics
+  landmark       String?    @db.VarChar(200)
+  latitude       Float?
+  longitude      Float?
   /// Mobile gabonais de contact, forme « +241077123456 » ; vide pour la boutique Kemdia
   contactPhone   String?    @map("contact_phone") @db.VarChar(16)
   description    String     @default("") @db.VarChar(500)

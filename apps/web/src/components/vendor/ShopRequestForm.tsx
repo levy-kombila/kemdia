@@ -7,6 +7,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Field, FormAlert, SubmitButton, TextAreaField } from "@/components/ui/Field";
 import { applyShopAction } from "@/lib/vendor/actions";
 import { ShopPlaceFields } from "./ShopPlaceFields";
+import { ShopSpotFields } from "./ShopSpotFields";
 import {
   checkShopRequest,
   type ShopRequestFields,
@@ -32,6 +33,8 @@ export function ShopRequestForm({
     name: initial?.name ?? "",
     city: initial?.city ?? "",
     neighborhood: initial?.neighborhood ?? "",
+    landmark: initial?.landmark ?? "",
+    position: initial?.position ?? "",
     phone: initial?.phone ?? "",
     description: initial?.description ?? "",
   });
@@ -99,8 +102,21 @@ export function ShopRequestForm({
       <ShopPlaceFields
         city={values.city}
         neighborhood={values.neighborhood}
-        onChange={(place) => setValues((v) => ({ ...v, ...place }))}
+        onChange={(place) =>
+          setValues((v) => ({
+            ...v,
+            ...place,
+            ...(place.city !== v.city ? { landmark: "", position: "" } : {}),
+          }))
+        }
         errors={{ city: errors.city, neighborhood: errors.neighborhood }}
+      />
+      <ShopSpotFields
+        key={values.city}
+        landmark={values.landmark}
+        position={values.position}
+        onChange={(spot) => setValues((v) => ({ ...v, ...spot }))}
+        errors={{ landmark: errors.landmark, position: errors.position }}
       />
       <Field
         label="Mobile de contact"

@@ -6,7 +6,14 @@ import { productCountLabel } from "@/lib/shops";
 import { ShopLogo } from "./ShopLogo";
 
 /** Carte d'une boutique dans l'annuaire (S7.5-T07) : textes affichés par React (échappés). */
-export function ShopCard({ shop }: { shop: PublicShop }) {
+export function ShopCard({
+  shop,
+  distance,
+}: {
+  shop: PublicShop;
+  /** « à 1,2 km » (S9-T21) : seulement quand le client a donné sa position. */
+  distance?: string | undefined;
+}) {
   return (
     <Link
       prefetch={false}
@@ -37,6 +44,7 @@ export function ShopCard({ shop }: { shop: PublicShop }) {
         <MapPin className="size-4 shrink-0" aria-hidden />
         {shop.city}
         {shop.neighborhood ? ` — ${shop.neighborhood}` : ""}
+        {distance && <strong className="text-ink-900 ml-1 font-semibold">{distance}</strong>}
       </span>
       {shop.description && (
         <span className="text-ink-700 line-clamp-2 text-sm">{shop.description}</span>

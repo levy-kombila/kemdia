@@ -19,6 +19,9 @@ type SellerRow = {
   slug: string;
   city: string;
   neighborhood: string | null;
+  landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
   description: string;
   official: boolean;
   active: boolean;
@@ -53,7 +56,8 @@ export class PrismaPublicShopsRepository implements PublicShops {
       : Prisma.empty;
     const rows = await this.prisma.$queryRaw<SellerRow[]>`
       SELECT s."shop_id", s."name", s."slug", s."city", s."neighborhood", s."description", s."official",
-             s."active", s."since", s."logo_version", s."cover_version"
+             s."active", s."since", s."logo_version", s."cover_version",
+             s."landmark", s."latitude", s."longitude"
       FROM "catalog"."sellers" s
       WHERE s."active" ${cityFilter}
       ORDER BY s."official" DESC, ${nearFirst} lower(s."name"), s."shop_id"
@@ -70,7 +74,8 @@ export class PrismaPublicShopsRepository implements PublicShops {
   async findActiveBySlug(slug: string): Promise<PublicShop | null> {
     const rows = await this.prisma.$queryRaw<SellerRow[]>`
       SELECT s."shop_id", s."name", s."slug", s."city", s."neighborhood", s."description", s."official",
-             s."active", s."since", s."logo_version", s."cover_version"
+             s."active", s."since", s."logo_version", s."cover_version",
+             s."landmark", s."latitude", s."longitude"
       FROM "catalog"."sellers" s
       WHERE s."slug" = ${slug} AND s."active"`;
     return (await this.withCounts(rows))[0] ?? null;
@@ -109,6 +114,9 @@ export class PrismaPublicShopsRepository implements PublicShops {
       slug: r.slug,
       city: r.city,
       neighborhood: r.neighborhood,
+      landmark: r.landmark,
+      latitude: r.latitude,
+      longitude: r.longitude,
       description: r.description,
       official: r.official,
       active: r.active,

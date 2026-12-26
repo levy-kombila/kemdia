@@ -40,11 +40,14 @@ const MAX_SHOP_PAGE = 100;
 /** Adresse d'une boutique (même règle que la base : vendors.shops_slug_check). */
 const SHOP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Quartier passé dans l'adresse : 2 à 80 caractères, lettres, chiffres, espaces et ponctuation simple. */
-function parsePlaceName(value: unknown): string | undefined {
+/**
+ * Quartier passé dans l'adresse : 2 à 80 caractères, lettres, chiffres, espaces et ponctuation simple. Tous les noms du
+ * contrat doivent passer, dont « Owendo — Port » (S9-T21).
+ */
+export function parsePlaceName(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const text = value.trim();
-  return /^[\p{L}0-9][\p{L}0-9 '’.()-]{1,79}$/u.test(text) ? text : undefined;
+  return /^[\p{L}0-9][\p{L}0-9 '’.()—-]{1,79}$/u.test(text) ? text : undefined;
 }
 
 /** Suggestions pendant la frappe (S7.5-T06) : 8 au plus en tout ; 10 avec les boutiques (S8-T05). */

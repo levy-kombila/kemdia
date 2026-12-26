@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { CITY_COOKIE } from "@/components/providers/LocationProvider";
-import { ShopCard } from "@/components/shops/ShopCard";
+import { NearbyShops } from "@/components/shops/NearbyShops";
 import { getShops } from "@/lib/catalog";
 import { first } from "@/lib/search-params";
 import { parseShopFilters, shopsHref } from "@/lib/shops";
@@ -93,13 +93,7 @@ export default async function ShopsPage({ searchParams }: Props) {
       </header>
 
       {result.items.length ? (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {result.items.map((shop) => (
-            <li key={shop.slug}>
-              <ShopCard shop={shop} />
-            </li>
-          ))}
-        </ul>
+        <NearbyShops shops={result.items} />
       ) : (
         <p className="text-ink-500 rounded-xl bg-white px-5 py-10 text-center">
           Aucune boutique {filters.city ? `à ${filters.city} ` : ""}pour l&apos;instant.{" "}

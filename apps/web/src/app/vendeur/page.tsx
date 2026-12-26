@@ -1,3 +1,4 @@
+import { formatPosition } from "@/lib/geo";
 import {
   ChevronRight,
   ClipboardList,
@@ -127,6 +128,8 @@ export default async function VendorHomePage({
                 name: shop.name,
                 city: shop.city,
                 neighborhood: shop.neighborhood ?? "",
+                landmark: shop.landmark ?? "",
+                position: shop.position ? formatPosition(shop.position) : "",
                 phone: shop.phone ? formatGabonPhone(shop.phone) : "",
                 description: shop.description,
               }}

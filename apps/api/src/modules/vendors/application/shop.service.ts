@@ -5,6 +5,7 @@ import {
   decide,
   newShop,
   resubmit,
+  resolveSpot,
   updateProfile,
   validateApplication,
   type Shop,
@@ -40,6 +41,9 @@ export interface ShopApplicationInput {
   city: string;
   /** Quartier de la liste officielle (S7.5-T07) ; vide ou « Autre quartier » : non précisé. */
   neighborhood?: string | null;
+  /** Repère et position GPS publics (S9-T21) ; absents : inchangés. */
+  landmark?: string | undefined;
+  position?: { lat: number; lng: number } | null | undefined;
   phone: string;
   description: string;
 }
@@ -47,6 +51,9 @@ export interface ShopApplicationInput {
 export interface ShopProfileInput {
   city: string;
   neighborhood?: string | null;
+  /** Repère et position GPS publics (S9-T21) ; absents : inchangés. */
+  landmark?: string | undefined;
+  position?: { lat: number; lng: number } | null | undefined;
   description: string;
 }
 
@@ -112,7 +119,7 @@ export class ShopService {
   ): Promise<Shop> {
     // Ville et quartier des listes officielles (S7.5-T07) : la demande est refusée sinon
     const place = resolveShopPlace(input.city, input.neighborhood);
-    const application = validateApplication({ ...input, ...place });
+    const checked = validateApplication({ ...input, ...place });
     const now = this.clock();
     return this.tx.run(async () => {
       await this.shops.lockOwner(accountId);
@@ -120,6 +127,8 @@ export class ShopService {
       if (existing && existing.status !== "rejected") {
         throw new VendorsError("BOUTIQUE_EXISTE", "vous avez déjà une boutique");
       }
+      // Repère et position absents de la demande : ceux de la demande refusée sont gardés (S9-T21)
+      const application = { ...checked, ...resolveSpot(input, existing ?? undefined) };
       if (await this.shops.isNameTaken(application.nameKey, existing?.id)) throw nameTaken();
       const slug = await this.freeSlug(application.slugBase, existing);
       const shop = existing
@@ -162,7 +171,11 @@ export class ShopService {
       // l'inverse : le statut n'est jamais réécrit à partir d'une lecture périmée)
       const shop = await this.shops.lockById(owned.id);
       if (!shop) throw notFound();
-      const next = updateProfile(shop, { ...place, description: input.description });
+      const next = updateProfile(shop, {
+        ...place,
+        ...resolveSpot(input, shop),
+        description: input.description,
+      });
       if (!(await this.shops.update(next, now))) throw nameTaken();
       if (next.status === "active" || next.status === "suspended") {
         await this.listing.syncSeller(next.id, sellerOf(next));
@@ -175,6 +188,13 @@ export class ShopService {
           city: next.city,
           ...(next.neighborhood ? { neighborhood: next.neighborhood } : {}),
           ...(next.city !== shop.city ? { previousCity: shop.city } : {}),
+          // Jamais les coordonnées elles-mêmes : le journal se garde plus longtemps que la boutique
+          spotChanged:
+            next.landmark !== shop.landmark ||
+            next.latitude !== shop.latitude ||
+            next.longitude !== shop.longitude
+              ? "oui"
+              : "non",
           descriptionChanged: next.description !== shop.description ? "oui" : "non",
         },
         context,
@@ -305,6 +325,9 @@ function sellerOf(shop: Shop): SellerProfile {
     slug: shop.slug,
     city: shop.city,
     neighborhood: shop.neighborhood,
+    landmark: shop.landmark,
+    latitude: shop.latitude,
+    longitude: shop.longitude,
     description: shop.description,
     official: shop.kind === "kemdia",
     active: shop.status === "active",

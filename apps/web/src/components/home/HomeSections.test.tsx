@@ -11,6 +11,8 @@ const shop = (slug: string, productCount: number): PublicShop => ({
   name: slug,
   city: "Libreville",
   neighborhood: null,
+  landmark: null,
+  position: null,
   description: "",
   official: false,
   since: "2026-12-25T00:00:00.000Z",

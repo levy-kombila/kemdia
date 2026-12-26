@@ -13,6 +13,11 @@ function common(shop: Shop) {
     slug: shop.slug,
     city: shop.city,
     neighborhood: shop.neighborhood,
+    landmark: shop.landmark,
+    position:
+      shop.latitude === null || shop.longitude === null
+        ? null
+        : { lat: shop.latitude, lng: shop.longitude },
     description: shop.description,
     status: shop.status,
     statusReason: shop.statusReason,

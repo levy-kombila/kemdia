@@ -568,7 +568,12 @@ export const SHOP_LIMITS = {
   descriptionMax: 500,
   reasonMin: 5,
   reasonMax: 300,
+  // Point de repère (S9-T21)
+  landmarkMin: 5,
+  landmarkMax: 200,
 } as const;
+/** Cadre du Gabon, un peu élargi (S9-T21) : une position en dehors est une erreur de saisie. */
+export const GABON_BOUNDS = { latMin: -4.2, latMax: 2.5, lngMin: 8.4, lngMax: 14.7 } as const;
 /** Logo et couverture d'une boutique (S9-T12, ADR-0075) : 5 Mo au plus, réencodés à ces tailles. */
 export const SHOP_IMAGE_KINDS = ["logo", "cover"] as const;
 export type ShopImageKind = (typeof SHOP_IMAGE_KINDS)[number];

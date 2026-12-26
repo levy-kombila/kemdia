@@ -31,6 +31,10 @@ export class VendorsPersonalData {
         status: true,
         statusReason: true,
         city: true,
+        neighborhood: true,
+        landmark: true,
+        latitude: true,
+        longitude: true,
         contactPhone: true,
         description: true,
         submittedAt: true,
@@ -91,7 +95,7 @@ export class VendorsPersonalData {
   }
 
   /**
-   * Boutique fermée gardée (elle figure dans des commandes passées) sans son téléphone de contact ; dossier de
+   * Boutique fermée gardée (elle figure dans des commandes passées) sans son téléphone de contact ni sa position (S9-T21) ; dossier de
    * vérification SUPPRIMÉ (pièces, nom légal, numéros chiffrés) : aucun versement ne dépend plus de lui.
    */
   async erase(accountId: string): Promise<void> {
@@ -106,6 +110,9 @@ export class VendorsPersonalData {
     await db.shopImage.deleteMany({ where: { shopId: shop.id } });
     await db.vendorNotice.deleteMany({ where: { shopId: shop.id } });
     await db.kycFile.deleteMany({ where: { shopId: shop.id } });
-    await db.shop.update({ where: { id: shop.id }, data: { contactPhone: null } });
+    await db.shop.update({
+      where: { id: shop.id },
+      data: { contactPhone: null, landmark: null, latitude: null, longitude: null },
+    });
   }
 }

@@ -1,3 +1,4 @@
+import { VendorsPersonalData } from "../src/modules/vendors/infrastructure/vendors-personal-data.js";
 import "reflect-metadata";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -353,6 +354,29 @@ describe("Boutiques (PostgreSQL, HTTP)", () => {
     expect(await prisma.shop.count({ where: { ownerAccountId: client.accountId } })).toBe(0);
   });
 
+  it("repère et position (S9-T21) : gardés après un refus, exportés, effacés avec le compte", async () => {
+    const spot = { landmark: "Face au marché", position: { lat: 0.3924, lng: 9.4536 } };
+    const shop = matches(ShopSchema, (await apply({ ...application(), ...spot }).expect(201)).body);
+    expect(shop).toMatchObject(spot);
+    await decide(shop.id, "reject", "Description à préciser").expect(200);
+    const again = matches(ShopSchema, (await apply(application()).expect(201)).body);
+    expect(again).toMatchObject(spot);
+
+    // Compte effacé seulement quand la boutique n'est plus en examen ni ouverte
+    await decide(shop.id, "reject", "Description à préciser").expect(200);
+    const personal = app.get(VendorsPersonalData);
+    const exported = JSON.stringify(await personal.export(client.accountId));
+    expect(exported).toContain("Face au marché");
+    expect(exported).toContain("0.3924");
+    await personal.erase(client.accountId);
+    expect(await prisma.shop.findUniqueOrThrow({ where: { id: shop.id } })).toMatchObject({
+      contactPhone: null,
+      landmark: null,
+      latitude: null,
+      longitude: null,
+    });
+  });
+
   it("S7.5-T07 : « Ma boutique », page publique et annuaire (quartier d'abord), sans téléphone", async () => {
     const patch = (body: object, token = client.token) =>
       request(app.getHttpServer())
@@ -402,6 +426,34 @@ describe("Boutiques (PostgreSQL, HTTP)", () => {
         .neighborhood,
     ).toBe("Glass");
     expect((await auditOf(shop.id)).map((e) => e.action)).toContain("shop.profile_updated");
+    // Repère et position GPS (S9-T21) : publics, arrondis, gardés s'ils sont absents, retirés s'ils sont vides
+    const base = {
+      city: "Libreville",
+      neighborhood: "Glass",
+      description: "Pagnes, robes et chemises cousus sur commande à Glass.",
+    };
+    const spotOf = async () => {
+      const res = await pub(`/api/v1/shops/${shop.slug}`).expect(200);
+      const { landmark, position } = matches(PublicShopSchema, res.body);
+      return { landmark, position };
+    };
+    expect(await spotOf()).toEqual({ landmark: null, position: null });
+    const spot = { landmark: "Face au marché", position: { lat: 0.39240123, lng: 9.4536 } };
+    await patch({ ...base, ...spot, landmark: "  Face  au marché " }).expect(200);
+    const saved = { landmark: "Face au marché", position: { lat: 0.3924, lng: 9.4536 } };
+    expect(await spotOf()).toEqual(saved);
+    await patch(base).expect(200);
+    expect(await spotOf()).toEqual(saved);
+    // Le journal dit que le lieu a changé, sans jamais noter les coordonnées
+    const trail = JSON.stringify(await auditOf(shop.id));
+    expect(trail).toContain("spotChanged");
+    expect(trail).not.toContain("0.3924");
+    // Hors du Gabon, moitié de position ou repère trop court : refusés
+    await patch({ ...base, position: { lat: 48.85, lng: 2.35 } }).expect(400);
+    await patch({ ...base, position: { lat: 0.39 } }).expect(400);
+    await patch({ ...base, landmark: "ici" }).expect(422);
+    await patch({ ...base, landmark: "", position: null }).expect(200);
+    expect(await spotOf()).toEqual({ landmark: null, position: null });
     // Ville hors liste, nom non modifiable, quartier hors liste
     await patch({ city: "Atlantis", description: "Pagnes, robes et chemises cousus." }).expect(422);
     await patch({

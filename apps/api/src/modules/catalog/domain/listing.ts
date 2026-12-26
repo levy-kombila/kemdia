@@ -19,6 +19,10 @@ export interface Seller {
 /** Copie publique complète d'une boutique, tenue par le module vendors (S7.5-T07) : page publique et annuaire. */
 export interface SellerProfile extends Seller {
   neighborhood: string | null;
+  /** Repère et position GPS publics (S9-T21). */
+  landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
   description: string;
   /** Boutique Kemdia (« Boutique officielle »). */
   official: boolean;

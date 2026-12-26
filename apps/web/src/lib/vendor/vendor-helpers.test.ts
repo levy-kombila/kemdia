@@ -24,6 +24,8 @@ describe("demande de boutique", () => {
         name: "Couture Nzé",
         city: "Oyem",
         neighborhood: "",
+        landmark: "",
+        position: "",
         phone: "+241077987654",
         description: "Robes et chemises cousues à la main.",
       },
@@ -196,7 +198,21 @@ describe("ville, quartier et « Ma boutique » (S7.5-T07)", () => {
       }),
     ).toEqual({
       ok: true,
-      value: { city: "Oyem", neighborhood: "", description: "Robes et chemises cousues." },
+      value: {
+        city: "Oyem",
+        neighborhood: "",
+        landmark: "",
+        position: "",
+        description: "Robes et chemises cousues.",
+      },
+    });
+    // Repère et position (S9-T21) : nettoyés, ou signalés sur leur champ
+    const spot = { city: "Oyem", description: "Robes et chemises cousues." };
+    expect(
+      checkShopProfile({ ...spot, landmark: "  Face au  marché ", position: "1.6, 11.58" }),
+    ).toMatchObject({ value: { landmark: "Face au marché", position: "1.60000, 11.58000" } });
+    expect(checkShopProfile({ ...spot, landmark: "ici", position: "48.85, 2.35" })).toMatchObject({
+      errors: { landmark: expect.any(String), position: expect.any(String) },
     });
     expect(checkShopProfile({ city: "Oyem", description: "Court" })).toMatchObject({
       ok: false,
