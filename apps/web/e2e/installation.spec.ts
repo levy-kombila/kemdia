@@ -28,3 +28,26 @@ test("« Installer l'application » : visible dans le pied de page, expliqué au
     "/infos/centre-aide#installer",
   );
 });
+
+test("« Installer l'application » : dans le menu du téléphone et la page Compte (S9-T25)", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/compte");
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Installer l'application" }),
+  ).toBeVisible();
+  if (!isMobile) return;
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const menu = page.getByRole("dialog", { name: "Menu des catégories" });
+  // Fermé au clavier : on revient sur le bouton « Menu »
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await menu.getByRole("link", { name: "Installer l'application" }).click();
+  // Sans fenêtre du navigateur : les explications s'ouvrent, et le menu se ferme
+  await expect(page).toHaveURL(/\/infos\/centre-aide#installer$/);
+  await expect(menu).toBeHidden();
+});

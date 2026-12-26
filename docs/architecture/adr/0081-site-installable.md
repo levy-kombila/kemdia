@@ -32,3 +32,7 @@ l'argent et du travail. Les navigateurs savent poser un site sur l'écran d'accu
 - **Fenêtre d'installation à l'arrivée** : gênante pour un premier visiteur.
 - **Notifications du téléphone** : demandent un service worker et l'accord du client ; tâche à part.
 - **Applications des magasins** : payantes ; à revoir quand il y aura des recettes.
+
+## Complément
+
+S9-T25 ([ADR-0088](0088-lien-installation-visible.md)) : le lien est aussi dans le menu du téléphone et la page « Compte ».

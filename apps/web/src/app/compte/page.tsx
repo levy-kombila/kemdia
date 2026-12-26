@@ -5,6 +5,7 @@ import { AvatarEditor } from "@/components/account/AvatarEditor";
 import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 import { PrivacySection } from "@/components/account/PrivacySection";
 import { RoleList } from "@/components/account/RoleList";
+import { InstallAppLink } from "@/components/layout/InstallAppLink";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { FormAlert } from "@/components/ui/Field";
 import { logoutAction, logoutAllAction } from "@/lib/auth/actions";
@@ -52,6 +53,13 @@ function Features() {
           </li>
         );
       })}
+      {/* S9-T25 ; cachée dans l'application déjà installée */}
+      <li className="[@media(display-mode:standalone)]:hidden">
+        <InstallAppLink
+          className="bg-ink-50 hover:bg-brand-50 flex items-center gap-2 rounded-xl p-3 text-sm font-medium"
+          iconClassName="text-brand-600 size-5"
+        />
+      </li>
     </ul>
   );
 }
