@@ -53,17 +53,17 @@ runs:
         hash=$(docker run --rm caddy:2-alpine caddy hash-password --plaintext "ci-$RANDOM-$RANDOM")
         printf 'ACME_EMAIL=ci@example.com\nPROD_DOMAIN=localhost\nSTAGING_DOMAIN=staging.localhost\nSTAGING_USER=ci\nSTAGING_PASSWORD_HASH=%s\n' \
           "${hash//\$/\$\$}" | sudo tee /opt/kemdia/proxy/.env >/dev/null
-        # Le port 443 de la machine GitHub est parfois encore pris au démarrage (S9-T23) : on dit par qui, puis on réessaie
+        # Certaines machines GitHub ont leur propre programme sur 127.0.0.2:443 (outbound-proxy) : Caddy ne peut pas y
+        # prendre toutes les adresses. ICI seulement, il écoute sur 127.0.0.1, comme tous nos tests (S9-T27, ADR-0089)
+        printf '%s\n' 'services:' '  caddy:' \
+          '    ports: !override ["127.0.0.1:80:80", "127.0.0.1:443:443", "127.0.0.1:443:443/udp"]' \
+          | sudo tee /opt/kemdia/proxy/compose.override.yml >/dev/null
         cd /opt/kemdia/proxy
-        for essai in 1 2 3 4 5 6; do
-          if sudo docker compose up -d; then exit 0; fi
-          echo "::warning::Caddy n'a pas démarré (essai $essai sur 6), ports 80 et 443 occupés par :"
+        sudo docker compose up -d || {
+          echo "::error::Caddy n'a pas démarré ; ports 80 et 443 occupés par :"
           sudo ss -tunap '( sport = :80 or sport = :443 )' || true
-          sudo docker compose down || true
-          sleep 10
-        done
-        echo "::error::Caddy n'a pas démarré après 6 essais"
-        exit 1
+          exit 1
+        }
 
     - name: Déployer avec le vrai deploy.sh (migrations, puis bascule)
       shell: bash
