@@ -4,9 +4,14 @@ import { APP_CONFIG } from "../../config/config.module.js";
 import type { AppConfig } from "../../config/env.js";
 import { createMailTransport } from "../../mail/mail-transport.factory.js";
 import { AuditModule } from "../audit/index.js";
-import { CatalogModule, VendorCatalog, VisibleOffers } from "../catalog/index.js";
+import {
+  CatalogModule,
+  CatalogShopRemoval,
+  VendorCatalog,
+  VisibleOffers,
+} from "../catalog/index.js";
 import { IdentityModule } from "../identity/index.js";
-import { OrdersModule } from "../orders/index.js";
+import { OrdersModule, OrdersPurchases } from "../orders/index.js";
 import { ReviewsListingMerge, ReviewsModule } from "../reviews/index.js";
 import { Logger } from "@nestjs/common";
 import { KycService } from "./application/kyc.service.js";
@@ -22,7 +27,9 @@ import {
   LISTING_REVIEWS,
   SHOP_IMAGE_PROCESSOR,
   SHOP_IMAGE_REPOSITORY,
+  SHOP_CATALOG,
   SHOP_LISTING,
+  SHOP_ORDERS,
   SHOP_REPOSITORY,
   FOLLOW_MAILER,
   FOLLOW_REPOSITORY,
@@ -55,10 +62,14 @@ import { VendorOrderController } from "./interface/vendor-order.controller.js";
 import { ProductModerationService } from "./application/product-moderation.service.js";
 import { ListingAdminService } from "./application/listing-admin.service.js";
 import { VendorProductService } from "./application/vendor-product.service.js";
+import { ShopClosureService } from "./application/shop-closure.service.js";
 import { ShopService } from "./application/shop.service.js";
 import { PrismaShopRepository } from "./infrastructure/prisma-shop.repository.js";
 import { VendorsTransactionRunner } from "./infrastructure/vendors-transaction.js";
-import { AdminShopController } from "./interface/admin-shop.controller.js";
+import {
+  AdminShopClosureController,
+  AdminShopController,
+} from "./interface/admin-shop.controller.js";
 import { ModerationController } from "./interface/moderation.controller.js";
 import {
   ListingAdminController,
@@ -97,6 +108,7 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     CatalogImportController,
     ShopController,
     AdminShopController,
+    AdminShopClosureController,
     // Logo et couverture (S9-T12, ADR-0075)
     VendorShopImageController,
     AdminShopImageController,
@@ -120,6 +132,10 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
     VendorsPersonalData,
     ShopService,
+    // Fermeture définitive (S9-T20, ADR-0083)
+    ShopClosureService,
+    { provide: SHOP_CATALOG, useExisting: CatalogShopRemoval },
+    { provide: SHOP_ORDERS, useExisting: OrdersPurchases },
     ShopImageService,
     { provide: SHOP_IMAGE_REPOSITORY, useClass: PrismaShopImageRepository },
     { provide: SHOP_IMAGE_PROCESSOR, useClass: SharpShopImageProcessor },

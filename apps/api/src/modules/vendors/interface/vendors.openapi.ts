@@ -202,6 +202,29 @@ export const vendorsPaths = {
     "suspendShop",
     true,
   ),
+  "/api/v1/admin/shops/{shopId}/delete": {
+    post: {
+      tags: ["Boutiques"],
+      summary: "Supprimer définitivement une boutique suspendue ou refusée",
+      description: `**Administrateur** seulement. ${ADMIN_RULES}\n\nIrréversible : boutique, dossier de vérification, offres, photos et abonnés effacés (S9-T20). Une fiche vendue aussi par une autre boutique reste en ligne avec ses photos. 5 par minute.`,
+      operationId: "deleteShop",
+      security: bearer,
+      parameters: [shopIdParam],
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: ref("ShopDeletionRequest") } },
+      },
+      responses: {
+        "200": json("ShopDeletion", "Ce qui a été supprimé"),
+        "400": problem("Corps ou identifiant invalide"),
+        ...decisionErrors,
+        "409": problem(
+          "`STATUT_BOUTIQUE_INCOMPATIBLE` (à suspendre d'abord, ou boutique Kemdia), `BOUTIQUE_A_GARDER` (des commandes la concernent) ou `BOUTIQUE_OCCUPEE`",
+        ),
+        "422": problem("`NOM_DE_CONFIRMATION_FAUX` : le nom retapé n'est pas celui de la boutique"),
+      },
+    },
+  },
 };
 
 const shopImageKindParam = {

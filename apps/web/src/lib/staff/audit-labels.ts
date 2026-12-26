@@ -28,6 +28,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   "shop.approved": "Boutique validée",
   "shop.rejected": "Boutique refusée",
   "shop.suspended": "Boutique suspendue",
+  "shop.deleted": "Boutique supprimée définitivement",
   "shop.profile_updated": "Boutique modifiée par le vendeur",
   "shop.image_changed": "Logo ou couverture d'une boutique",
   "review.published": "Avis publié",

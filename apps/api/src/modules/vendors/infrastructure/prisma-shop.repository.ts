@@ -157,6 +157,18 @@ export class PrismaShopRepository implements ShopRepository {
     }
   }
 
+  async delete(shopId: string): Promise<void> {
+    const db = this.tx.db;
+    const where = { shopId };
+    await db.kycDocument.deleteMany({ where });
+    await db.kycFile.deleteMany({ where });
+    await db.shopImage.deleteMany({ where });
+    await db.vendorNotice.deleteMany({ where });
+    await db.shopNews.deleteMany({ where });
+    await db.shopFollow.deleteMany({ where });
+    await db.shop.delete({ where: { id: shopId } });
+  }
+
   async list(query: {
     status?: ShopStatus | undefined;
     limit: number;

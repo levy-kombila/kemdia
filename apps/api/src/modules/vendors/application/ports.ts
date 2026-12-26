@@ -48,6 +48,11 @@ export interface ShopRepository {
   insert(shop: Shop, now: Date): Promise<boolean>;
   /** `false` : un nom ou une adresse déjà pris entre-temps (index unique). */
   update(shop: Shop, now: Date): Promise<boolean>;
+  /**
+   * Efface la boutique et tout ce que le module garde d'elle (S9-T20) : dossier de vérification et pièces, logo et
+   * couverture, avis en attente, nouveautés, abonnements des clients.
+   */
+  delete(shopId: string): Promise<void>;
   list(query: {
     status?: ShopStatus | undefined;
     limit: number;
@@ -77,6 +82,18 @@ export interface ShopListing {
   syncSeller(shopId: string, seller: SellerProfile): Promise<void>;
   /** Versions publiques du logo ou de la couverture (S9-T12) ; `null` : aucune. */
   setSellerImage(shopId: string, kind: ShopImageKind, version: string | null): Promise<void>;
+}
+
+/** Fermeture définitive (S9-T20) : offres, fiches et photos d'une boutique, dans le catalogue. */
+export const SHOP_CATALOG = Symbol("SHOP_CATALOG");
+export interface ShopCatalog {
+  deleteShop(shopId: string): Promise<{ products: number; sharedListings: number }>;
+}
+
+/** Commandes passées d'une boutique (S9-T20) : gardées pour la comptabilité, elles empêchent de la supprimer. */
+export const SHOP_ORDERS = Symbol("SHOP_ORDERS");
+export interface ShopOrders {
+  existForShop(shopId: string): Promise<boolean>;
 }
 
 /** Transaction de la base, partagée avec le module identity (rôle) et le journal d'audit. */

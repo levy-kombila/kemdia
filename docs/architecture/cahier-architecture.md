@@ -62,6 +62,7 @@
 | **4.51** | 2026-12-26 | S9     | Suivre une boutique et e-mail des nouveautés (ADR-0080) : §3.54 (nouvelle), tables `followers`, `shop_follows`, `shop_news`, contrat 2.13.0                                                                                                                                                                                                                                   |
 | **4.52** | 2026-12-26 | S9     | Site installable sur le téléphone (ADR-0081) : §3.55 (nouvelle)                                                                                                                                                                                                                                                                                                               |
 | **4.53** | 2026-12-26 | S9     | Fortes remises signalées à l'équipe, ventes flash sans produit épuisé (ADR-0082) : §3.56 (nouvelle), contrat 2.14.0                                                                                                                                                                                                                                                           |
+| **4.54** | 2026-12-26 | S9     | Fermeture définitive d'une boutique (ADR-0083) : §3.57 (nouvelle), contrat 2.15.0                                                                                                                                                                                                                                                                                             |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1486,6 +1487,13 @@ pied de page. Pas de service worker : rien n'est gardé dans le téléphone.
 Décision : [ADR-0082](adr/0082-fortes-remises-ventes-flash.md). `GET /moderation/products?status=published&discount=strong` :
 produits en ligne dont une variante en vente a une remise de 70 % ou plus (`isStrongDiscount` du contrat, même calcul en SQL),
 triés par date de création. Rien n'est bloqué. Accueil : `getDeals` demande seulement des produits en stock.
+
+### 3.57 Fermer définitivement une boutique (S9-T20)
+
+Décision : [ADR-0083](adr/0083-fermeture-definitive-boutique.md). `POST /admin/shops/{shopId}/delete` (administrateur, nom
+retapé) : `ShopClosureService` (module `vendors`) efface la boutique dans une transaction, avec `CatalogShopRemoval` (offres,
+fiches, photos) et `OrdersPurchases.existForShop` (refus si une commande la concerne). Fiche partagée : gardée, ses photos portées par
+un produit archivé sans boutique (`shop_id = id`), qui n'est jamais une offre.
 
 ## 4. Choix technologiques
 

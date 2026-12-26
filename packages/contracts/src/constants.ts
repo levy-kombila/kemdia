@@ -241,6 +241,8 @@ export const AUDIT_ACTIONS = [
   "shop.approved",
   "shop.rejected",
   "shop.suspended",
+  // Fermeture définitive (S9-T20)
+  "shop.deleted",
   // « Ma boutique » : ville, quartier, description (S7.5-T07)
   "shop.profile_updated",
   // Logo et couverture (S9-T12)
@@ -709,6 +711,9 @@ export const VENDOR_ERROR_CODES = [
   "BOUTIQUE_INTROUVABLE",
   "STATUT_BOUTIQUE_INCOMPATIBLE",
   "BOUTIQUE_SUR_SOI_INTERDITE",
+  // Fermeture définitive (S9-T20)
+  "NOM_DE_CONFIRMATION_FAUX",
+  "BOUTIQUE_A_GARDER",
   "PROPRIETAIRE_INACTIF",
   // Une autre opération verrouille la boutique : réessayer dans un instant
   "BOUTIQUE_OCCUPEE",

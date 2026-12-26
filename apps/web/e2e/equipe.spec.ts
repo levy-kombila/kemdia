@@ -158,7 +158,27 @@ test.describe("espace de l'équipe : parcours complet", () => {
     await expect(page.getByRole("status")).toContainText("Boutique validée");
     // Une boutique active ne se valide pas deux fois : seule la suspension reste proposée
     await expect(page.getByRole("button", { name: "Valider la boutique" })).toHaveCount(0);
+
+    // --- Fermeture définitive (S9-T20) : proposée après une suspension seulement, avec le nom exact ---
     await expect(page.getByText("Suspendre la boutique…")).toBeVisible();
+    await expect(page.getByText("Supprimer définitivement…")).toHaveCount(0);
+    await page.getByText("Suspendre la boutique…").click();
+    await page.getByLabel("Motif de la suspension").fill("Fermeture demandée par le vendeur");
+    await page.getByRole("button", { name: "Suspendre la boutique", exact: true }).click();
+    await expect(page).toHaveURL(/\?ok=boutique-suspendue$/);
+    const confirmDeletion = async (name: string) => {
+      await page.getByText("Supprimer définitivement…").click();
+      await page.getByLabel(/Pour confirmer, tapez le nom de la boutique/).fill(name);
+      await expectAccessible(page);
+      await page.getByRole("button", { name: "Supprimer définitivement", exact: true }).click();
+    };
+    await confirmDeletion("Boutique E2E");
+    await expect(page).toHaveURL(/\?erreur=NOM_DE_CONFIRMATION_FAUX$/);
+    await expect(page.getByText(/Rien n'a été supprimé/)).toBeVisible();
+    await confirmDeletion("Boutique en attente E2E");
+    await expect(page).toHaveURL(/\/equipe\/boutiques\?ok=boutique-supprimee$/);
+    await expect(page.getByRole("status")).toContainText("supprimée définitivement");
+    await expect(page.getByRole("link", { name: /Boutique en attente E2E/ })).toHaveCount(0);
 
     // Le produit validé est en ligne, avec sa photo publique
     await page.goto("/produit/sac-raphia-moderation-e2e");

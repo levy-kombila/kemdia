@@ -11,6 +11,10 @@ export type VendorsErrorCode =
   | "STATUT_BOUTIQUE_INCOMPATIBLE"
   /** Un administrateur ne décide jamais pour sa propre boutique. */
   | "BOUTIQUE_SUR_SOI_INTERDITE"
+  /** Fermeture définitive (S9-T20) : le nom retapé n'est pas celui de la boutique. */
+  | "NOM_DE_CONFIRMATION_FAUX"
+  /** Fermeture définitive : la boutique figure dans des commandes, à garder. */
+  | "BOUTIQUE_A_GARDER"
   /** Le compte du vendeur est fermé ou n'existe plus : la boutique ne peut pas être validée. */
   | "PROPRIETAIRE_INACTIF"
   /** Une autre opération verrouille la boutique ou la demande : réessayer dans un instant. */

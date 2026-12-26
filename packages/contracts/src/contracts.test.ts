@@ -271,6 +271,8 @@ describe("schémas", () => {
       "Shop",
       "ShopApplicationRequest",
       "ShopDecisionReason",
+      "ShopDeletion",
+      "ShopDeletionRequest",
       "ShopFollowerCount",
       "ShopFollowStatus",
       "ShopImageDecision",

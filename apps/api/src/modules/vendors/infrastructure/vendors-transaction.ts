@@ -17,6 +17,8 @@ function isBusy(error: unknown): boolean {
     ?.meta;
   return (
     meta?.driverAdapterError?.cause?.originalCode === "55P03" ||
+    // Interblocage : PostgreSQL a annulé cette transaction, rien n'est écrit (S9-T20)
+    meta?.driverAdapterError?.cause?.originalCode === "40P01" ||
     code === "P2028" ||
     code === "P2024"
   );

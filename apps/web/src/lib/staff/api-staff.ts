@@ -7,6 +7,8 @@ import {
   SHOP_IMAGE_LIMITS,
   type PendingShopImageList,
   type ShopImageDecision,
+  ShopDeletionSchema,
+  type ShopDeletion,
   type ShopImageKind,
   AdminBannerListSchema,
   AdminBannerSchema,
@@ -410,6 +412,18 @@ export function createStaffApi(options: StaffApiOptions) {
         AdminShopSchema,
         decision === "approve" ? undefined : { reason: reason ?? "" },
       );
+    },
+
+    /** Fermeture définitive (S9-T20), administrateurs : `name` est le nom retapé. */
+    deleteShop: (
+      token: string,
+      shopId: string,
+      name: string,
+    ): Promise<StaffResult<ShopDeletion>> => {
+      const shop = id(shopId);
+      return shop
+        ? call("POST", `/admin/shops/${shop}/delete`, token, ShopDeletionSchema, { name })
+        : Promise.resolve(notFound("BOUTIQUE_INTROUVABLE"));
     },
 
     // --- Fiches communes (S7.5-T02, S7.5-T03 ; modérateurs et administrateurs) ---

@@ -106,6 +106,10 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
   BOUTIQUE_INTROUVABLE: "Cette boutique n'existe pas (ou plus).",
   STATUT_BOUTIQUE_INCOMPATIBLE:
     "Cette décision n'est plus possible : la boutique a changé de statut entre-temps. La page a été rechargée.",
+  NOM_DE_CONFIRMATION_FAUX:
+    "Rien n'a été supprimé : le nom saisi n'est pas exactement celui de la boutique.",
+  BOUTIQUE_A_GARDER:
+    "Rien n'a été supprimé : cette boutique figure dans des commandes, à garder pour la comptabilité. Laissez-la suspendue : ses produits restent cachés.",
   BOUTIQUE_SUR_SOI_INTERDITE: "Vous ne pouvez pas décider pour votre propre boutique.",
   PROPRIETAIRE_INACTIF:
     "Le compte du vendeur n'est pas actif : la boutique ne peut pas être validée.",
@@ -213,6 +217,8 @@ export const STAFF_NOTICES = {
   "boutique-refusee": "Demande refusée : le vendeur voit votre motif et peut redemander.",
   "boutique-suspendue":
     "Boutique suspendue : ses produits sont cachés et le rôle vendeur est retiré.",
+  "boutique-supprimee":
+    "Boutique supprimée définitivement. Ses pages peuvent rester visibles quelques minutes.",
   "image-boutique-validee": "Image validée : elle apparaît sur le site en quelques minutes.",
   "image-boutique-refusee": "Image refusée : le vendeur voit votre motif.",
   "produit-valide": "Produit validé : il est maintenant visible sur le site.",

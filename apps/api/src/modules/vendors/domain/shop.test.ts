@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertDeletable,
   cleanLine,
   cleanText,
   decide,
@@ -238,5 +239,36 @@ describe("Décisions de l'administration (S6-T01)", () => {
   it("vérifie la longueur du motif", () => {
     expect(code(() => validateReason("  non "))).toBe("BOUTIQUE_INVALIDE");
     expect(code(() => validateReason("x".repeat(301)))).toBe("BOUTIQUE_INVALIDE");
+  });
+});
+
+describe("Fermeture définitive (S9-T20)", () => {
+  const by = (confirmName: string, adminId = ADMIN) => ({ adminId, confirmName });
+  const closed = (status: Shop["status"]): Shop => ({ ...pending(), status });
+
+  it("suspendue ou refusée, nom exact aux espaces près", () => {
+    for (const status of ["suspended", "rejected"] as const) {
+      const run = () => assertDeletable(closed(status), by("  Chez   Ali Électronique "));
+      expect(run).not.toThrow();
+    }
+  });
+
+  it("active, en attente, Kemdia, sa propre boutique, nom faux ou vide : refusée", () => {
+    const name = "Chez Ali Électronique";
+    for (const status of ["active", "pending"] as const) {
+      expect(code(() => assertDeletable(closed(status), by(name)))).toBe(
+        "STATUT_BOUTIQUE_INCOMPATIBLE",
+      );
+    }
+    const shop = closed("suspended");
+    expect(code(() => assertDeletable({ ...shop, kind: "kemdia" }, by(name)))).toBe(
+      "STATUT_BOUTIQUE_INCOMPATIBLE",
+    );
+    expect(code(() => assertDeletable(shop, by(name, OWNER.toUpperCase())))).toBe(
+      "BOUTIQUE_SUR_SOI_INTERDITE",
+    );
+    for (const wrong of ["", "chez ali électronique", "Chez Ali"]) {
+      expect(code(() => assertDeletable(shop, by(wrong)))).toBe("NOM_DE_CONFIRMATION_FAUX");
+    }
   });
 });

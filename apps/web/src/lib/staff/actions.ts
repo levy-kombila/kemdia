@@ -180,6 +180,21 @@ export async function decideShopAction(form: FormData): Promise<never> {
   redirect(`${page}?ok=${SHOP_NOTICES[decision]}`);
 }
 
+/** Supprimer définitivement une boutique (S9-T20, administrateurs) : le nom retapé est vérifié par l'API. */
+export async function deleteShopAction(form: FormData): Promise<never> {
+  const shopId = field(form, "shopId", 36);
+  if (!shopId || !UUID.test(shopId)) redirect("/equipe/boutiques");
+  const page = `/equipe/boutiques/${shopId.toLowerCase()}`;
+  const token = await sessionToken();
+  if (!token) redirect(`/connexion?retour=${encodeURIComponent(page)}`);
+  const name = field(form, "name", SHOP_LIMITS.nameMax * 2);
+  if (!name) redirect(`${page}?erreur=NOM_DE_CONFIRMATION_FAUX`);
+  const result = await staffApi().deleteShop(token, shopId, name);
+  if (!result.ok) return afterFailure(token, result, page);
+  const notice: StaffNotice = "boutique-supprimee";
+  redirect(`/equipe/boutiques?ok=${notice}`);
+}
+
 /** Valider ou refuser le logo ou la couverture VUS (`version`) d'une boutique (S9-T12). */
 export async function decideShopImageAction(form: FormData): Promise<never> {
   const page = "/equipe/boutiques";

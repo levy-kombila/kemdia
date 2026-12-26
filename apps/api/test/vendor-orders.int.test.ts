@@ -460,6 +460,25 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
     });
   });
 
+  it("boutique avec une commande, même annulée : jamais supprimée, et rien n'est effacé (S9-T20)", async () => {
+    const vendor = await openVendor();
+    const order = await placeOrder([vendor.variantId]);
+    await refuse(vendor, order.reference).expect(200);
+    const { name } = await prisma.shop.findUniqueOrThrow({ where: { id: vendor.shopId } });
+    await call("post", `/api/v1/admin/shops/${vendor.shopId}/suspend`, admin.token)
+      .send({ reason: "Le vendeur s'en va" })
+      .expect(200);
+    const res = await call("post", `/api/v1/admin/shops/${vendor.shopId}/delete`, admin.token).send(
+      { name },
+    );
+    expect(res.status).toBe(409);
+    expect(codeOf(res.body)).toBe("BOUTIQUE_A_GARDER");
+    // Transaction annulée : produits, copie publique et boutique toujours là
+    expect(await stockOf(vendor.variantId)).toBe(10);
+    expect(await prisma.seller.count({ where: { shopId: vendor.shopId } })).toBe(1);
+    expect(await prisma.shop.count({ where: { id: vendor.shopId } })).toBe(1);
+  });
+
   it("liste : filtres et pages, de la plus récente à la plus ancienne", async () => {
     const vendor = await openVendor(5_000);
     const orders: Order[] = [];

@@ -330,34 +330,35 @@ Choix du 2026-12-24 (S9-T04) : versions corrigées imposées avec **`^`**, jamai
 Choix du 2026-12-24 (S9-T05) : ventes **fermées par défaut** en production ; base Neon neuve ; livraison grisée tant que
 le client n'a pas décidé.
 
-| ID     | Tâche                                                                                                                                                             | Statut                   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| S9-T01 | Double authentification : « Afficher le QR code » sans mot de passe ne faisait rien ; message et aide ajoutés — ADR-0065 — Choix du 2026-10-28                    | ✅                       |
-| S9-T02 | Vignette (première photo) dans les listes Fiches produits et Avis clients de l'équipe ; contrat 2.9.0 — ADR-0066 — Choix du 2026-10-28                            | ✅                       |
-| S9-T03 | Espace de l'équipe et des vendeurs au niveau des back-offices de référence (Seller Central, Jumia Vendor Center) : mise en page dédiée, tableaux, indicateurs     | ⏳ recommandé            |
-| S9-T04 | Correctifs de sécurité des sous-dépendances de Prisma (`cross-spawn`, `effect`, `mysql2`) : audit et scan Trivy bloquaient la CI — ADR-0067 — Choix du 2026-12-24 | ✅                       |
-| S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                       |
-| S9-T06 | « Devenir vendeur » visible sur tous les écrans (remarque du client) — ADR-0069 — Choix du 2026-12-25                                                             | ✅                       |
-| S9-T07 | Publicités de l'accueil gérées par l'équipe : images, événements, dates (demande du client) — ADR-0070 — Choix du 2026-12-25                                      | ✅                       |
-| S9-T08 | `next` 16.4.6 (7 failles moyennes corrigées), `vite`, `undici`, `parse5`, `semver` à jour — ADR-0074 — Choix du 2026-12-25                                        | ✅                       |
-| S9-T09 | Publicités : nouveaux essais et saisie gardée quand le site redémarre (erreurs vues en production) — ADR-0071 — Choix du 2026-12-25                               | ✅                       |
-| S9-T10 | Publicités : adresse acceptée par les bloqueurs de publicité, bannière pleine largeur, dessins par événement — ADR-0072 — Choix du 2026-12-25                     | ✅                       |
-| S9-T11 | Boutiques dans le menu et sur l'accueil ; lien, WhatsApp et QR code pour le vendeur ; aperçus avec les vraies photos — ADR-0073 — Choix du 2026-12-25             | ✅                       |
-| S9-T12 | Logo et photo de couverture des boutiques, validés par l'équipe ; contrat 2.12.0 — ADR-0075 — Choix du 2026-12-25                                                 | ✅                       |
-| S9-T13 | Une seule file et une limite commune pour toutes les images de l'API ; contrat 2.12.1 — ADR-0076 — Choix du 2026-12-25                                            | ✅                       |
-| S9-T14 | Publicités : l'image remplit le cadre sur téléphone aussi (16:5 partout) — ADR-0077 — Choix du 2026-12-26                                                         | ✅                       |
-| S9-T15 | E-mails aux vendeurs : demande reçue, boutique, produits, vérification et images validés ou refusés — ADR-0078 — Choix du 2026-12-26                              | ✅                       |
-| S9-T16 | Google : icône Kemdia, nom et logo du site, descriptions propres ; centre d'aide rempli — ADR-0079 — Choix du 2026-12-26                                          | ✅                       |
-| S9-T17 | Suivre une boutique ; e-mail des nouveautés, un par semaine au plus ; contrat 2.13.0 — ADR-0080 — Choix du 2026-12-26                                             | ✅                       |
-| S9-T18 | Site installable : icône Kemdia sur l'écran d'accueil, lien dans le pied de page, explications — ADR-0081 — Choix du 2026-12-26                                   | ✅                       |
-| S9-T19 | Fortes remises (70 % ou plus) signalées à l'équipe ; ventes flash sans produit épuisé ; contrat 2.14.0 — ADR-0082 — Choix du 2026-12-26                           | ✅                       |
-| S9-T20 | Fermer définitivement une boutique (administrateur) : produits, photos et abonnés retirés                                                                         | ⏳ prochaine             |
-| S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client    |
-| S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur |
-| S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client  |
-| S9-??  | Transporteur (n° 5), commission des vendeurs (n° 3), règles du paiement à la livraison (n° 1)                                                                     | ⏳ en attente du client  |
-| S9-??  | Vrai catalogue et photos HD, comptes de l'équipe, vendeurs partenaires                                                                                            | ⏳ en attente du client  |
-| S9-??  | Mobile Money réel (Airtel Money, Moov Money) : contrat avec les opérateurs ou un agrégateur (n° 7)                                                                | ⏳ en attente du client  |
+| ID     | Tâche                                                                                                                                                             | Statut                                               |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| S9-T01 | Double authentification : « Afficher le QR code » sans mot de passe ne faisait rien ; message et aide ajoutés — ADR-0065 — Choix du 2026-10-28                    | ✅                                                   |
+| S9-T02 | Vignette (première photo) dans les listes Fiches produits et Avis clients de l'équipe ; contrat 2.9.0 — ADR-0066 — Choix du 2026-10-28                            | ✅                                                   |
+| S9-T03 | Espace de l'équipe et des vendeurs au niveau des back-offices de référence (Seller Central, Jumia Vendor Center) : mise en page dédiée, tableaux, indicateurs     | ⏳ recommandé                                        |
+| S9-T04 | Correctifs de sécurité des sous-dépendances de Prisma (`cross-spawn`, `effect`, `mysql2`) : audit et scan Trivy bloquaient la CI — ADR-0067 — Choix du 2026-12-24 | ✅                                                   |
+| S9-T05 | Production en vitrine sur Render : vrais produits visibles, commande et livraison grisées, ouverture à Google ; contrat 2.10.0 — ADR-0068 — Choix du 2026-12-24   | ✅                                                   |
+| S9-T06 | « Devenir vendeur » visible sur tous les écrans (remarque du client) — ADR-0069 — Choix du 2026-12-25                                                             | ✅                                                   |
+| S9-T07 | Publicités de l'accueil gérées par l'équipe : images, événements, dates (demande du client) — ADR-0070 — Choix du 2026-12-25                                      | ✅                                                   |
+| S9-T08 | `next` 16.4.6 (7 failles moyennes corrigées), `vite`, `undici`, `parse5`, `semver` à jour — ADR-0074 — Choix du 2026-12-25                                        | ✅                                                   |
+| S9-T09 | Publicités : nouveaux essais et saisie gardée quand le site redémarre (erreurs vues en production) — ADR-0071 — Choix du 2026-12-25                               | ✅                                                   |
+| S9-T10 | Publicités : adresse acceptée par les bloqueurs de publicité, bannière pleine largeur, dessins par événement — ADR-0072 — Choix du 2026-12-25                     | ✅                                                   |
+| S9-T11 | Boutiques dans le menu et sur l'accueil ; lien, WhatsApp et QR code pour le vendeur ; aperçus avec les vraies photos — ADR-0073 — Choix du 2026-12-25             | ✅                                                   |
+| S9-T12 | Logo et photo de couverture des boutiques, validés par l'équipe ; contrat 2.12.0 — ADR-0075 — Choix du 2026-12-25                                                 | ✅                                                   |
+| S9-T13 | Une seule file et une limite commune pour toutes les images de l'API ; contrat 2.12.1 — ADR-0076 — Choix du 2026-12-25                                            | ✅                                                   |
+| S9-T14 | Publicités : l'image remplit le cadre sur téléphone aussi (16:5 partout) — ADR-0077 — Choix du 2026-12-26                                                         | ✅                                                   |
+| S9-T15 | E-mails aux vendeurs : demande reçue, boutique, produits, vérification et images validés ou refusés — ADR-0078 — Choix du 2026-12-26                              | ✅                                                   |
+| S9-T16 | Google : icône Kemdia, nom et logo du site, descriptions propres ; centre d'aide rempli — ADR-0079 — Choix du 2026-12-26                                          | ✅                                                   |
+| S9-T17 | Suivre une boutique ; e-mail des nouveautés, un par semaine au plus ; contrat 2.13.0 — ADR-0080 — Choix du 2026-12-26                                             | ✅                                                   |
+| S9-T18 | Site installable : icône Kemdia sur l'écran d'accueil, lien dans le pied de page, explications — ADR-0081 — Choix du 2026-12-26                                   | ✅                                                   |
+| S9-T19 | Fortes remises (70 % ou plus) signalées à l'équipe ; ventes flash sans produit épuisé ; contrat 2.14.0 — ADR-0082 — Choix du 2026-12-26                           | ✅                                                   |
+| S9-T20 | Fermer définitivement une boutique suspendue (administrateur, nom retapé) ; contrat 2.15.0 — ADR-0083 — Choix du 2026-12-26                                       | ✅                                                   |
+| S9-T21 | Boutique officielle Kemdia : cachée de la liste tant qu'elle est vide ; écran pour lui ajouter des produits si Kemdia vend lui-même                               | ⏳ prochaine ; vente par Kemdia en attente du client |
+| S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                | ⏳ décision du client                                |
+| S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                       | à faire avant le serveur                             |
+| S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                        | ⏳ en attente du client                              |
+| S9-??  | Transporteur (n° 5), commission des vendeurs (n° 3), règles du paiement à la livraison (n° 1)                                                                     | ⏳ en attente du client                              |
+| S9-??  | Vrai catalogue et photos HD, comptes de l'équipe, vendeurs partenaires                                                                                            | ⏳ en attente du client                              |
+| S9-??  | Mobile Money réel (Airtel Money, Moov Money) : contrat avec les opérateurs ou un agrégateur (n° 7)                                                                | ⏳ en attente du client                              |
 
 ## S5 à S8 — grandes lignes
 

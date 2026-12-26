@@ -350,6 +350,34 @@ export function decide(
   };
 }
 
+/**
+ * Fermeture définitive (S9-T20, ADR-0083) : en deux temps. La boutique est d'abord suspendue (ses produits sont cachés, le
+ * vendeur est prévenu avec le motif) ou refusée ; ensuite seulement elle se supprime, son nom retapé à l'identique.
+ */
+export function assertDeletable(shop: Shop, by: { adminId: string; confirmName: string }): void {
+  if (shop.kind === "kemdia") {
+    throw new VendorsError("STATUT_BOUTIQUE_INCOMPATIBLE", "la boutique Kemdia ne se supprime pas");
+  }
+  if (shop.ownerAccountId?.toLowerCase() === by.adminId.toLowerCase()) {
+    throw new VendorsError(
+      "BOUTIQUE_SUR_SOI_INTERDITE",
+      "vous ne pouvez pas décider pour votre propre boutique",
+    );
+  }
+  if (shop.status !== "suspended" && shop.status !== "rejected") {
+    throw new VendorsError(
+      "STATUT_BOUTIQUE_INCOMPATIBLE",
+      `suspendez d'abord la boutique : elle est « ${STATUS_LABELS[shop.status]} »`,
+    );
+  }
+  if (cleanLine(by.confirmName) !== shop.name) {
+    throw new VendorsError(
+      "NOM_DE_CONFIRMATION_FAUX",
+      "le nom saisi n'est pas celui de la boutique",
+    );
+  }
+}
+
 export const STATUS_LABELS: Readonly<Record<ShopStatus, string>> = {
   pending: "en attente",
   active: "active",
