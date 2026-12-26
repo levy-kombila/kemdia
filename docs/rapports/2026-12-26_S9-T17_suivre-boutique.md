@@ -47,7 +47,8 @@ le compte. Relecture indépendante (agent séparé, avant la PR) : 0 critique, 1
 - Intégration sur une base PostgreSQL 16 neuve : **289** ✓, dont 10 nouveaux. La CI rejoue tout sur PostgreSQL 18.
 - Essai dans un vrai navigateur : connexion puis suivi, liste, arrêt et reprise des e-mails, lien d'arrêt avec et sans
   JavaScript, nombre chez le vendeur.
-- `pnpm audit --audit-level high --prod` : aucune faille connue ; Gitleaks v8.30.1 ✓.
+- `pnpm audit --audit-level high --prod` : aucune faille connue. Gitleaks v8.30.1 : deux fausses alertes au premier envoi (un
+  identifiant inventé dans deux tests), remplacées par une valeur au hasard et justifiées dans `.gitleaksignore` ; ✓ ensuite.
 - Envoi réel par Brevo : à vérifier en ligne.
 
 ## 6. Captures d'écran

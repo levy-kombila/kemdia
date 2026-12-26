@@ -13,3 +13,7 @@ a568709fd95b361b4300bd5558bfe09ec0a62e9c:apps/web/src/lib/catalog/index.test.ts:
 # pour une clé, dans les tests de l'adaptateur du panier. Aucune valeur secrète ; adresses réécrites dans le commit suivant.
 131fc176960e28923813a973304379393c2aa26b:apps/web/src/lib/orders/api-cart.test.ts:generic-api-key:52
 131fc176960e28923813a973304379393c2aa26b:apps/web/src/lib/orders/api-cart.test.ts:generic-api-key:83
+# S9-T17 (PR #150) : faux positifs — identifiant inventé (UUID) nommé « TOKEN » dans deux tests, sans aucun usage réel.
+# Tiré au hasard dès le commit suivant ; l'historique n'est pas réécrit.
+0fd20bf1ce97c69f1e0252687675b587c1376b7c:apps/api/src/modules/vendors/infrastructure/follow-mailer.test.ts:generic-api-key:12
+0fd20bf1ce97c69f1e0252687675b587c1376b7c:apps/web/src/lib/follows/follows.test.ts:generic-api-key:6

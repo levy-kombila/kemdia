@@ -1,9 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const { followMessage, isShopSlug } = await import("./messages");
 const { stopFollowEmails } = await import("./unsubscribe");
-const TOKEN = "3f1c0c58-8f0e-4a55-9d2b-0d5a3f5b7c11";
+const TOKEN = randomUUID();
 
 describe("Boutiques suivies (S9-T17)", () => {
   it("adresse de boutique : jamais un chemin fabriqué", () => {

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { Email } from "../../../mail/mail-transport.js";
 import { MailFollowMailer } from "./follow-mailer.js";
@@ -9,7 +10,7 @@ const product = (i: number, shopName = "Chez Awa") => ({
   price: 5000,
   shopName,
 });
-const TOKEN = "3f1c0c58-8f0e-4a55-9d2b-0d5a3f5b7c11";
+const TOKEN = randomUUID();
 
 async function sent(products: ReturnType<typeof product>[]): Promise<Email> {
   const box: Email[] = [];
