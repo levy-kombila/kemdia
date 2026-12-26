@@ -47,6 +47,8 @@ les journaux.
 - Format, lint, typecheck et build : ✓.
 - Tests unitaires : API **707** ✓, site **546** ✓, contrat **34** ✓.
 - Intégration sur une base PostgreSQL 16 neuve : **279** ✓, dont 7 nouveaux. La CI rejoue tout sur PostgreSQL 18.
+- Tests de bout en bout : la mesure d'accessibilité attend maintenant le titre de la page. Un premier passage de la CI avait
+  échoué parce qu'elle mesurait la page pendant un changement de page.
 - `pnpm audit --audit-level high --prod` : aucune faille connue ; Gitleaks v8.30.1 ✓.
 - Essai réel de l'API lancée comme en production (ventes fermées, fausse boîte e-mail) : e-mail reçu 12 secondes après une
   demande de boutique. L'envoi par Brevo reste à vérifier en ligne.
