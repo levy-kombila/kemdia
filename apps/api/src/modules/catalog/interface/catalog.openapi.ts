@@ -92,7 +92,7 @@ export const catalogPaths = {
       tags: ["Catalogue"],
       summary: "Annuaire des boutiques (S7.5-T07)",
       description:
-        "Boutiques actives seulement, 24 par page : la boutique officielle d'abord, puis celles du quartier `quartier` (« près de chez moi »), puis par nom. Une valeur mal formée est ignorée.",
+        "Boutiques actives seulement, 24 par page : la boutique officielle d'abord (absente tant qu'elle n'a aucun produit en ligne), puis celles du quartier `quartier` (« près de chez moi »), puis par nom. Une valeur mal formée est ignorée.",
       operationId: "listPublicShops",
       parameters: [
         {
