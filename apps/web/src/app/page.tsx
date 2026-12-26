@@ -1,3 +1,5 @@
+import { SITE, siteTagline } from "@/lib/site";
+import { jsonForScript, siteJsonLd } from "@/lib/structured-data";
 import type { Metadata } from "next";
 import { CategoryBubbles } from "@/components/home/CategoryBubbles";
 import { FlashSales } from "@/components/home/FlashSales";
@@ -41,6 +43,15 @@ export default async function HomePage() {
 
   return (
     <div className="container-page space-y-3 py-3 sm:space-y-4 lg:py-4">
+      <script
+        type="application/ld+json"
+        // Nom et logo du site pour Google (S9-T16) : textes fixes du site, « < » échappé
+        // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
+        dangerouslySetInnerHTML={{ __html: jsonForScript(siteJsonLd()) }}
+      />
+      <h1 className="sr-only">
+        {SITE.name} — {siteTagline()}
+      </h1>
       <TopBanners banners={banners} />
       <Hero
         categories={roots}

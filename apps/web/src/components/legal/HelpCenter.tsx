@@ -1,0 +1,79 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { salesOpen } from "@/lib/sales";
+import { SITE } from "@/lib/site";
+
+const A = ({ href, children }: { href: string; children: ReactNode }) => (
+  <Link href={href} className="text-brand-700 font-semibold underline">
+    {children}
+  </Link>
+);
+
+/** Centre d'aide (S9-T16) : seulement ce qui existe déjà sur le site ; rien sur les commandes tant qu'elles sont fermées. */
+export function HelpCenter() {
+  const questions: [string, ReactNode][] = [
+    [
+      "Qu'est-ce que Kemdia ?",
+      <>
+        Une place de marché : plusieurs vendeurs du Gabon y présentent leurs produits. L&apos;équipe
+        Kemdia examine chaque boutique et chaque nouvelle fiche produit avant de la montrer.
+      </>,
+    ],
+    [
+      "Comment trouver un produit ou une boutique ?",
+      <>
+        Utilisez la recherche en haut de la page, parcourez <A href="/categories">les rayons</A>, ou
+        ouvrez <A href="/boutiques">la liste des boutiques</A> pour choisir votre ville.
+      </>,
+    ],
+    ...(salesOpen()
+      ? []
+      : ([
+          [
+            "Puis-je déjà commander ?",
+            <>
+              Pas encore : la commande, le paiement et la livraison ouvriront bientôt. En attendant,
+              vous pouvez regarder les produits et garder vos favoris.
+            </>,
+          ],
+        ] satisfies [string, ReactNode][])),
+    [
+      "Comment créer un compte ?",
+      <>
+        Ouvrez <A href="/inscription">la page d&apos;inscription</A>, puis saisissez le code reçu
+        par e-mail. S&apos;il n&apos;arrive pas, regardez aussi dans les courriers indésirables.
+      </>,
+    ],
+    [
+      "J'ai oublié mon mot de passe",
+      <>
+        Demandez un code sur la page <A href="/mot-de-passe-oublie">Mot de passe oublié</A>, puis
+        choisissez un nouveau mot de passe.
+      </>,
+    ],
+    [
+      "Comment vendre sur Kemdia ?",
+      <>
+        Lisez <A href="/vendre">Vendre sur Kemdia</A>, puis envoyez votre demande de boutique. Vous
+        recevez un e-mail quand l&apos;équipe a décidé.
+      </>,
+    ],
+    [
+      "Un problème sur le site ?",
+      <>
+        Appelez le {SITE.supportPhone}, ou <A href="/signaler-un-probleme">signalez un problème</A>{" "}
+        (compte nécessaire).
+      </>,
+    ],
+  ];
+  return (
+    <>
+      {questions.map(([question, answer]) => (
+        <section key={question}>
+          <h2 className="text-ink-900 text-xl font-bold">{question}</h2>
+          <p>{answer}</p>
+        </section>
+      ))}
+    </>
+  );
+}

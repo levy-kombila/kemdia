@@ -58,6 +58,7 @@
 | **4.47** | 2026-12-25 | S9     | Images : une seule file pour toute l'API et limites de taille par format (ADR-0076) : §3.50 (nouvelle), contrat 2.12.1                                                                                                                                                                                                                                                        |
 | **4.48** | 2026-12-26 | S9     | Publicités : même format 16:5 sur tous les écrans (ADR-0077) : §3.51 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **4.49** | 2026-12-26 | S9     | E-mails des décisions aux vendeurs (ADR-0078) : §3.52 (nouvelle), table `vendors.vendor_notices`                                                                                                                                                                                                                                                                              |
+| **4.50** | 2026-12-26 | S9     | Présentation du site dans Google (ADR-0079) : §3.53 (nouvelle)                                                                                                                                                                                                                                                                                                                |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1450,6 +1451,12 @@ avis, sans passage régulier (la base peut dormir), et `VendorNotifier` envoie u
 | Vérification | acceptée, à corriger (sans le motif)                  | tout de suite |
 | Produit      | validé, refusé, retiré de la vente                    | 10 minutes    |
 | Autres       | logo ou couverture, proposition de correction traitée | 10 minutes    |
+
+### 3.53 Présentation dans Google (S9-T16)
+
+Décision : [ADR-0079](adr/0079-presentation-google.md). `app/favicon.ico` et `app/apple-icon.png` ; logo marqué
+`data-nosnippet` ; accueil avec un titre `h1` et les données `WebSite` et `Organization` (`lib/structured-data.ts`) ; une
+description et une adresse canonique par page d'information (`infoDescription`).
 
 ## 4. Choix technologiques
 

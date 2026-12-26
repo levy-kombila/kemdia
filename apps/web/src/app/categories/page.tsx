@@ -11,7 +11,12 @@ async function rootCounts(slugs: string[]): Promise<Map<string, number>> {
   return new Map(slugs.map((slug, i) => [slug, counts[i] ?? 0]));
 }
 
-export const metadata: Metadata = { title: "Toutes les catégories" };
+export const metadata: Metadata = {
+  title: "Toutes les catégories",
+  description:
+    "Tous les rayons de Kemdia : high-tech, mode, maison, beauté, sport et plus, au Gabon.",
+  alternates: { canonical: "/categories" },
+};
 
 export default async function CategoriesPage() {
   const tree = await getCategoryTree();
