@@ -301,7 +301,8 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
     expect(seen.lines.map((l) => l.variantId)).toEqual([vendor.variantId]);
     // Ni le nom, ni le téléphone, ni l'adresse du client
     const text = JSON.stringify(seen);
-    for (const secret of ["Marie", "Nze", "077", "Glass", "Portail"])
+    // Numéro entier : « 077 » seul peut tomber dans une heure (19:14:12.077) ou un identifiant
+    for (const secret of ["Marie", "Nze", "77123456", "77 12 34 56", "Glass", "Portail"])
       expect(text).not.toContain(secret);
 
     const page = matches(
