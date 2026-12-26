@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# monitor.sh — surveillance interne du serveur Kemdia (S7-T06, ADR-0045). En root, toutes les 5 minutes
+# monitor.sh - surveillance interne du serveur Kemdia (S7-T06, ADR-0045). En root, toutes les 5 minutes
 # (minuteur systemd kemdia-monitor.timer, installé par setup-server.sh).
 #
 #   sudo /opt/kemdia/bin/monitor.sh
@@ -71,7 +71,7 @@ ping_hc() {
     log "Healthchecks injoignable (il alertera de lui-même faute de nouvelles)"
 }
 # Arrêt par systemd (délai de 2 min dépassé : une vérification bloquée) : on prévient au lieu de se taire
-trap 'ping_hc /fail "Kemdia — surveillance interrompue (vérification bloquée, délai dépassé)"; exit 1' TERM
+trap 'ping_hc /fail "Kemdia - surveillance interrompue (vérification bloquée, délai dépassé)"; exit 1' TERM
 
 proxy_var() { { sed -n "s/^$1=//p" "$PROXY_ENV" 2>/dev/null || true; } | head -n 1 | tr -d '\r"'; }
 # Valeur d'une ligne « clé=valeur » d'un fichier d'état
@@ -176,7 +176,7 @@ if [[ ${#problems[@]} -eq 0 ]]; then
   report="Kemdia : tout va bien (${envs[*]})"
 else
   result="echec:${#problems[@]}"
-  report=$(printf 'Kemdia — %d problème(s) sur le serveur :\n' "${#problems[@]}"
+  report=$(printf 'Kemdia - %d problème(s) sur le serveur :\n' "${#problems[@]}"
     printf -- '- %s\n' "${problems[@]}")
 fi
 if [[ -n $HC_PING_URL ]]; then

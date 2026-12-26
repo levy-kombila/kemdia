@@ -15,7 +15,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Avatar } from "@/components/account/Avatar";
 import { clearStaleSessionAction, logoutAction } from "@/lib/auth/actions";
 
-/** `"loading"` : l'en-tête attend encore l'API (S4-T08, démo qui se réveille) — emplacement réservé, rien de cliquable. */
+/** `"loading"` : l'en-tête attend encore l'API (S4-T08, démo qui se réveille) - emplacement réservé, rien de cliquable. */
 export type HeaderAccount =
   | {
       firstName: string;

@@ -28,7 +28,7 @@ print(f"""/**
  *
  * Source : SecLists, https://github.com/danielmiessler/SecLists (Passwords/Common-Credentials), fichier de SHA-256
  * {hashlib.sha256(raw).hexdigest()}.
- * Licence MIT — Copyright (c) 2018 Daniel Miessler.
+ * Licence MIT - Copyright (c) 2018 Daniel Miessler.
  *
  * FICHIER PRODUIT par apps/api/scripts/common-passwords.py : ne pas modifier à la main. Vérifié par l'API seulement
  * (rien de plus à télécharger pour les visiteurs du site).

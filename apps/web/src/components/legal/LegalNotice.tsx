@@ -16,13 +16,13 @@ export function LegalNotice() {
           Siège social : <LegalValue value={LEGAL.headOffice} />
         </li>
         <li>
-          RCCM : <LegalValue value={LEGAL.rccm} /> — NIF : <LegalValue value={LEGAL.nif} />
+          RCCM : <LegalValue value={LEGAL.rccm} /> - NIF : <LegalValue value={LEGAL.nif} />
         </li>
         <li>
           Directeur de la publication : <LegalValue value={LEGAL.publisher} />
         </li>
         <li>
-          Contact : {SITE.supportEmail}— {SITE.supportPhone}
+          Contact : {SITE.supportEmail} - {SITE.supportPhone}
         </li>
       </ul>
       <h2 className="text-xl font-bold">Hébergement</h2>

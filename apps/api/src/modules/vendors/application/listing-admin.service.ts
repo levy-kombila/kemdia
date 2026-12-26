@@ -283,7 +283,7 @@ export class ListingAdminService {
 
   /**
    * Personne ne touche une fiche que sa boutique a créée ou sur laquelle elle vend (relecture S7.5-T02 : la
-   * correction, la photo et la fusion — source ET cible — profiteraient à sa propre boutique).
+   * correction, la photo et la fusion - source ET cible - profiteraient à sa propre boutique).
    */
   private async assertNotInvolved(
     actor: ModerationActor,

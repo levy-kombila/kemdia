@@ -102,7 +102,7 @@ function TextStep({
 }
 
 /**
- * Fiche d'une livraison (S7-T02), administrateurs : frais et parts (BR-021), historique, et l'étape suivante — livrée,
+ * Fiche d'une livraison (S7-T02), administrateurs : frais et parts (BR-021), historique, et l'étape suivante - livrée,
  * échec, nouvelle tentative ou annulation de la commande.
  */
 export default async function ShipmentPage({

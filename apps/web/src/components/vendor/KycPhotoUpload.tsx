@@ -63,7 +63,7 @@ export function KycPhotoUpload({
         )}
         {label}
         <span className="text-ink-500 text-sm font-normal">
-          {received ? "— reçue" : "— à envoyer"}
+          {received ? "- reçue" : "- à envoyer"}
         </span>
       </p>
       <label

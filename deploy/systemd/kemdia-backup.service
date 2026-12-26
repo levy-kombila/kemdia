@@ -1,6 +1,6 @@
-# Sauvegarde chiffrée de Kemdia (S7-T05, ADR-0044) — lancée par kemdia-backup.timer
+# Sauvegarde chiffrée de Kemdia (S7-T05, ADR-0044) - lancée par kemdia-backup.timer
 [Unit]
-Description=Kemdia — sauvegarde chiffrée (bases et secrets)
+Description=Kemdia - sauvegarde chiffrée (bases et secrets)
 Wants=docker.service
 After=docker.service
 

@@ -209,7 +209,7 @@ export class Product {
     return candidates.reduce((best, v) => (v.price < best.price ? v : best));
   }
 
-  /** Prix affiché en liste (le plus bas des variantes actives) — sert aussi au tri par prix. */
+  /** Prix affiché en liste (le plus bas des variantes actives) - sert aussi au tri par prix. */
   get price(): number {
     return this.mainVariant.price;
   }

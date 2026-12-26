@@ -89,7 +89,7 @@ export class IdentityPersonalData {
       where: { accountId },
       select: { enabledAt: true },
     });
-    // Photo de profil (S7.5-T08) : la photo elle-même (WebP, 256 Ko au plus) — droit d'accès et portabilité
+    // Photo de profil (S7.5-T08) : la photo elle-même (WebP, 256 Ko au plus) - droit d'accès et portabilité
     const avatar = await db.accountAvatar.findUnique({
       where: { accountId },
       select: { updatedAt: true, image: true },

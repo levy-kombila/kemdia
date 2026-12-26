@@ -1,5 +1,5 @@
 /**
- * Règles du tunnel de commande (S2-T02) — logique pure, testée.
+ * Règles du tunnel de commande (S2-T02) - logique pure, testée.
  * Côté navigateur, ces contrôles servent au confort. Le serveur (module orders, S5-T07) refait tout :
  * prix relus en base (BR-004), stock réservé dans la même transaction (BR-012), zones du paiement à la livraison (BR-011).
  */

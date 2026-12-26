@@ -74,9 +74,9 @@ import { AdminBetaController, BetaStatusController } from "./interface/beta.cont
 
 /**
  * Module identity (S4, ADR-0015) : comptes, codes à usage unique, sessions.
- * Routes : interface/identity.controller.ts (`/api/v1/auth/…`) — inscription (S4-T02), connexion et sessions (S4-T03) ;
- * interface/admin.controller.ts (`/api/v1/admin/…`) — rôles et journal d'audit (S4-T06) ;
- * interface/second-factor.controller.ts (`/api/v1/auth/2fa/…`) — double authentification de l'équipe (S6-T03).
+ * Routes : interface/identity.controller.ts (`/api/v1/auth/…`) - inscription (S4-T02), connexion et sessions (S4-T03) ;
+ * interface/admin.controller.ts (`/api/v1/admin/…`) - rôles et journal d'audit (S4-T06) ;
+ * interface/second-factor.controller.ts (`/api/v1/auth/2fa/…`) - double authentification de l'équipe (S6-T03).
  */
 @Module({
   // Journal d'audit : mot de passe réinitialisé, « tous mes appareils », rôles (S4-T06)
@@ -92,7 +92,7 @@ import { AdminBetaController, BetaStatusController } from "./interface/beta.cont
     AdminBetaController,
   ],
   providers: [
-    // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
+    // Données personnelles (S7-T08) : copie, effacement - utilisé par le module privacy
     IdentityPersonalData,
     RoleService,
     // Photo de profil (S7.5-T08, ADR-0055)
@@ -143,7 +143,7 @@ import { AdminBetaController, BetaStatusController } from "./interface/beta.cont
         const logger = new Logger("Double authentification");
         if (box.usesDevelopmentKey && c.NODE_ENV !== "test") {
           logger.warn(
-            "clé de développement (publique) : TOTP_ENCRYPTION_KEY absente — local ou démo seulement",
+            "clé de développement (publique) : TOTP_ENCRYPTION_KEY absente - local ou démo seulement",
           );
         } else if (!box.available) {
           logger.warn(

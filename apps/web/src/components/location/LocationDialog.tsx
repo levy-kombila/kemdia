@@ -12,7 +12,7 @@ import { formatFCFA } from "@/lib/format";
 import { locate, LOCATE_MESSAGE, MAX_ERROR_M, nearestCityId } from "@/lib/geo";
 
 /**
- * Choix de la ville de livraison — Gabon uniquement (zone de couverture phase 1).
+ * Choix de la ville de livraison - Gabon uniquement (zone de couverture phase 1).
  * Remplace location_modal.html : plus d'appel à un service de géolocalisation IP externe
  * (MED-06 / MED-14), plus de redirection construite depuis l'URL (MED-01).
  * Implémentée avec <dialog> natif : gestion du focus et de la touche Échap par le navigateur.

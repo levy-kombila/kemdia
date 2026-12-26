@@ -35,7 +35,7 @@ const twoVariants = Product.create(
   }),
 );
 
-describe("Product — création", () => {
+describe("Product - création", () => {
   it("accepte un produit valide et nettoie les textes", () => {
     const product = Product.create(productProps({ title: "  Téléphone   Kemdia " }));
     expect(product.title).toBe("Téléphone Kemdia");
@@ -122,7 +122,7 @@ describe("Product — création", () => {
   });
 });
 
-describe("Product — prix et stock (FR-013)", () => {
+describe("Product - prix et stock (FR-013)", () => {
   it("prix affiché = variante active la moins chère", () => {
     expect(twoVariants.price).toBe(140_000);
     expect(twoVariants.mainVariant.sku).toBe("KMD-TEL-BLEU");
@@ -141,7 +141,7 @@ describe("Product — prix et stock (FR-013)", () => {
   });
 });
 
-describe("Product — BR-001 : on ne commande pas un produit indisponible", () => {
+describe("Product - BR-001 : on ne commande pas un produit indisponible", () => {
   it("variante en stock : commandable", () => {
     expect(twoVariants.checkOrderable(ids.v2, 3)).toEqual({ ok: true });
   });

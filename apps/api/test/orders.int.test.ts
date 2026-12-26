@@ -224,10 +224,17 @@ describe("Commandes (PostgreSQL, HTTP)", () => {
       OrderSchema,
       (
         await call("post", "/api/v1/orders")
-          .send(orderBody(total, { payment: { method: "cod" } }))
+          .send(
+            orderBody(total, {
+              // Page ouverte avant le changement : ancien tiret cadratin, ramené au tiret simple (S9-T24)
+              delivery: { ...ADDRESS, neighborhood: "Owendo \u2014 Akournam 1" },
+              payment: { method: "cod" },
+            }),
+          )
           .expect(201)
       ).body,
     );
+    expect(order.delivery.neighborhood).toBe("Owendo - Akournam 1");
     expect(order).toMatchObject({
       status: "confirmed",
       paymentMethod: "cod",
@@ -289,7 +296,7 @@ describe("Commandes (PostgreSQL, HTTP)", () => {
     expect(await prisma.order.count({ where: { accountId } })).toBe(0);
   });
 
-  it("BR-012 : pas de survente — deux clients se disputent le dernier article, un seul l'obtient", async () => {
+  it("BR-012 : pas de survente - deux clients se disputent le dernier article, un seul l'obtient", async () => {
     const [a] = variants;
     const other = await openSession();
     await addToCart(a!.id, 1);

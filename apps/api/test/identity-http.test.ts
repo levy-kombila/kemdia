@@ -72,7 +72,7 @@ const SIGNUP = {
   adult: true,
 };
 
-describe("API identité — inscription (HTTP)", () => {
+describe("API identité - inscription (HTTP)", () => {
   let app: NestExpressApplication;
   let accounts: InMemoryAccounts;
   let sender: RecordingOtpSender;
@@ -365,7 +365,7 @@ describe("API identité — inscription (HTTP)", () => {
       await get("/api/v1/auth/session", b.token).expect(401);
     });
 
-    it("mot de passe oublié : 202, puis nouveau mot de passe (200) — connecté ici, déconnecté ailleurs", async () => {
+    it("mot de passe oublié : 202, puis nouveau mot de passe (200) - connecté ici, déconnecté ailleurs", async () => {
       const email = await compte("oubli@exemple.ga");
       const before = matches(
         OpenedSessionSchema,

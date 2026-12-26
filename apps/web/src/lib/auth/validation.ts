@@ -27,7 +27,7 @@ export function normalizeEmail(input: string): string | null {
 /**
  * Numéros mobiles gabonais : 9 chiffres commençant par 06 (Moov) ou 07 (Airtel), ex. 077 12 34 56.
  * Formats acceptés : « 077123456 », « 077 12 34 56 », « +241 77 12 34 56 », « 00241 077 12 34 56 ».
- * Forme normalisée : « +241077123456 » — à confirmer avec le fournisseur SMS au Sprint 4.
+ * Forme normalisée : « +241077123456 » - à confirmer avec le fournisseur SMS au Sprint 4.
  */
 export function normalizeGabonPhone(
   input: string,

@@ -142,7 +142,7 @@ export class PdfInvoiceRenderer implements InvoiceRenderer {
     for (const line of [
       s.address,
       s.city,
-      `Tél. ${s.phone} — ${s.email}`,
+      `Tél. ${s.phone} - ${s.email}`,
       `NIF : ${s.taxId}`,
       `RCCM : ${s.tradeRegister}`,
     ]) {
@@ -196,7 +196,7 @@ export class PdfInvoiceRenderer implements InvoiceRenderer {
     };
     header();
     for (const line of invoice.lines) {
-      const label = line.variantName ? `${line.title} — ${line.variantName}` : line.title;
+      const label = line.variantName ? `${line.title} - ${line.variantName}` : line.title;
       const rows = wrap(label, cols.qty - cols.label - 40, regular, 9);
       newPageIfNeeded(rows.length * 12 + 8);
       if (y > PAGE.height - MARGIN - 1) header();
@@ -261,7 +261,7 @@ export class PdfInvoiceRenderer implements InvoiceRenderer {
     // Pied de page : numéro et pagination
     const pages = doc.getPages();
     pages.forEach((p, i) => {
-      const footer = safe(`${title} — page ${i + 1}/${pages.length}`, regular);
+      const footer = safe(`${title} - page ${i + 1}/${pages.length}`, regular);
       p.drawText(footer, {
         x: PAGE.width - MARGIN - regular.widthOfTextAtSize(footer, 8),
         y: MARGIN / 2,

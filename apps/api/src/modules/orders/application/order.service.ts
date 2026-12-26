@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { codAvailability, estimateDelivery, getCity } from "@kemdia/contracts/delivery";
+import {
+  codAvailability,
+  estimateDelivery,
+  getCity,
+  neighborhoodName,
+} from "@kemdia/contracts/delivery";
 import { StockUnavailableError } from "../../catalog/index.js";
 import {
   assertUsable,
@@ -79,7 +84,7 @@ export interface CreateOrderInput {
 
 /**
  * Codes coupons refusés par compte : au-delà de 10 en 15 minutes, `COUPON_TROP_D_ESSAIS` (on n'essaie pas des codes au
- * hasard — relecture de sécurité du S5-T03). Compteurs partagés par toutes les instances depuis S8-T07 (ADR-0064) :
+ * hasard - relecture de sécurité du S5-T03). Compteurs partagés par toutes les instances depuis S8-T07 (ADR-0064) :
  * fenêtre fixe de 15 minutes ouverte par le premier refus.
  */
 export const COUPON_FAILURES_MAX = 10;
@@ -258,7 +263,10 @@ export class OrderService {
     input: CreateOrderInput,
   ): Promise<{ order: OrderRecord; created: boolean }> {
     // Vérifications sans base d'abord : rien n'est verrouillé pour une adresse mal saisie
-    const address = validateAddress(input.delivery, cityRule(input.delivery.cityId));
+    const address = validateAddress(
+      { ...input.delivery, neighborhood: neighborhoodName(input.delivery.neighborhood) },
+      cityRule(input.delivery.cityId),
+    );
     const payment = validatePayment(input.payment.method, input.payment.phone);
     const couponCode = couponCodeOf(input.couponCode);
     const idempotencyKey = input.idempotencyKey.toLowerCase();
@@ -360,7 +368,7 @@ export class OrderService {
       }
 
       const state = initialState(payment.method, now);
-      // Une part par boutique (S6-T07) : celles des vendeurs s'ouvrent dès que la commande est confirmée — tout de suite
+      // Une part par boutique (S6-T07) : celles des vendeurs s'ouvrent dès que la commande est confirmée - tout de suite
       // pour un paiement à la livraison, au paiement reçu pour Mobile Money (`OrderPayments.confirmPaid`)
       const shopParts = splitByShop(lines).map((part) => ({
         ...part,

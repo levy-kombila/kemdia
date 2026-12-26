@@ -237,7 +237,7 @@ const secondaryButton =
   "border-ink-200 hover:border-ink-900 rounded-full border py-2 text-center text-sm font-semibold";
 
 /**
- * Raccourcis à droite de la bannière (ordinateur). S8-T08 : selon le visiteur —
+ * Raccourcis à droite de la bannière (ordinateur). S8-T08 : selon le visiteur -
  * - visiteur : « Se connecter » et « Créer un compte » ; client connecté : ses commandes et son compte ;
  * - vendeur : « Accéder à votre boutique » (espace vendeur) au lieu de « Devenir vendeur ».
  */

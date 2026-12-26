@@ -30,7 +30,7 @@ export type VendorsErrorCode =
   | "IMPORT_TROP_LONG"
   /** Un modérateur ne décide jamais pour un produit de sa propre boutique. */
   | "PRODUIT_SUR_SOI_INTERDIT"
-  /** Dossier de vérification mal rempli (champ en cause dans le message) — S6-T08 */
+  /** Dossier de vérification mal rempli (champ en cause dans le message) - S6-T08 */
   | "KYC_INVALIDE"
   /** Pas encore de dossier de vérification */
   | "KYC_INTROUVABLE"
@@ -46,7 +46,7 @@ export type VendorsErrorCode =
   | "FORMAT_IMAGE_INVALIDE"
   | "IMAGE_TROP_GRANDE"
   | "IMAGE_TROP_PETITE"
-  /** Logo ou couverture absents, ou pas publics — S9-T12 */
+  /** Logo ou couverture absents, ou pas publics - S9-T12 */
   | "IMAGE_BOUTIQUE_INTROUVABLE"
   /** L'image a changé depuis que l'équipe l'a lue, ou a déjà été décidée */
   | "IMAGE_BOUTIQUE_MODIFIEE"

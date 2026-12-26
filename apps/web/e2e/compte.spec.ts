@@ -53,7 +53,7 @@ test.describe("compte client", () => {
     expect((await context.cookies()).some((c) => c.name.endsWith("kemdia_session"))).toBe(false);
   });
 
-  test("S7.5-T08 : photo de profil — initiales, envoi recadré, en-tête, retrait", async ({
+  test("S7.5-T08 : photo de profil - initiales, envoi recadré, en-tête, retrait", async ({
     page,
     isMobile,
   }) => {

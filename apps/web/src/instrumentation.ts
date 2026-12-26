@@ -1,7 +1,7 @@
 /**
  * Exécuté une fois, au démarrage du serveur Next.js (avant la première requête).
- * Vérifie la configuration du catalogue (S3-T05) : si elle est fausse — par exemple APP_ENV=production
- * sans API_URL — le serveur s'arrête aussitôt avec un message clair, au lieu de servir un site incohérent.
+ * Vérifie la configuration du catalogue (S3-T05) : si elle est fausse - par exemple APP_ENV=production
+ * sans API_URL - le serveur s'arrête aussitôt avec un message clair, au lieu de servir un site incohérent.
  */
 export async function register() {
   // Pendant `next build`, la configuration d'exécution n'existe pas encore : rien à vérifier

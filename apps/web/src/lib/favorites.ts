@@ -1,5 +1,5 @@
 /**
- * Favoris (liste de souhaits, FR-014) — logique pure, testée.
+ * Favoris (liste de souhaits, FR-014) - logique pure, testée.
  * S2 : conservés dans le navigateur. S4 : synchronisés avec le compte client (module identity / orders).
  * Le stockage du navigateur n'est pas fiable : chaque entrée est revalidée au chargement.
  */

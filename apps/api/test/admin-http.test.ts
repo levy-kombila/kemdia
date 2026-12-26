@@ -61,7 +61,7 @@ function secondFactors(): InMemorySecondFactors {
   return factors;
 }
 
-describe("API administration — rôles et journal d'audit (HTTP)", () => {
+describe("API administration - rôles et journal d'audit (HTTP)", () => {
   let app: NestExpressApplication;
   let accounts: InMemoryAccounts;
   let roles: InMemoryRoles;

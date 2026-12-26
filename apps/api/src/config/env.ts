@@ -96,13 +96,13 @@ const envSchema = z
      */
     SMS_ENABLED: z.enum(["true", "false"]).default("false"),
     /**
-     * Ventes ouvertes (S9-T05, ADR-0068). `false` : vitrine — produits visibles, aucune commande acceptée
+     * Ventes ouvertes (S9-T05, ADR-0068). `false` : vitrine - produits visibles, aucune commande acceptée
      * (`VENTES_FERMEES`). Absente : fermées en production (rien ne se vend par oubli), ouvertes ailleurs.
      * Même valeur à mettre sur le site.
      */
     SALES_OPEN: z.enum(["true", "false"]).optional(),
     /**
-     * Envoi des e-mails (codes, alertes — ADR-0016) :
+     * Envoi des e-mails (codes, alertes - ADR-0016) :
      * - `console` : écrits dans le terminal (poste de développement SEULEMENT) ;
      * - `mailpit` : boîte de test locale (docker compose), http://localhost:8025 ;
      * - `brevo`   : vrai envoi par l'API de Brevo (démo) ;

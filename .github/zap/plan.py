@@ -122,7 +122,7 @@ def plan(args: argparse.Namespace) -> dict:
                 "template": template,
                 "reportDir": args.rapports,
                 "reportFile": f"{name}.{suffix}",
-                "reportTitle": f"Kemdia — test d'intrusion ({args.mode}, {args.cible}, {args.role})",
+                "reportTitle": f"Kemdia - test d'intrusion ({args.mode}, {args.cible}, {args.role})",
             },
             # Sans le niveau « info » : il peut recopier des valeurs (cookies) en guise de preuve (relecture S7-T07)
             "risks": ["high", "medium", "low"],

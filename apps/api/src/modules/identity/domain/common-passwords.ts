@@ -4,7 +4,7 @@
  *
  * Source : SecLists, https://github.com/danielmiessler/SecLists (Passwords/Common-Credentials), fichier de SHA-256
  * 1472aafa2561df5e3293aee252aee3ca660c12b399a283cf808bb01b39be388b.
- * Licence MIT — Copyright (c) 2018 Daniel Miessler.
+ * Licence MIT - Copyright (c) 2018 Daniel Miessler.
  *
  * FICHIER PRODUIT par apps/api/scripts/common-passwords.py : ne pas modifier à la main. Vérifié par l'API seulement
  * (rien de plus à télécharger pour les visiteurs du site).

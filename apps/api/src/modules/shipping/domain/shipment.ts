@@ -1,7 +1,7 @@
 import { ShippingError } from "./shipping-error.js";
 
 /**
- * Expéditions et barème de livraison (S7-T01, ADR-0040) — TypeScript pur.
+ * Expéditions et barème de livraison (S7-T01, ADR-0040) - TypeScript pur.
  *
  * Une expédition naît quand un administrateur remet la commande au transporteur (« en route ») ; ensuite livrée, ou
  * échec de livraison → nouvelle tentative (en route) ou annulation de la commande (choix du 2026-10-17).

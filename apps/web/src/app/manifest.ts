@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     // Identité fixe : la changer ferait installer une deuxième application à côté de la première
     id: "/",
-    name: `${SITE.name} — ${siteTagline()}`,
+    name: `${SITE.name} - ${siteTagline()}`,
     short_name: SITE.name,
     description: siteDescription(),
     lang: "fr-GA",

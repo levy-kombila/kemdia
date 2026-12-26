@@ -95,7 +95,7 @@ import { CatalogImportController } from "./interface/catalog-import.controller.j
 const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 /**
- * Module vendors (ADR-0006) : boutiques des vendeurs (S6-T01, ADR-0032) — demande d'ouverture, examen par
+ * Module vendors (ADR-0006) : boutiques des vendeurs (S6-T01, ADR-0032) - demande d'ouverture, examen par
  * l'administration, rôle vendeur accordé ou retiré par le module identity (`RoleService`) dans la même transaction ;
  * produits des vendeurs et modération (S6-T02, ADR-0033) par le port public `VendorCatalog` du module catalog ;
  * commandes des vendeurs (S6-T07, ADR-0038) par le port public `VendorOrders` du module orders ; vérification des
@@ -129,7 +129,7 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     AdminKycController,
   ],
   providers: [
-    // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
+    // Données personnelles (S7-T08) : copie, effacement - utilisé par le module privacy
     VendorsPersonalData,
     ShopService,
     // Fermeture définitive (S9-T20, ADR-0083)
@@ -192,7 +192,7 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
         const logger = new Logger("Vérification des vendeurs");
         if (box.usesDevelopmentKey && c.NODE_ENV !== "test") {
           logger.warn(
-            "clé de développement (publique) : KYC_ENCRYPTION_KEY absente — poste local seulement",
+            "clé de développement (publique) : KYC_ENCRYPTION_KEY absente - poste local seulement",
           );
         } else if (!box.available) {
           logger.warn("KYC_ENCRYPTION_KEY absente : vérification des vendeurs indisponible");

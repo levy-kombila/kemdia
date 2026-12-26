@@ -8,7 +8,7 @@ export const AUDIT_PAGE_MAX = 100;
 /**
  * Écriture dans le journal d'audit, pour tous les modules (port public).
  * À appeler DANS la transaction de l'action (TransactionRunner du module) : si l'écriture échoue,
- * l'action est annulée — pas d'action sensible sans trace.
+ * l'action est annulée - pas d'action sensible sans trace.
  */
 @Injectable()
 export class AuditLog {

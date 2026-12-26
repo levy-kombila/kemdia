@@ -18,7 +18,7 @@ export function RecoveryCodes({
 
   const download = () => {
     const text = [
-      "Kemdia — codes de secours de la double authentification",
+      "Kemdia - codes de secours de la double authentification",
       "Chaque code ne sert qu'une fois. Rangez ce fichier hors de votre téléphone.",
       "",
       ...codes,

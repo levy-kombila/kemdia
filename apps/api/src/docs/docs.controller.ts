@@ -20,7 +20,7 @@ const UI_DIR = dirname(
 
 /**
  * Politique de sécurité de la page de documentation, plus souple que celle de l'API (qui interdit tout) :
- * scripts et styles servis par l'API elle-même uniquement — aucun CDN, aucun script tiers.
+ * scripts et styles servis par l'API elle-même uniquement - aucun CDN, aucun script tiers.
  * (Swagger UI pose des attributs `style`, d'où 'unsafe-inline' pour les styles seulement.)
  */
 export const DOCS_CSP = [
@@ -54,7 +54,7 @@ const PAGE = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>API Kemdia — documentation</title>
+  <title>API Kemdia - documentation</title>
   <link rel="stylesheet" href="/api/docs/assets/swagger-ui.css">
 </head>
 <body>

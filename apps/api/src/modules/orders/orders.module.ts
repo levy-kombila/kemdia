@@ -62,7 +62,7 @@ import { SupportOrderController } from "./interface/support-order.controller.js"
   providers: [
     // Achats vérifiés pour les avis (S8-T01)
     OrdersPurchases,
-    // Données personnelles (S7-T08) : copie, effacement — utilisé par le module privacy
+    // Données personnelles (S7-T08) : copie, effacement - utilisé par le module privacy
     OrdersPersonalData,
     CartService,
     CartCleanupScheduler,

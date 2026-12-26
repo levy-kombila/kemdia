@@ -37,7 +37,7 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: `${SITE.name} — ${siteTagline()}`,
+      default: `${SITE.name} - ${siteTagline()}`,
       template: `%s | ${SITE.name}`,
     },
     description: siteDescription(),
@@ -49,7 +49,7 @@ export function generateMetadata(): Metadata {
       type: "website",
       locale: SITE.locale,
       siteName: SITE.name,
-      title: `${SITE.name} — ${siteTagline()}`,
+      title: `${SITE.name} - ${siteTagline()}`,
       description: siteDescription(),
     },
     twitter: { card: "summary_large_image" },

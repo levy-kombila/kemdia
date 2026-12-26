@@ -15,7 +15,7 @@ export class ConsoleMailTransport implements MailTransport {
 
   send(email: Email): Promise<void> {
     const files = (email.attachments ?? []).map((a) => a.filename).join(", ");
-    this.logger.log(`« ${email.subject} »${files ? ` — pièces jointes : ${files}` : ""}`);
+    this.logger.log(`« ${email.subject} »${files ? ` - pièces jointes : ${files}` : ""}`);
     return Promise.resolve();
   }
 }

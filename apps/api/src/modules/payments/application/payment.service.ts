@@ -96,7 +96,7 @@ export class PaymentService implements OnModuleInit {
       }
     });
     // Commande refusée par un vendeur, ou sans réponse d'un vendeur à temps (S6-T07, ADR-0038) : comme l'annulation par
-    // un administrateur — essais en attente expirés, remboursement « à faire » de chaque paiement Mobile Money reçu,
+    // un administrateur - essais en attente expirés, remboursement « à faire » de chaque paiement Mobile Money reçu,
     // avoir si la commande était facturée. Déjà encaissée en espèces : refus (l'argent est chez le livreur ou le client).
     this.cancelHooks.onVendorCancel((order, now) =>
       this.settleCancelled(

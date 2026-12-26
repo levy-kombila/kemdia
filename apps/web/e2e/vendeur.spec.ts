@@ -258,10 +258,10 @@ test.describe("espace vendeur : parcours", () => {
     const photo = await phonePhoto();
     for (const [index, label] of ["recto", "verso"].entries()) {
       await page
-        .getByLabel(new RegExp(`Prendre ou choisir la photo : Pièce d'identité — ${label}`))
+        .getByLabel(new RegExp(`Prendre ou choisir la photo : Pièce d'identité - ${label}`))
         .setInputFiles({ name: `${label}.jpg`, mimeType: "image/jpeg", buffer: photo });
       // L'adresse ne change pas à la 2e photo : on attend la photo marquée « reçue »
-      await expect(page.getByText("— reçue")).toHaveCount(index + 1);
+      await expect(page.getByText("- reçue")).toHaveCount(index + 1);
     }
     await expectAccessible(page);
     await page.getByRole("button", { name: "Envoyer à l'équipe Kemdia" }).click();

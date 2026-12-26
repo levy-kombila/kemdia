@@ -41,7 +41,7 @@ export const vendorEmailRetryDelayMs = (attempt: number) =>
  * - Accepter : la part passe « acceptée » ; quand toutes les parts de vendeurs le sont, la commande passe « en
  *   préparation ».
  * - Refuser (motif obligatoire, gardé chez Kemdia), ou ne pas répondre dans les 24 h : la commande ENTIÈRE est annulée
- *   (choix du 2026-10-17) — stock remis en vente, coupon rendu, et le module payments (crochet `onVendorCancel`)
+ *   (choix du 2026-10-17) - stock remis en vente, coupon rendu, et le module payments (crochet `onVendorCancel`)
  *   expire les essais en attente, note le remboursement « à faire » d'une commande payée et émet l'avoir.
  *
  * Tout se passe dans la transaction des commandes, commande verrouillée (ordre des verrous : commande → variantes →

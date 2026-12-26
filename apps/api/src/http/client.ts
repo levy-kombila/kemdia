@@ -5,7 +5,7 @@ import type { AppConfig } from "../config/env.js";
 import { INTERNAL_KEY_HEADER, isInternalKey } from "./internal-key.js";
 
 /**
- * Qui appelle l'API (S4-T07, ADR-0021) — calculé UNE fois par requête, utilisé par les limites et le journal d'audit.
+ * Qui appelle l'API (S4-T07, ADR-0021) - calculé UNE fois par requête, utilisé par les limites et le journal d'audit.
  *
  * - `viaSite` : le serveur du site s'est identifié avec la clé interne (comparée en temps constant).
  * - `ip` : l'adresse du VISITEUR si le site l'a transmise (`X-Kemdia-Client-IP`, crue SEULEMENT avec la clé) ;
@@ -46,7 +46,7 @@ export const UNKNOWN_VISITOR = "inconnue";
 
 /**
  * Clé du compteur par adresse : une IPv4 entière, mais une IPv6 regroupée par /64 (un abonné reçoit en général
- * tout un bloc /64 et pourrait sinon changer d'adresse à chaque essai — relecture S4-T07).
+ * tout un bloc /64 et pourrait sinon changer d'adresse à chaque essai - relecture S4-T07).
  */
 export function rateKey(ip: string): string {
   if (isIP(ip) !== 6) return ip;

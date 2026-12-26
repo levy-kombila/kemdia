@@ -50,7 +50,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: jsonForScript(siteJsonLd()) }}
       />
       <h1 className="sr-only">
-        {SITE.name} — {siteTagline()}
+        {SITE.name} - {siteTagline()}
       </h1>
       <TopBanners banners={banners} />
       <Hero

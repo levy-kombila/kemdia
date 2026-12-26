@@ -1,7 +1,7 @@
 import { PaymentsError } from "./payments-error.js";
 
 /**
- * Paiement d'une commande (S5-T04, ADR-0026) — TypeScript pur.
+ * Paiement d'une commande (S5-T04, ADR-0026) - TypeScript pur.
  *
  * Mobile Money : le client demande la validation sur son téléphone ; l'essai attend la réponse de l'opérateur au plus
  * 3 minutes (sans dépasser l'échéance de la commande), puis expire. 3 essais au plus par commande, avec le même

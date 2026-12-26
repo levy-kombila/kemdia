@@ -3,7 +3,7 @@ import type { CartLine } from "./cart";
 import type { Favorite } from "./favorites";
 
 /**
- * Règles d'affichage de la fiche produit (FR-013) — logique pure, testée.
+ * Règles d'affichage de la fiche produit (FR-013) - logique pure, testée.
  * La variante choisie est dans l'adresse (`?variante=<référence>`) : la page est rendue par le serveur,
  * fonctionne sans JavaScript, et le lien partagé sur WhatsApp ouvre la bonne couleur ou la bonne taille.
  */

@@ -65,7 +65,7 @@ export const shippingPaths = {
       tags: ["Livraisons"],
       summary: "Livraison de ma commande",
       description:
-        "Session ouverte ; seulement les commandes du compte. L'état et les étapes de la livraison (S7-T02) — ni le motif d'un échec, ni le transporteur, ni les parts des frais.",
+        "Session ouverte ; seulement les commandes du compte. L'état et les étapes de la livraison (S7-T02) - ni le motif d'un échec, ni le transporteur, ni les parts des frais.",
       operationId: "getMyShipment",
       security: bearer,
       parameters: [reference],
@@ -165,7 +165,7 @@ export const shippingPaths = {
   "/api/v1/admin/shipping/shipments/{reference}/hand-over": action(
     "handOverShipment",
     "Remettre la commande au transporteur",
-    "La commande passe **expédiée** ; l'expédition naît **en route** avec la part de Kemdia (15 % des frais, entier inférieur — BR-021) et celle du transporteur.",
+    "La commande passe **expédiée** ; l'expédition naît **en route** avec la part de Kemdia (15 % des frais, entier inférieur - BR-021) et celle du transporteur.",
   ),
   "/api/v1/admin/shipping/shipments/{reference}/delivered": action(
     "markShipmentDelivered",

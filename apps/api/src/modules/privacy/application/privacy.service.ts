@@ -129,7 +129,7 @@ export class PrivacyService {
     const result: InactivityRun = { notified: 0, erased: 0, blocked: 0 };
 
     for (const account of await this.store.inactiveToNotify(bounds.notifyBefore, BATCH)) {
-      // Pas de canal d'envoi pour ce contact (SMS sans fournisseur) : pas d'avis, donc pas d'effacement — on
+      // Pas de canal d'envoi pour ce contact (SMS sans fournisseur) : pas d'avis, donc pas d'effacement - on
       // réessaiera une autre nuit (la politique promet un avis 30 jours avant ; relecture S7-T08)
       if (!account.contact || !this.notices.canNotify(account.contact)) continue;
       const contact = account.contact;

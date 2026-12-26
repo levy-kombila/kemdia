@@ -3,7 +3,7 @@ import { TransactionContext } from "../../../database/transaction-context.js";
 
 /**
  * Boutique en examen, ouverte ou suspendue : elle doit d'abord être fermée par l'équipe (commandes de clients en
- * cours, versements à venir ; une boutique suspendue peut encore avoir des commandes ouvertes — relecture S7-T08).
+ * cours, versements à venir ; une boutique suspendue peut encore avoir des commandes ouvertes - relecture S7-T08).
  */
 const OPEN_SHOP = ["PENDING", "ACTIVE", "SUSPENDED"] as const;
 

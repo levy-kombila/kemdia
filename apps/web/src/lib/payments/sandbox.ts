@@ -22,7 +22,7 @@ export function sandboxApi(): SandboxApi {
 
 /**
  * Le téléphone simulé n'existe que là où l'opérateur simulé tourne : poste de développement, tests de bout en bout et
- * démo. En préproduction et en production — ou si `APP_ENV` manque —, la page n'existe pas (404), sans appeler l'API.
+ * démo. En préproduction et en production - ou si `APP_ENV` manque -, la page n'existe pas (404), sans appeler l'API.
  */
 export function sandboxPageEnabled(appEnv = process.env.APP_ENV): boolean {
   return appEnv === "local" || appEnv === "e2e" || appEnv === "demo";

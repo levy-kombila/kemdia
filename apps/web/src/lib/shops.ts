@@ -1,4 +1,4 @@
-import { CITIES, getCity } from "@kemdia/contracts/delivery";
+import { CITIES, getCity, neighborhoodName } from "@kemdia/contracts/delivery";
 
 /**
  * Annuaire des boutiques (S7.5-T07, ADR-0054) : lecture des paramètres d'adresse (liste blanche) et ville par défaut.
@@ -18,10 +18,8 @@ export function parseShopFilters(
   // `ville=` vide dans l'adresse : toutes les villes (le cookie ne s'impose pas)
   const cityName = params.ville ?? getCity(cookieCityId)?.name;
   const city = CITIES.find((c) => c.name === cityName);
-  const neighborhood =
-    city && params.quartier && city.neighborhoods.includes(params.quartier)
-      ? params.quartier
-      : undefined;
+  const quarter = params.quartier ? neighborhoodName(params.quartier) : "";
+  const neighborhood = city?.neighborhoods.includes(quarter) ? quarter : undefined;
   const page = params.page && /^\d{1,3}$/.test(params.page) ? Math.max(1, Number(params.page)) : 1;
   return {
     ...(city ? { city: city.name } : {}),

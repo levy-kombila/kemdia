@@ -90,7 +90,7 @@ export class PasswordConfirmationService {
 
     const account = await this.accounts.findById(accountId);
     if (!account || !account.isActive()) throw invalidSession();
-    // Vide ou trop long : forcément faux, inutile de le hacher (comme la connexion) — c'est un essai perdu
+    // Vide ou trop long : forcément faux, inutile de le hacher (comme la connexion) - c'est un essai perdu
     const length = input.password.length;
     if (length === 0 || length > PASSWORD_MAX_LENGTH)
       return this.fail(input, key, now, guard.attempts);

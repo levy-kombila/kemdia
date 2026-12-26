@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { neighborhoodName } from "@kemdia/contracts/delivery";
 import { getCity, type City } from "@/lib/delivery";
 
 const STORAGE_KEY = "kemdia.location.v1";
@@ -39,10 +40,8 @@ function parseStored(raw: string | null): DeliveryLocation | null {
     const data = JSON.parse(raw) as Partial<DeliveryLocation>;
     const city = getCity(typeof data.cityId === "string" ? data.cityId : null);
     if (!city) return null;
-    const neighborhood =
-      typeof data.neighborhood === "string" && city.neighborhoods.includes(data.neighborhood)
-        ? data.neighborhood
-        : null;
+    const saved = typeof data.neighborhood === "string" ? neighborhoodName(data.neighborhood) : "";
+    const neighborhood = city.neighborhoods.includes(saved) ? saved : null;
     return { cityId: city.id, neighborhood };
   } catch {
     return null;

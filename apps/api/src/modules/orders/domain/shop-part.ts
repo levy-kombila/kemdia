@@ -2,7 +2,7 @@ import type { OrderStatus } from "./order.js";
 import { OrdersError } from "./orders-error.js";
 
 /**
- * Parts d'une commande par boutique (S6-T07, ADR-0038 ; BR-013) — TypeScript pur.
+ * Parts d'une commande par boutique (S6-T07, ADR-0038 ; BR-013) - TypeScript pur.
  *
  * Chaque boutique d'une commande en a une part. La part de la boutique Kemdia est acceptée d'office. Une part de vendeur
  * s'OUVRE quand la commande est confirmée (payée, ou paiement à la livraison) : le vendeur la voit et a 24 h pour

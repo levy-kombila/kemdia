@@ -1,6 +1,6 @@
-# Surveillance interne de Kemdia (S7-T06, ADR-0045) — lancée par kemdia-monitor.timer
+# Surveillance interne de Kemdia (S7-T06, ADR-0045) - lancée par kemdia-monitor.timer
 [Unit]
-Description=Kemdia — surveillance (conteneurs, HTTPS, disque, sauvegardes) et alerte Healthchecks
+Description=Kemdia - surveillance (conteneurs, HTTPS, disque, sauvegardes) et alerte Healthchecks
 Wants=docker.service
 After=docker.service
 

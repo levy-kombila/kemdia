@@ -61,7 +61,7 @@ async function startApp(
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-describe("API — socle HTTP", () => {
+describe("API - socle HTTP", () => {
   let app: NestExpressApplication;
   const database = new FakeDatabaseHealth();
   beforeAll(async () => {
@@ -203,7 +203,7 @@ describe("API — socle HTTP", () => {
   });
 });
 
-describe("API — CORS configuré", () => {
+describe("API - CORS configuré", () => {
   let app: NestExpressApplication;
   beforeAll(async () => {
     app = await startApp({ CORS_ORIGINS: "https://kemdia.com" });

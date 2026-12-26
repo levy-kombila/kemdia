@@ -119,7 +119,7 @@ test("S7.5-T07 : annuaire des boutiques, page publique et lien depuis la fiche p
   expect(missing?.status()).toBe(404);
 });
 
-test("S8-T01 : avis clients sur la fiche produit — réservés aux clients livrés", async ({
+test("S8-T01 : avis clients sur la fiche produit - réservés aux clients livrés", async ({
   page,
 }) => {
   await page.goto("/boutique/kemdia");
@@ -132,7 +132,7 @@ test("S8-T01 : avis clients sur la fiche produit — réservés aux clients livr
   await expect(page.getByRole("button", { name: "Publier mon avis" })).toHaveCount(0);
 });
 
-test("S8-T02 : « Signaler un problème » — bouton sur chaque page, compte connecté exigé", async ({
+test("S8-T02 : « Signaler un problème » - bouton sur chaque page, compte connecté exigé", async ({
   page,
 }) => {
   await page.goto("/boutiques");

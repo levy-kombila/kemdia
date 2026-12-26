@@ -1,7 +1,7 @@
 /**
  * Ventes ouvertes ? (S9-T05, ADR-0068) Lu par le SERVEUR du site au démarrage de chaque page (`SALES_OPEN`).
  *
- * - `false` : vitrine — les produits se voient, la commande et la livraison sont grisées « Bientôt disponible » ;
+ * - `false` : vitrine - les produits se voient, la commande et la livraison sont grisées « Bientôt disponible » ;
  * - absente ou autre valeur : fermées en production (rien ne se promet par oubli), ouvertes ailleurs.
  *
  * L'API a le même réglage et refuse elle-même les commandes (`VENTES_FERMEES`) : ceci ne règle que l'affichage.
