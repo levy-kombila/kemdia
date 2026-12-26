@@ -37,7 +37,7 @@ export class MailInvoiceMailer implements InvoiceMailer {
     const credit = invoice.kind === "credit_note";
     const name = cleanName(firstName) || "Bonjour";
     const doc = credit ? "votre avoir" : "votre facture";
-    const subject = `${credit ? "Avoir" : "Facture"} ${invoice.number} — commande ${invoice.orderReference}`;
+    const subject = `${credit ? "Avoir" : "Facture"} ${invoice.number} - commande ${invoice.orderReference}`;
     const intro = credit
       ? `Votre commande ${invoice.orderReference} a été annulée. Voici ${doc} ${invoice.number} de ${amount(invoice.total)}${
           invoice.creditedNumber ? `, qui annule la facture ${invoice.creditedNumber}` : ""

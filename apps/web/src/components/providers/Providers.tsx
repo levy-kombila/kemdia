@@ -13,7 +13,7 @@ import { LocationProvider } from "./LocationProvider";
 import { SalesProvider } from "./SalesProvider";
 import { ToastProvider } from "./ToastProvider";
 
-/** `signedIn` : un cookie de session existe (lu par le layout, sans appel à l'API) — panier du compte ou du navigateur. */
+/** `signedIn` : un cookie de session existe (lu par le layout, sans appel à l'API) - panier du compte ou du navigateur. */
 export function Providers({
   children,
   signedIn = false,

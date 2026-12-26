@@ -6,7 +6,7 @@ import { openIdentityCli, startupFailure } from "./cli-context.js";
 import { IdentityError, SecondFactorService } from "../modules/identity/index.js";
 
 /**
- * Commande serveur : remettre à zéro la double authentification d'un compte (S6-T03, ADR-0034) — téléphone ET codes
+ * Commande serveur : remettre à zéro la double authentification d'un compte (S6-T03, ADR-0034) - téléphone ET codes
  * de secours perdus.
  *
  *   pnpm --filter @kemdia/api mfa:reset <e-mail ou téléphone>

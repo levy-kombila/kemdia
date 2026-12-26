@@ -27,7 +27,7 @@ export class MailFollowMailer implements FollowMailer {
     const shops = [...byShop].map(([name, products]) => ({
       name: clean(name, 60),
       products: products.map((product) => ({
-        label: `${clean(product.title, 120)} — ${money(product.price)}`,
+        label: `${clean(product.title, 120)} - ${money(product.price)}`,
         url: `${this.siteUrl}/produit/${encodeURIComponent(product.slug)}`,
       })),
     }));

@@ -27,7 +27,7 @@ export function ReviewForm({ slug, mine }: { slug: string; mine: OwnReview | nul
       {mine && (
         <p className="text-sm">
           État : <strong>{STATUS[mine.status]}</strong>
-          {mine.status === "rejected" && mine.rejectReason && <> — motif : {mine.rejectReason}</>}
+          {mine.status === "rejected" && mine.rejectReason && <> - motif : {mine.rejectReason}</>}
         </p>
       )}
       {done &&

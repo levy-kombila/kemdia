@@ -1,5 +1,5 @@
 # =============================================================================
-# Kemdia EN LIGNE depuis ton PC (S6-T00, ADR-0031) — tests à distance par un tunnel Cloudflare.
+# Kemdia EN LIGNE depuis ton PC (S6-T00, ADR-0031) - tests à distance par un tunnel Cloudflare.
 #
 # NE PAS lancer à la main : utilise deploy\windows\en-ligne.ps1 (il prépare les variables ci-dessous)
 # et deploy\windows\hors-ligne.ps1 pour couper. Guide : docs/guides/en-ligne-docker.md.

@@ -55,7 +55,7 @@ const expiredTicket = () =>
   );
 
 /**
- * Mot de passe oublié (FR-012) — ADR-0018.
+ * Mot de passe oublié (FR-012) - ADR-0018.
  *
  * - Adresse sans compte : même réponse, mêmes limites, AUCUN e-mail (choix du 2026-10-08), ticket leurre.
  * - Le bon code avec le ticket : nouveau mot de passe, blocage BR-040 levé, toutes les autres sessions fermées,

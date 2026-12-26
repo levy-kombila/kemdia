@@ -1,7 +1,7 @@
 {
   "name": "kemdia",
   "private": true,
-  "description": "Kemdia — plateforme e-commerce (Gabon)",
+  "description": "Kemdia - plateforme e-commerce (Gabon)",
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",

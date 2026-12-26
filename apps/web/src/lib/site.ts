@@ -25,7 +25,7 @@ export function siteTagline(): string {
 export function siteDescription(): string {
   return salesOpen()
     ? SITE.description
-    : "Kemdia, la place de marché en ligne du Gabon : découvrez les produits des vendeurs gabonais — high-tech, mode, maison, beauté et sport. Commande en ligne bientôt disponible.";
+    : "Kemdia, la place de marché en ligne du Gabon : découvrez les produits des vendeurs gabonais - high-tech, mode, maison, beauté et sport. Commande en ligne bientôt disponible.";
 }
 
 /**

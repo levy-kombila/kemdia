@@ -1,5 +1,5 @@
 /**
- * Logique pure du panier (sans React) — facile à tester.
+ * Logique pure du panier (sans React) - facile à tester.
  *
  * Une ligne de panier est identifiée par sa VARIANTE (S3-T05, FR-013) : deux couleurs d'un même produit
  * sont deux lignes. `productId` ne sert qu'à l'affichage (lien vers la fiche).

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# backup.sh — sauvegardes chiffrées de Kemdia avec restic (S7-T05, ADR-0044). En root.
+# backup.sh - sauvegardes chiffrées de Kemdia avec restic (S7-T05, ADR-0044). En root.
 #
 #   sudo /opt/kemdia/bin/backup.sh init          une fois : mot de passe des sauvegardes + dépôts (local, S3)
 #   sudo /opt/kemdia/bin/backup.sh [env...]      sauvegarde (par défaut : chaque environnement déployé)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# setup-server.sh — préparation et durcissement d'un VPS Ubuntu 24.04 pour Kemdia.
+# setup-server.sh - préparation et durcissement d'un VPS Ubuntu 24.04 pour Kemdia.
 # À lancer UNE fois, en root, sur un serveur neuf :
 #
 #   scp -r deploy root@IP_DU_SERVEUR:/root/kemdia-deploy

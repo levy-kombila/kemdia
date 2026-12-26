@@ -33,7 +33,7 @@ env:
 
 jobs:
   zap:
-    name: ZAP ${{ (github.event_name == 'pull_request' || inputs.mode == 'passif') && 'passif' || 'actif' }} — ${{ matrix.cible }}
+    name: ZAP ${{ (github.event_name == 'pull_request' || inputs.mode == 'passif') && 'passif' || 'actif' }} - ${{ matrix.cible }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
@@ -114,7 +114,7 @@ jobs:
           [ "$c" = 401 ] || [ "$c" = 403 ] || { echo "::error::route de l'équipe : $c sans session (refus attendu)"; exit 1; }
           echo "✅ sessions valides ; contrôle d'accès de l'équipe vérifié"
 
-      - name: Scan ZAP (${{ env.MODE }}, ${{ matrix.cible }}) — anonyme, client, vendeur, équipe
+      - name: Scan ZAP (${{ env.MODE }}, ${{ matrix.cible }}) - anonyme, client, vendeur, équipe
         run: |
           # Les routes de l'équipe exigent une double authentification de moins de 15 min : renouvelée pendant le scan
           ( while sleep 240; do

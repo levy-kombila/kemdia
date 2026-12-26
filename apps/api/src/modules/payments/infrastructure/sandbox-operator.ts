@@ -59,7 +59,7 @@ const httpSender: NotificationSender = async (url, body, headers) => {
 };
 
 /**
- * Opérateur Mobile Money SIMULÉ (S5-T05, ADR-0027) — poste de développement et démo seulement, jamais en production.
+ * Opérateur Mobile Money SIMULÉ (S5-T05, ADR-0027) - poste de développement et démo seulement, jamais en production.
  *
  * Il joue le rôle de l'opérateur : il reçoit la demande de paiement (port `PaymentProvider`), la montre sur le
  * « téléphone simulé » du client, puis, quand le client valide (code PIN fictif) ou refuse, il envoie une notification

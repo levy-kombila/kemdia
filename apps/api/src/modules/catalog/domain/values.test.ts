@@ -3,7 +3,7 @@ import { searchable } from "./values.js";
 
 describe("searchable", () => {
   it("minuscules, sans accents ni ponctuation", () => {
-    expect(searchable("  Écouteurs Bluetooth — ÉDITION « Noël » ")).toBe(
+    expect(searchable("  Écouteurs Bluetooth - ÉDITION « Noël » ")).toBe(
       "ecouteurs bluetooth edition noel",
     );
   });

@@ -51,7 +51,7 @@ export async function requireTeamMember(path: string, role?: StaffRole): Promise
 /**
  * État de la double authentification du membre. Session refusée par l'API → la session est OUBLIÉE de la mémoire de
  * 10 s du site avant d'aller à la connexion (sinon la page de connexion, qui la croirait encore ouverte, renverrait
- * ici : boucle — relecture S6-T05) ; rôle retiré entre-temps → 404. Le reste (API en panne) est rendu à l'appelant.
+ * ici : boucle - relecture S6-T05) ; rôle retiré entre-temps → 404. Le reste (API en panne) est rendu à l'appelant.
  */
 export async function readSecondFactor(
   member: StaffMember,

@@ -74,7 +74,7 @@ export class VendorOrderNotifier {
       } catch (error) {
         const last = email.emailAttempts + 1 >= 5;
         this.logger.warn(
-          `e-mail de ${email.reference} impossible${last ? " — abandonné après 5 essais" : ""} : ${
+          `e-mail de ${email.reference} impossible${last ? " - abandonné après 5 essais" : ""} : ${
             error instanceof Error ? error.message : "erreur inconnue"
           }`,
         );

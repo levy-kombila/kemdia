@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Charte Kemdia — reprise de l'identité de l'ancien site (rouge / jaune / anthracite),
+ * Charte Kemdia - reprise de l'identité de l'ancien site (rouge / jaune / anthracite),
  * centralisée en « design tokens » au lieu de 18 fichiers CSS et de styles inline.
  */
 @theme {

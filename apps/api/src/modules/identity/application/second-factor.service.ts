@@ -85,7 +85,7 @@ const guardKey = (accountId: string) => `2fa:${accountId.toLowerCase()}`;
 /**
  * Double authentification de l'équipe (MED-15, S6-T03, ADR-0034).
  *
- * 1. `setup` : un modérateur ou un administrateur redonne son MOT DE PASSE et reçoit un secret (QR code) — une
+ * 1. `setup` : un modérateur ou un administrateur redonne son MOT DE PASSE et reçoit un secret (QR code) - une
  *    session volée seule ne suffit pas pour inscrire le téléphone de l'attaquant ;
  * 2. `enable` : il donne le premier code de son application → 2FA activée, 10 codes de secours donnés UNE fois,
  *    session confirmée ;
@@ -138,7 +138,7 @@ export class SecondFactorService {
     this.requireStaff(session);
     if (!this.box.available) throw unavailable();
     const accountId = session.account.id;
-    // Déjà activée : refus AVANT de regarder le mot de passe (sinon la réponse dirait s'il est juste — relecture S6-T03)
+    // Déjà activée : refus AVANT de regarder le mot de passe (sinon la réponse dirait s'il est juste - relecture S6-T03)
     if ((await this.factors.find(accountId))?.enabledAt) throw alreadyEnabled();
     const { now, attempts } = await this.claimAttempt(accountId);
     const account = await this.accounts.findById(accountId);
@@ -296,7 +296,7 @@ export class SecondFactorService {
   }
 
   /**
-   * Commande serveur (téléphone ET codes de secours perdus — ou volés) : supprime la 2FA du compte, FERME toutes ses
+   * Commande serveur (téléphone ET codes de secours perdus - ou volés) : supprime la 2FA du compte, FERME toutes ses
    * sessions et rend le MOT DE PASSE inutilisable (relecture de sécurité S6-T03) : un voleur qui connaîtrait aussi le
    * mot de passe ne peut pas se reconnecter pour inscrire son téléphone. Le titulaire passe par « Mot de passe
    * oublié » (sa boîte e-mail), se reconnecte et réactive la 2FA. Journal (« system ») et avis de sécurité.

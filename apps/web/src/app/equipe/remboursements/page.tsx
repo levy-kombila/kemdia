@@ -91,7 +91,7 @@ export default async function RefundsPage({
                 Commande {refund.orderReference} · {REASON[refund.reason]} · depuis le{" "}
                 {formatDateTime(refund.createdAt)}
                 {refund.doneAt &&
-                  ` · fait le ${formatDateTime(refund.doneAt)} (réf. ${refund.externalReference ?? "—"})`}
+                  ` · fait le ${formatDateTime(refund.doneAt)} (réf. ${refund.externalReference ?? "-"})`}
               </p>
               {refund.status === "to_do" && (
                 <form

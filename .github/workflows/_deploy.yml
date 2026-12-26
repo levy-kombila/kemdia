@@ -96,6 +96,6 @@ jobs:
             echo "| Version | \`$VERSION\` |"
             echo "| Site | \`$IMAGE\` |"
             echo "| API | \`$API_IMAGE\` |"
-            echo "| URL | ${URL:-—} |"
+            echo "| URL | ${URL:--} |"
             echo "| Résultat | ${{ job.status }} |"
           } >> "$GITHUB_STEP_SUMMARY"

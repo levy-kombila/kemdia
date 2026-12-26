@@ -59,7 +59,7 @@ type CartApi = {
   remove: (variantId: string) => void;
   clear: () => void;
   /**
-   * Connecté : relit le panier du compte (après une commande, l'API en a retiré les articles commandés — S5-T07).
+   * Connecté : relit le panier du compte (après une commande, l'API en a retiré les articles commandés - S5-T07).
    * Sans effet pour le panier du navigateur.
    */
   reload: () => Promise<void>;

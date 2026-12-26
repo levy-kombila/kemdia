@@ -140,8 +140,8 @@ export function CatalogImportForm() {
                 <tbody>
                   {report.issues.map((issue, i) => (
                     <tr key={i} className="border-ink-100 border-b align-top">
-                      <td className="py-2 pr-3">{issue.line || "—"}</td>
-                      <td className="py-2 pr-3">{issue.column ?? "—"}</td>
+                      <td className="py-2 pr-3">{issue.line || "-"}</td>
+                      <td className="py-2 pr-3">{issue.column ?? "-"}</td>
                       <td className="py-2">{issue.message}</td>
                     </tr>
                   ))}

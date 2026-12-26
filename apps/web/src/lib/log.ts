@@ -1,13 +1,13 @@
 /**
  * Journal du serveur du site (S7-T06, ADR-0045).
  *
- * - En production : **une ligne JSON par événement**, au même format que l'API (pino) — `level` (30 info, 40
+ * - En production : **une ligne JSON par événement**, au même format que l'API (pino) - `level` (30 info, 40
  *   avertissement, 50 erreur), `time` (ms), `service`, `version`, `env`, `scope`, `msg`. Lisible par `docker logs`,
  *   `jq` et n'importe quel outil de surveillance ; un retour à la ligne glissé dans un message ne peut pas fabriquer une
  *   fausse ligne de journal (il est échappé).
  * - Ailleurs (développement, tests) : le texte habituel `[scope] message`, plus lisible.
  *
- * Règle inchangée : **aucune donnée personnelle** dans un message (ni e-mail, ni téléphone, ni valeur reçue) — seulement
+ * Règle inchangée : **aucune donnée personnelle** dans un message (ni e-mail, ni téléphone, ni valeur reçue) - seulement
  * la route, le statut et la nature du problème.
  */
 

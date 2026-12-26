@@ -409,7 +409,7 @@ export default async function VendorProductPage({
       )}
       {archived && (
         <p className="text-ink-500 text-sm">
-          Catégorie : {categoryLabel(tree, product.categoryId) ?? "—"}
+          Catégorie : {categoryLabel(tree, product.categoryId) ?? "-"}
         </p>
       )}
 

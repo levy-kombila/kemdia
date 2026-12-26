@@ -5,7 +5,7 @@ import { wakeCatalogApi } from "./wake-api";
 
 /**
  * Vérification au démarrage du serveur (Node.js uniquement, appelée par src/instrumentation.ts).
- * Configuration fausse — par exemple APP_ENV=production sans API_URL — : message clair, puis arrêt (code 1).
+ * Configuration fausse - par exemple APP_ENV=production sans API_URL - : message clair, puis arrêt (code 1).
  * Sur la démo Render, réveille aussi l'API en arrière-plan (S3-T07, voir wake-api.ts).
  */
 export function checkConfigurationAtStartup(): void {

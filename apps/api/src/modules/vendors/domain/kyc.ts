@@ -2,7 +2,7 @@ import { normalizeGabonPhone } from "./gabon-phone.js";
 import { VendorsError } from "./vendors-error.js";
 
 /**
- * Dossier de vérification d'un vendeur, KYC (S6-T08, ADR-0039 ; BR-024) — TypeScript pur.
+ * Dossier de vérification d'un vendeur, KYC (S6-T08, ADR-0039 ; BR-024) - TypeScript pur.
  *
  * Le vendeur remplit son dossier (identité, RCCM pour une entreprise, compte de versement), envoie les photos
  * demandées, puis l'envoie. Un administrateur le valide ou le refuse (motif montré au vendeur). Après un refus, le

@@ -10,6 +10,7 @@
 1. `git switch main && git pull`
 2. `git switch -c feature/S2-T03-liste-envies`
 3. Coder + tests. Avant de pousser : `pnpm lint && pnpm typecheck && pnpm test`
+   Tiret simple « - » dans le code, les textes et les documents : jamais de tiret cadratin (ADR-0086).
 4. Commits au format **Conventional Commits** :
    - `feat(panier): ajout du bouton vider le panier (S1-T09)`
    - `fix(produit): quantité bornée au stock`

@@ -87,7 +87,7 @@ export function checkPrismaSchema(files: readonly PrismaFile[]): string[] {
         const other = owner.get(type);
         if (other && other !== file.module) {
           problems.push(
-            `${file.module}.prisma : ${block.name} référence ${type} du module « ${other} » — stocker son UUID, sans relation`,
+            `${file.module}.prisma : ${block.name} référence ${type} du module « ${other} » - stocker son UUID, sans relation`,
           );
         }
       }

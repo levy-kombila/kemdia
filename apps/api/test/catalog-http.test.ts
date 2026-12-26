@@ -109,7 +109,7 @@ const matches = <T>(schema: z.ZodType<T>, body: unknown): T => {
   return result.data;
 };
 
-describe("API catalogue — routes HTTP", () => {
+describe("API catalogue - routes HTTP", () => {
   let app: NestExpressApplication;
   // Une adresse différente par test : la limitation de débit (10/min ici) ne gêne pas les autres tests
   let ip = 0;
@@ -282,7 +282,7 @@ describe("API catalogue — routes HTTP", () => {
   });
 });
 
-describe("API catalogue — documentation désactivée", () => {
+describe("API catalogue - documentation désactivée", () => {
   let app: NestExpressApplication;
   beforeAll(async () => {
     app = await startApp({ API_DOCS: "false" });

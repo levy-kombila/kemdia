@@ -1,6 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # =============================================================================
-# backup-lib.sh — réglages communs à backup.sh et restore.sh (S7-T05, ADR-0044). Lu par `source`, jamais exécuté.
+# backup-lib.sh - réglages communs à backup.sh et restore.sh (S7-T05, ADR-0044). Lu par `source`, jamais exécuté.
 # =============================================================================
 
 ROOT=${KEMDIA_ROOT:-/opt/kemdia}

@@ -129,7 +129,7 @@ export class VendorProductService {
     });
   }
 
-  /** Prix, stock, activation : sans modération, mais tracé (litige, arnaque au prix — relecture S6-T02). */
+  /** Prix, stock, activation : sans modération, mais tracé (litige, arnaque au prix - relecture S6-T02). */
   updateVariant(
     accountId: string,
     productId: string,

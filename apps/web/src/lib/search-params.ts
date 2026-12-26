@@ -1,7 +1,7 @@
 /**
  * Validation stricte des paramètres d'URL.
  * Leçon de l'audit (MED-13) : le tri venait directement de l'URL vers order_by().
- * Ici, toute valeur inconnue retombe sur une valeur par défaut — jamais d'erreur 500.
+ * Ici, toute valeur inconnue retombe sur une valeur par défaut - jamais d'erreur 500.
  */
 
 export const SORT_OPTIONS = {

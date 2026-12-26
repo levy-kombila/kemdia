@@ -40,7 +40,7 @@ function tooManyAttempts(lockedUntil: Date, now: Date): IdentityError {
 }
 
 /**
- * Connexion (FR-004, BR-040, BR-041) — ADR-0017.
+ * Connexion (FR-004, BR-040, BR-041) - ADR-0017.
  *
  * Rien ne distingue une adresse sans compte d'un mauvais mot de passe :
  * - même message (« identifiant ou mot de passe incorrect ») ;

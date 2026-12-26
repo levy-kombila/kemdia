@@ -1,5 +1,5 @@
 # =============================================================================
-# CI/CD — à chaque Pull Request : qualité + image scannée.
+# CI/CD - à chaque Pull Request : qualité + image scannée.
 #          à chaque push sur main : idem + publication de l'image + déploiement STAGING automatique.
 # La production est déployée par release.yml (tag de version vX.Y.Z).
 # =============================================================================
@@ -106,7 +106,7 @@ jobs:
           retention-days: 7
 
   database:
-    name: API — migrations et intégration (PostgreSQL)
+    name: API - migrations et intégration (PostgreSQL)
     runs-on: ubuntu-24.04
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -205,7 +205,7 @@ jobs:
 
       - name: Construire l'API
         run: pnpm --filter @kemdia/api build
-      - name: Construire le site — avec une API injoignable (preuve S3-T05)
+      - name: Construire le site - avec une API injoignable (preuve S3-T05)
         # Une adresse d'API qui ne répond pas est configurée pendant `next build` : si une page lisait
         # le catalogue à la construction, la garde (lib/catalog) ferait échouer cette étape.
         env:
@@ -359,7 +359,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Scanner l'image (Trivy — CVE critiques et hautes)
+      - name: Scanner l'image (Trivy - CVE critiques et hautes)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: kemdia-web:scan
@@ -371,7 +371,7 @@ jobs:
         run: |
           wait_up() { for i in $(seq 1 40); do curl -fsS "$1/api/health" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
-          echo "Cas 2 et 3 — sans API_URL (production comme démo) : le site doit refuser de démarrer"
+          echo "Cas 2 et 3 - sans API_URL (production comme démo) : le site doit refuser de démarrer"
           for env in production demo; do
             set +e
             timeout 60 docker run --rm -e APP_ENV=$env kemdia-web:scan > "sans-api-$env.log" 2>&1
@@ -382,7 +382,7 @@ jobs:
             grep -q "API_URL : obligatoire" "sans-api-$env.log"
           done
 
-          echo "Cas 1 — API_URL définie mais injoignable : page d'erreur, jamais de catalogue de secours"
+          echo "Cas 1 - API_URL définie mais injoignable : page d'erreur, jamais de catalogue de secours"
           docker run -d --name cas1 -p 3101:3000 -e APP_ENV=staging \
             -e API_URL=http://127.0.0.1:9 -e API_INTERNAL_KEY="$(openssl rand -hex 32)" kemdia-web:scan
           wait_up http://127.0.0.1:3101
@@ -392,7 +392,7 @@ jobs:
           if grep -q "Apple Google Pixel Modern Blanc" cas1.html; then echo "::error::produit affiché sans API"; exit 1; fi
           echo "### Image : sans API le site refuse de démarrer ; API muette → page d'erreur" >> "$GITHUB_STEP_SUMMARY"
 
-      # 2. Publier (main uniquement) — le cache rend cette étape quasi instantanée
+      # 2. Publier (main uniquement) - le cache rend cette étape quasi instantanée
       # Une seule construction poussée vers GHCR ET Docker Hub : même digest partout
       - name: Publier l'image (GHCR + Docker Hub)
         id: push
@@ -422,7 +422,7 @@ jobs:
             echo "### Image publiée"
             echo "- GHCR : \`$GHCR:main\`"
             if [ -n "$DOCKERHUB" ]; then
-              echo "- Docker Hub : \`${DOCKERHUB#docker.io/}:latest\` — https://hub.docker.com/r/${DOCKERHUB#docker.io/}"
+              echo "- Docker Hub : \`${DOCKERHUB#docker.io/}:latest\` - https://hub.docker.com/r/${DOCKERHUB#docker.io/}"
             else
               echo "- Docker Hub : non configuré : DOCKERHUB_USERNAME introuvable (ni variable ni secret)"
             fi
@@ -508,7 +508,7 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
-      - name: Scanner l'image (Trivy — CVE critiques et hautes)
+      - name: Scanner l'image (Trivy - CVE critiques et hautes)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: kemdia-api:scan
@@ -622,7 +622,7 @@ jobs:
         run: |
           for c in api demo1 demo2; do docker logs "$c" 2>&1 | tail -n 100 || true; done
 
-      # 2. Publier (main uniquement) — le cache rend cette étape quasi instantanée
+      # 2. Publier (main uniquement) - le cache rend cette étape quasi instantanée
       # Une seule construction poussée vers GHCR ET Docker Hub (S3-T07) : même digest partout
       - name: Publier l'image (GHCR + Docker Hub)
         id: push
@@ -650,14 +650,14 @@ jobs:
             echo "- GHCR : \`$IMAGE:sha-$GITHUB_SHA\` (digest \`$DIGEST\`)"
             if [ -n "$DOCKERHUB_USERNAME" ]; then
               repo="${DOCKERHUB_USERNAME,,}/${DOCKERHUB_API_REPO,,}"
-              echo "- Docker Hub : \`$repo:latest\` — https://hub.docker.com/r/$repo (doit être **publique** pour la démo Render)"
+              echo "- Docker Hub : \`$repo:latest\` - https://hub.docker.com/r/$repo (doit être **publique** pour la démo Render)"
             else
               echo "- Docker Hub : non configuré : DOCKERHUB_USERNAME introuvable (ni variable ni secret)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Pile serveur (S7-T04, ADR-0043) : sans serveur loué, on monte ICI ce que le VPS fera tourner — Caddy, site, API,
-  # PostgreSQL — avec les VRAIS fichiers de deploy/ (setup-server.sh --fichiers-seulement, init-secrets.sh, deploy.sh,
+  # Pile serveur (S7-T04, ADR-0043) : sans serveur loué, on monte ICI ce que le VPS fera tourner - Caddy, site, API,
+  # PostgreSQL - avec les VRAIS fichiers de deploy/ (setup-server.sh --fichiers-seulement, init-secrets.sh, deploy.sh,
   # compose.yml, Caddyfile) et des images construites à partir du cache de la CI, servies par un registre local.
   server-stack:
     name: Pile serveur (Caddy · site · API · PostgreSQL)
@@ -679,7 +679,7 @@ jobs:
         id: stack
         uses: ./.github/actions/pile-serveur
 
-      - name: Vérifier — secrets non remplacés, droits, moindre privilège
+      - name: Vérifier - secrets non remplacés, droits, moindre privilège
         run: |
           # Un second passage ne remplace RIEN (une clé perdue rend des données illisibles)
           before=$(sudo sha256sum /opt/kemdia/secrets/production.api.env)
@@ -696,7 +696,7 @@ jobs:
             echo "::error::le fichier du site contient un secret de l'API"; exit 1
           fi
 
-      - name: Vérifier — santé, en-têtes, isolement des réseaux
+      - name: Vérifier - santé, en-têtes, isolement des réseaux
         run: |
           health() { curl -fsSk --max-time 10 https://localhost/api/health; }
           for i in $(seq 1 20); do health | grep -q '"version":"ci-v1"' && break; sleep 3; done
@@ -745,7 +745,7 @@ jobs:
 
       # S7-T05 (ADR-0044) : base remplie → sauvegarde chiffrée (locale + S3) → perte du serveur (base ET dépôt local
       # effacés) → restauration depuis S3 → contenu identique table par table, site et API en ligne.
-      - name: Sauvegardes — chiffrées, copie S3, restauration après perte du serveur
+      - name: Sauvegardes - chiffrées, copie S3, restauration après perte du serveur
         run: |
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q restic >/dev/null
           restic version
@@ -839,7 +839,7 @@ jobs:
 
       # S7-T06 (ADR-0045) : la surveillance du serveur, lancée par systemd comme sur le VPS, envoie ses signaux à un
       # faux Healthchecks local ; pannes simulées (base arrêtée, sauvegarde ratée, disque plein) puis retour à la normale.
-      - name: Surveillance — alertes Healthchecks, pannes simulées, journaux JSON du site
+      - name: Surveillance - alertes Healthchecks, pannes simulées, journaux JSON du site
         run: |
           cat > "$RUNNER_TEMP/hc.py" <<'PY'
           import http.server, sys

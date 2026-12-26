@@ -35,7 +35,7 @@ export interface AccessRule {
 const ACCESS_RULE = Symbol("ACCESS_RULE");
 
 /**
- * Protège une route par rôle (S4-T06, ADR-0020) — à utiliser par TOUS les modules :
+ * Protège une route par rôle (S4-T06, ADR-0020) - à utiliser par TOUS les modules :
  *
  * ```ts
  * @Authorize("vendor")                              // vendeurs (S6)

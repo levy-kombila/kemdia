@@ -5,15 +5,15 @@
 # (pas de force push). Toute autre clé, dans un autre commit ou fichier, reste détectée.
 c10280f758bf8ff7e64789e1efaf90e60ac973d2:apps/api/test/catalog-http.int.test.ts:generic-api-key:34
 c10280f758bf8ff7e64789e1efaf90e60ac973d2:apps/api/test/catalog-http.test.ts:generic-api-key:35
-# S3-T05 (PR #22) : faux positifs — la règle générique a pris une adresse de test (domaine api.invalid, route des catégories)
+# S3-T05 (PR #22) : faux positifs - la règle générique a pris une adresse de test (domaine api.invalid, route des catégories)
 # pour une clé, dans un test puis dans le commentaire qui l'expliquait ici. Aucune valeur secrète ; les deux lignes sont réécrites.
 a568709fd95b361b4300bd5558bfe09ec0a62e9c:apps/web/src/lib/catalog/index.test.ts:generic-api-key:52
 39b78db0e485558656a7440427ea752ccaa506aa:.gitleaksignore:generic-api-key:8
-# S5-T01 (PR #38) : faux positifs — la règle générique a pris l'adresse de l'API de test (« http://api:4000/api/v1/cart… »)
+# S5-T01 (PR #38) : faux positifs - la règle générique a pris l'adresse de l'API de test (« http://api:4000/api/v1/cart… »)
 # pour une clé, dans les tests de l'adaptateur du panier. Aucune valeur secrète ; adresses réécrites dans le commit suivant.
 131fc176960e28923813a973304379393c2aa26b:apps/web/src/lib/orders/api-cart.test.ts:generic-api-key:52
 131fc176960e28923813a973304379393c2aa26b:apps/web/src/lib/orders/api-cart.test.ts:generic-api-key:83
-# S9-T17 (PR #150) : faux positifs — identifiant inventé (UUID) nommé « TOKEN » dans deux tests, sans aucun usage réel.
+# S9-T17 (PR #150) : faux positifs - identifiant inventé (UUID) nommé « TOKEN » dans deux tests, sans aucun usage réel.
 # Tiré au hasard dès le commit suivant ; l'historique n'est pas réécrit.
 0fd20bf1ce97c69f1e0252687675b587c1376b7c:apps/api/src/modules/vendors/infrastructure/follow-mailer.test.ts:generic-api-key:12
 0fd20bf1ce97c69f1e0252687675b587c1376b7c:apps/web/src/lib/follows/follows.test.ts:generic-api-key:6

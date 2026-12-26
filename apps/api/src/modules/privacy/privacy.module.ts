@@ -16,7 +16,7 @@ import { PrivacyController } from "./interface/privacy.controller.js";
 
 /**
  * Module privacy (S7-T08, ADR-0047) : droits sur les données personnelles (loi gabonaise n°001/2011 modifiée par la
- * loi n°025/2023, autorité APDPVP) — copie, suppression du compte, effacement des comptes inactifs. Il assemble les
+ * loi n°025/2023, autorité APDPVP) - copie, suppression du compte, effacement des comptes inactifs. Il assemble les
  * `XxxPersonalData` des autres modules ; aucun module ne l'importe.
  */
 @Module({

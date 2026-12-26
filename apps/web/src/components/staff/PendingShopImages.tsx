@@ -24,7 +24,7 @@ export function PendingShopImages({ items }: PendingShopImageList) {
               <Link href={`/equipe/boutiques/${shopId}`} className="underline">
                 {shopName}
               </Link>{" "}
-              — {LABEL[kind]}
+              - {LABEL[kind]}
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -4,7 +4,7 @@ import { formatFCFA } from "@/lib/format";
 import type { Variant } from "@/lib/types";
 
 /**
- * Choix de la variante (couleur, taille… — FR-013) : de simples liens `?variante=<référence>`.
+ * Choix de la variante (couleur, taille… - FR-013) : de simples liens `?variante=<référence>`.
  * La page est recalculée par le serveur : prix, stock et bouton « Ajouter au panier » suivent la variante.
  * Affiché seulement quand il y a vraiment un choix (au moins deux variantes).
  */

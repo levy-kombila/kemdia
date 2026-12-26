@@ -7,7 +7,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
     <Link
       href="/"
       className={cn("group inline-flex items-center gap-2", className)}
-      aria-label="Kemdia — accueil"
+      aria-label="Kemdia - accueil"
     >
       <span
         aria-hidden

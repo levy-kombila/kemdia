@@ -69,9 +69,9 @@ async function calibrate(browser: Browser): Promise<Calibration> {
 
 const BUDGET = {
   fcp: 2000, // premier affichage (ms)
-  lcp: 2500, // plus grand élément affiché (ms) — « bon » selon Google
+  lcp: 2500, // plus grand élément affiché (ms) - « bon » selon Google
   cls: 0.1, // décalages de mise en page
-  tbt: 300, // blocage du fil principal (ms) — avertissement au-delà, voir plus bas
+  tbt: 300, // blocage du fil principal (ms) - avertissement au-delà, voir plus bas
   tbtMax: 0, // blocage au-delà duquel la PR échoue (0 : jamais, la mesure reste indicative)
   jsKb: 300, // JavaScript transféré (Ko compressés)
   totalKb: 1200, // poids total transféré (Ko)
@@ -257,7 +257,7 @@ for (const { name, path, override, why, runs = RUNS } of PAGES) {
     expect.soft(m.fcp, "premier affichage (ms)").toBeLessThanOrEqual(b.fcp);
     expect.soft(m.lcp, "plus grand élément (ms)").toBeLessThanOrEqual(b.lcp);
     expect
-      .soft(m.cls, `décalages de mise en page — éléments : ${m.shifts?.join(" | ") || "aucun"}`)
+      .soft(m.cls, `décalages de mise en page - éléments : ${m.shifts?.join(" | ") || "aucun"}`)
       .toBeLessThanOrEqual(b.cls);
     // Le blocage dépend beaucoup de la machine (les serveurs de CI sont partagés et irréguliers) : au-delà du budget,
     // il est signalé ; il ne bloque la PR qu'au-delà de `tbtMax` (accueil seulement : 350 ms au S7-T03, 300 ms depuis le

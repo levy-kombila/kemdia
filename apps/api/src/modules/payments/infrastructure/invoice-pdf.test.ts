@@ -31,12 +31,12 @@ export const SAMPLE: InvoiceRecord = {
   buyer: {
     name: "Marie Nzé",
     phone: "+241077123456",
-    address: "Glass — Portail bleu face à la pharmacie, Libreville",
+    address: "Glass - Portail bleu face à la pharmacie, Libreville",
   },
   lines: [
     {
       title: "Smartphone Tecno Spark 20 Pro",
-      variantName: "128 Go — Noir",
+      variantName: "128 Go - Noir",
       quantity: 1,
       unitPrice: 95_000,
       lineTotal: 95_000,
@@ -70,7 +70,7 @@ describe("Facture en PDF (S5-T06)", () => {
   it("caractères inconnus de la police (emoji, chinois, contrôle) : remplacés, jamais d'erreur", async () => {
     const odd = {
       ...SAMPLE,
-      buyer: { ...SAMPLE.buyer, name: "Awa 😀 王 \u0007 Ndong", address: "Akanda — villa 3" },
+      buyer: { ...SAMPLE.buyer, name: "Awa 😀 王 \u0007 Ndong", address: "Akanda - villa 3" },
     };
     await expect(renderer.render(odd)).resolves.toBeInstanceOf(Uint8Array);
   });
@@ -121,7 +121,7 @@ describe("Facture par e-mail (S5-T06)", () => {
     await mailer.send("awa@exemple.ga", SAMPLE, "<b>Awa</b>\r\nBcc: x", new Uint8Array([37, 80]));
     expect(sent[0]).toMatchObject({
       to: "awa@exemple.ga",
-      subject: "Facture KMD-F-2026-000042 — commande KMD-7F3K9Q",
+      subject: "Facture KMD-F-2026-000042 - commande KMD-7F3K9Q",
       tag: "kemdia-factures",
       attachments: [{ filename: "KMD-F-2026-000042.pdf", contentType: "application/pdf" }],
     });

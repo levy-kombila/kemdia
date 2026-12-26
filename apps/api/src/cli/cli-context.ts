@@ -9,7 +9,7 @@ import { IdentityModule } from "../modules/identity/index.js";
 
 /**
  * Contexte Nest des commandes serveur (`admin:grant`, `admin:revoke`, `mfa:reset`) : seulement ce qu'il faut pour le
- * module identité — ni HTTP, ni documentation.
+ * module identité - ni HTTP, ni documentation.
  *
  * - `ThrottlerModule` : depuis le S4-T07, le garde de session du module identité dépend du stockage des limites de
  *   débit. Sans lui, Nest refuse de démarrer.

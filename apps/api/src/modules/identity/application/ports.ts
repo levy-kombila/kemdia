@@ -266,7 +266,7 @@ export interface StaffDirectory {
   }): Promise<{ items: StaffRecord[]; next: StaffCursor | null }>;
   /**
    * Verrouille le compte jusqu'à la fin de la transaction et le relit (rôles compris) ; `null` s'il n'existe pas.
-   * `deleted` : compte effacé (données personnelles) — jamais réactivé.
+   * `deleted` : compte effacé (données personnelles) - jamais réactivé.
    */
   lock(accountId: string): Promise<{ account: Account; deleted: boolean } | null>;
   /** Change le statut (actif ⇄ désactivé) d'un compte verrouillé. */
@@ -323,7 +323,7 @@ export interface KnownDeviceRepository {
 }
 
 /**
- * Transaction partagée (ADR-0020) : tout ce que `work` écrit — dans ce module ET dans le journal d'audit —
+ * Transaction partagée (ADR-0020) : tout ce que `work` écrit - dans ce module ET dans le journal d'audit -
  * est enregistré ensemble ou pas du tout. Un appel imbriqué rejoint la transaction en cours.
  */
 export interface TransactionRunner {
