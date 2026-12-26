@@ -15,6 +15,8 @@ import { OrderPayments } from "./application/order-payments.service.js";
 import { DeliveryTariffs } from "./application/delivery-tariffs.js";
 import { OrderShipping } from "./application/order-shipping.service.js";
 import { OrderService } from "./application/order.service.js";
+import { SalesService } from "./application/sales.service.js";
+import { AdminSalesController } from "./interface/admin-sales.controller.js";
 import { VendorOrders } from "./application/vendor-orders.service.js";
 import {
   CART_CATALOG,
@@ -58,6 +60,8 @@ import { SupportOrderController } from "./interface/support-order.controller.js"
     CodSettingsController,
     // Service client, lecture seule (S7.5-T04)
     SupportOrderController,
+    // Ventes de tout Kemdia (S9-T03)
+    AdminSalesController,
   ],
   providers: [
     // Achats vérifiés pour les avis (S8-T01)
@@ -77,6 +81,7 @@ import { SupportOrderController } from "./interface/support-order.controller.js"
     DeliveryTariffs,
     OrderShipping,
     VendorOrders,
+    SalesService,
     { provide: COD_SETTINGS_REPOSITORY, useClass: PrismaCodSettingsRepository },
     { provide: COUPON_REPOSITORY, useClass: PrismaCouponRepository },
     OverdueOrdersScheduler,

@@ -70,6 +70,7 @@
 | **4.59** | 2026-12-26 | S9     | Lien d'installation dans le menu et le compte (ADR-0088) : §3.62 (nouvelle)                                                                                                                                                                                                                                                                                                   |
 | **4.60** | 2026-12-26 | S9     | Caddy sur 127.0.0.1 dans la CI (ADR-0089) : §3.61                                                                                                                                                                                                                                                                                                                             |
 | **4.61** | 2026-12-26 | S9     | Espace vendeur : tableau de bord et tableaux (ADR-0090) : §3.63 (nouvelle), contrat 2.17.0                                                                                                                                                                                                                                                                                    |
+| **4.62** | 2026-12-26 | S9     | Espace de l'équipe : menu par thème, ventes, tableaux (ADR-0091) : §3.64 (nouvelle), contrat 2.18.0                                                                                                                                                                                                                                                                           |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1535,6 +1536,11 @@ page `/compte`. Caché dans l'application installée. Le tiroir rend le focus au
 Décision : [ADR-0090](adr/0090-tableau-de-bord-vendeur.md). `GET /vendors/dashboard` : `VendorDashboardService` (module `vendors`)
 réunit `VendorOrders.activity` (à traiter, ventes par jour de Libreville), `VendorCatalog.counts` (produits, stock) et les abonnés.
 `GET /vendors/products?stock=low` : produits en ligne à réapprovisionner. Graphique SVG sans bibliothèque (`SalesChart`).
+
+### 3.64 Espace de l'équipe (S9-T03, deuxième partie)
+
+Décision : [ADR-0091](adr/0091-espace-equipe.md). `StaffMenu` : liens par thème, filtrés par rôle. `GET /admin/sales`
+(`SalesService`, module `orders`, rôle finance) : ventes de tout Kemdia par jour, même calcul des jours que §3.63.
 
 ## 4. Choix technologiques
 

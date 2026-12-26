@@ -12,10 +12,16 @@ const label = (day: SalesDay) =>
   `${formatShortDate(day.date)} : ${formatFCFA(day.amount)}, ${day.orders} commande${day.orders > 1 ? "s" : ""}`;
 
 /**
- * Ventes par jour (S9-T03) : une barre par jour, dessinée en SVG sans bibliothèque. Toucher ou survoler un jour montre
+ * Ventes par jour (S9-T03), espaces vendeur et équipe : une barre par jour, dessinée en SVG sans bibliothèque. Toucher ou survoler un jour montre
  * son montant ; le tableau dit la même chose aux lecteurs d'écran et au clavier.
  */
-export function SalesChart({ days }: { days: SalesDay[] }) {
+export function SalesChart({
+  days,
+  empty = "Pas encore de vente sur cette période. Vos ventes de chaque jour s'afficheront ici.",
+}: {
+  days: SalesDay[];
+  empty?: string;
+}) {
   const [chosen, setChosen] = useState<number | null>(null);
   const top = niceMax(Math.max(...days.map((d) => d.amount)));
   const slot = WIDTH / days.length;
@@ -23,11 +29,7 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
   const sold = days.filter((d) => d.orders > 0);
 
   if (sold.length === 0) {
-    return (
-      <p className="text-ink-500 rounded-lg py-6 text-center text-sm">
-        Pas encore de vente sur cette période. Vos ventes de chaque jour s&apos;afficheront ici.
-      </p>
-    );
+    return <p className="text-ink-500 rounded-lg py-6 text-center text-sm">{empty}</p>;
   }
   return (
     <div>

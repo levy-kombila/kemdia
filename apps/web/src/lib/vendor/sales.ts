@@ -1,4 +1,4 @@
-import type { VendorDashboard } from "@kemdia/contracts";
+import type { AdminSales } from "@kemdia/contracts";
 
 /** Évolution en pourcentage entier ; `null` : rien avant, donc rien à comparer (S9-T03). */
 export function changePercent(current: number, previous: number): number | null {
@@ -21,4 +21,4 @@ export function niceMax(max: number): number {
   return [1, 2, 5, 10].map((n) => n * power).find((n) => n >= max)!;
 }
 
-export type SalesDay = VendorDashboard["sales"]["days"][number];
+export type SalesDay = AdminSales["days"][number];

@@ -100,6 +100,8 @@ test.describe("espace de l'équipe : parcours complet", () => {
     await expect(page.getByRole("heading", { name: "Bonjour Ines", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /produits à modérer/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /demandes de boutique/ })).toBeVisible();
+    // Ventes de tout Kemdia (S9-T03) : finance et administrateurs
+    await expect(page.getByRole("heading", { name: /Ventes de Kemdia/ })).toBeVisible();
     await expectAccessible(page);
 
     // --- Modération : produit avec photo → validé ---
@@ -142,7 +144,9 @@ test.describe("espace de l'équipe : parcours complet", () => {
     await page.getByRole("button", { name: "Refuser le produit", exact: true }).click();
     await expect(page).toHaveURL(/\/equipe\/moderation\?ok=produit-refuse$/);
 
-    // --- Boutiques : demande validée ---
+    // --- Boutiques : demande validée --- (sur téléphone, le menu s'ouvre d'abord)
+    await page.getByText("Menu :").click();
+    await expectAccessible(page);
     await page
       .getByRole("navigation", { name: "Espace de l'équipe" })
       .getByRole("link", { name: "Boutiques" })

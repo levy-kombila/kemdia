@@ -538,6 +538,19 @@ export class PrismaOrderRepository implements OrderRepository {
     return rows.map((r) => ({ ...r, amount: Number(r.amount) }));
   }
 
+  async salesOverall(since: Date): Promise<DaySales[]> {
+    // Même lecture de l'heure que `salesForShop` ; une commande jamais payée (Mobile Money) n'est pas une vente
+    const rows = await this.tx.db.$queryRaw<{ date: string; orders: number; amount: bigint }[]>`
+      SELECT to_char(
+               (o."created_at" AT TIME ZONE current_setting('TimeZone')) + interval '1 hour', 'YYYY-MM-DD'
+             ) AS date,
+             count(*)::int AS orders, sum(o."total")::bigint AS amount
+      FROM "orders"."orders" o
+      WHERE o."created_at" >= ${since} AND o."status" NOT IN ('PENDING_PAYMENT', 'CANCELLED')
+      GROUP BY 1`;
+    return rows.map((r) => ({ ...r, amount: Number(r.amount) }));
+  }
+
   async findForShop(
     shopId: string,
     reference: string,
