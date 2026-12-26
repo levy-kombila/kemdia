@@ -12,7 +12,8 @@ import type { AuthErrorCode } from "@/lib/auth/types";
 export const metadata: Metadata = {
   title: "Ce n'est pas moi",
   robots: { index: false, follow: false },
-  referrer: "no-referrer",
+  // Pas « no-referrer » : le formulaire sans JavaScript serait refusé (Origin: null, S9-T17)
+  referrer: "same-origin",
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

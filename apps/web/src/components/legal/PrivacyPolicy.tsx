@@ -41,6 +41,12 @@ export function PrivacyPolicy() {
           protéger les clients.
         </li>
         <li>
+          <strong>Vos boutiques suivies</strong> : la liste des boutiques et la date du dernier
+          e-mail de nouveautés. But : vous envoyer leurs nouveautés, une fois par semaine au plus.
+          Vous arrêtez quand vous voulez, depuis chaque e-mail ou votre compte. Le vendeur voit
+          seulement le nombre de personnes qui le suivent.
+        </li>
+        <li>
           <strong>Sécurité</strong> : appareils connectés (navigateur), adresse IP et journal des
           actions sensibles. But : détecter les fraudes et les accès non autorisés.
         </li>
@@ -63,6 +69,10 @@ export function PrivacyPolicy() {
           adresse de livraison. Les factures, elles, ne peuvent pas être modifiées : elles sont
           gardées telles qu&apos;elles ont été émises (nom, téléphone et adresse de
           l&apos;acheteur), pour la seule comptabilité.
+        </li>
+        <li>
+          Boutiques suivies : tant que vous les suivez, et au plus jusqu&apos;à la suppression du
+          compte.
         </li>
         <li>Photos des pièces d&apos;identité des vendeurs : 30 jours après la décision.</li>
         <li>
@@ -91,7 +101,10 @@ export function PrivacyPolicy() {
         <li>Le vendeur de vos articles : ce qu&apos;il faut pour préparer sa part de commande.</li>
         <li>Le livreur : nom, téléphone et adresse de livraison.</li>
         <li>L&apos;opérateur Mobile Money (Airtel, Moov) : le numéro et le montant à payer.</li>
-        <li>Brevo (France) : votre adresse e-mail, pour vous envoyer codes, avis et factures.</li>
+        <li>
+          Brevo (France) : votre adresse e-mail, pour vous envoyer codes, avis, factures et
+          nouveautés des boutiques suivies.
+        </li>
       </ul>
       <p>
         Certaines données sont hébergées hors du Gabon (hébergeur :{" "}

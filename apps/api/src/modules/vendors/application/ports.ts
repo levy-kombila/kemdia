@@ -175,6 +175,79 @@ export interface VendorNoticeMailer {
   send(to: string, news: VendorNews): Promise<void>;
 }
 
+// --- Suivre une boutique (S9-T17, ADR-0080) ---
+
+export const FOLLOW_REPOSITORY = Symbol("FOLLOW_REPOSITORY");
+export const SHOP_NEWS = Symbol("SHOP_NEWS");
+export const FOLLOW_MAILER = Symbol("FOLLOW_MAILER");
+export const NEWS_CATALOG = Symbol("NEWS_CATALOG");
+
+export interface FollowedShop {
+  slug: string;
+  name: string;
+  city: string;
+  neighborhood: string | null;
+  official: boolean;
+  logoSha256: string | null;
+  followedAt: Date;
+}
+/** Première mise en ligne d'un produit, écrite avec elle ; sans effet si le produit est déjà connu. */
+export interface ShopNewsLog {
+  published(shopId: string, productId: string, now: Date): Promise<void>;
+}
+export interface DueFollower {
+  accountId: string;
+  unsubscribeToken: string;
+  newsUntil: Date;
+  lastEmailAt: Date | null;
+}
+export interface FollowRepository {
+  /** Crée ou verrouille le suivi du compte ; renvoie le nombre de boutiques suivies. */
+  lockFollower(accountId: string, now: Date): Promise<number>;
+  add(accountId: string, shopId: string, now: Date): Promise<void>;
+  remove(accountId: string, shopId: string): Promise<void>;
+  isFollowing(accountId: string, slug: string): Promise<boolean>;
+  /** Boutiques actives seulement. */
+  list(accountId: string): Promise<FollowedShop[]>;
+  emailsOf(accountId: string): Promise<boolean>;
+  /** Remis en marche : seulement les nouveautés d'après `now`. */
+  setEmails(accountId: string, emails: boolean, now: Date): Promise<void>;
+  /** Arrêt par le lien d'un e-mail ; `false` : jeton inconnu. */
+  stopByToken(token: string): Promise<boolean>;
+  countOf(shopId: string): Promise<number>;
+  // Envoi
+  /** Clients avec une nouveauté assez ancienne, sans e-mail depuis `lastEmailBefore`. */
+  due(query: { lastEmailBefore: Date; newsBefore: Date; limit: number }): Promise<DueFollower[]>;
+  emailedSince(since: Date): Promise<number>;
+  /** Réserve l'envoi ; `false` : déjà pris, ou e-mails arrêtés entre-temps. */
+  claim(follower: DueFollower, now: Date): Promise<boolean>;
+  /** Annule la réservation. `seen` : rien de visible à annoncer, ces nouveautés sont passées. */
+  release(follower: DueFollower, now: Date, seen: boolean): Promise<void>;
+  /** Nouveautés de ses boutiques depuis `newsUntil`, la plus récente d'abord. */
+  newsFor(follower: DueFollower, now: Date, limit: number): Promise<string[]>;
+}
+export interface NewsProduct {
+  id: string;
+  title: string;
+  slug: string;
+  price: number;
+  shopName: string;
+}
+/** Produits visibles en ce moment (module catalog), dans l'ordre demandé. */
+export interface NewsCatalog {
+  visibleOffers(productIds: readonly string[]): Promise<NewsProduct[]>;
+}
+export interface FollowNews {
+  firstName: string;
+  unsubscribeToken: string;
+  products: readonly NewsProduct[];
+}
+export interface FollowMailer {
+  /** `false` : aucun envoi configuré, ou adresse du site inconnue (pas de lien d'arrêt possible) */
+  readonly available: boolean;
+  send(to: string, news: FollowNews): Promise<void>;
+}
+
 // --- Vérification des vendeurs, KYC (S6-T08, ADR-0039) ---
 
 export const KYC_REPOSITORY = Symbol("KYC_REPOSITORY");

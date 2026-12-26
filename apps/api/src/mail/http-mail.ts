@@ -1,3 +1,5 @@
+import { MailError, mailErrorKind } from "./mail-error.js";
+
 /** Petit appel HTTP JSON avec délai maximal ; le message d'erreur ne contient jamais la clé ni le contenu. */
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -20,14 +22,20 @@ export async function postJson(
       signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
     });
   } catch (error) {
-    const reason =
-      error instanceof Error && error.name === "TimeoutError" ? "délai dépassé" : "injoignable";
-    throw new Error(`${service} : ${reason}`, { cause: error });
+    const timeout = error instanceof Error && error.name === "TimeoutError";
+    throw new MailError(
+      `${service} : ${timeout ? "délai dépassé" : "injoignable"}`,
+      timeout ? "unknown" : "down",
+      { cause: error },
+    );
   }
   if (!okStatuses.includes(response.status)) {
     // Le corps de la réponse peut recopier la requête (adresse du destinataire) : on ne garde que le statut
     await response.body?.cancel().catch(() => undefined);
-    throw new Error(`${service} : réponse HTTP ${response.status}`);
+    throw new MailError(
+      `${service} : réponse HTTP ${response.status}`,
+      mailErrorKind(response.status),
+    );
   }
   await response.body?.cancel().catch(() => undefined);
 }

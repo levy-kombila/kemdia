@@ -16,6 +16,7 @@ import {
 } from "./application/ports.js";
 import { VendorCatalog } from "./application/vendor-catalog.service.js";
 import { PrismaVendorProductRepository } from "./infrastructure/prisma-vendor-product.repository.js";
+import { VisibleOffers } from "./infrastructure/visible-offers.js";
 import { ListingRatings } from "./infrastructure/listing-ratings.js";
 import { PrismaListingRepository } from "./infrastructure/prisma-listing.repository.js";
 import { PrismaPublicShopsRepository } from "./infrastructure/prisma-public-shops.repository.js";
@@ -47,6 +48,7 @@ function pick(alphabet: string, size: number): string {
     StockService,
     // Fiches vues par le module reviews (S8-T01)
     ListingRatings,
+    VisibleOffers,
     { provide: STOCK_REPOSITORY, useClass: PrismaStockRepository },
     { provide: CATEGORY_REPOSITORY, useClass: PrismaCategoryRepository },
     { provide: PRODUCT_REPOSITORY, useClass: PrismaProductRepository },
@@ -74,6 +76,6 @@ function pick(alphabet: string, size: number): string {
       },
     },
   ],
-  exports: [CatalogService, StockService, VendorCatalog, ListingRatings],
+  exports: [CatalogService, StockService, VendorCatalog, ListingRatings, VisibleOffers],
 })
 export class CatalogModule {}

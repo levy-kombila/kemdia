@@ -59,4 +59,6 @@ export type { ProductSearchInput } from "./application/product-search.js";
 export type { Category, CategoryNode } from "./domain/category.js";
 export type { Orderability, Product, ProductStatus, Variant } from "./domain/product.js";
 /** Fiches vues par le module reviews (S8-T01) : fiche publiée, titres, note moyenne */
+/** Produits visibles, pour l'e-mail des nouveautés (module vendors, S9-T17) */
+export { VisibleOffers } from "./infrastructure/visible-offers.js";
 export { ListingRatings } from "./infrastructure/listing-ratings.js";

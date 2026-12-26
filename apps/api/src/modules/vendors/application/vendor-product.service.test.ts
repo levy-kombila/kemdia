@@ -163,9 +163,21 @@ function setup(shop: Shop | null) {
     },
   };
   const cancelled: string[] = [];
-  const vendor = new VendorProductService(shops, tx, record, catalog, {
-    cancel: (_shopId, topic) => Promise.resolve(void cancelled.push(topic)),
-  });
+  const published: string[] = [];
+  const news = {
+    published: (_shopId: string, productId: string) =>
+      Promise.resolve(void published.push(productId)),
+  };
+  const vendor = new VendorProductService(
+    shops,
+    tx,
+    record,
+    catalog,
+    {
+      cancel: (_shopId, topic) => Promise.resolve(void cancelled.push(topic)),
+    },
+    news,
+  );
   vendor.clock = () => NOW;
   const notices: VendorNotice[] = [];
   const moderation = new ProductModerationService(
@@ -189,9 +201,10 @@ function setup(shop: Shop | null) {
     {
       add: (_shopId, notice) => Promise.resolve(void notices.push(notice)),
     },
+    news,
   );
   moderation.clock = () => NOW;
-  return { vendor, moderation, audit, calls, notices, cancelled };
+  return { vendor, moderation, audit, calls, notices, cancelled, published };
 }
 
 const codeOf = (promise: Promise<unknown>) =>
@@ -256,7 +269,7 @@ describe("VendorProductService — offres sur une fiche commune (S7.5-T02)", () 
   const LISTING = "88888888-8888-4888-8888-888888888888";
 
   it("offre sur une fiche en ligne : pour SA boutique, tracée « offer.created » (sans modération)", async () => {
-    const { vendor, audit, calls } = setup(shopOf("active"));
+    const { vendor, audit, calls, published } = setup(shopOf("active"));
     await vendor.createOffer(
       AWA,
       LISTING,
@@ -264,6 +277,8 @@ describe("VendorProductService — offres sur une fiche commune (S7.5-T02)", () 
       CTX,
     );
     expect(calls).toEqual([`verrou partagé ${AWA}`, `offre de ${SHOP} sur ${LISTING}`]);
+    // Nouveauté pour les clients qui suivent la boutique (S9-T17)
+    expect(published).toEqual([PRODUCT]);
     expect(audit).toEqual([
       {
         action: "offer.created",
@@ -432,7 +447,7 @@ describe("ProductModerationService (S6-T02)", () => {
   });
 
   it("avis au vendeur : produit et motif (S9-T15)", async () => {
-    const { moderation, notices } = setup(shopOf("active"));
+    const { moderation, notices, published } = setup(shopOf("active"));
     await moderation.decide(moderator, PRODUCT, "reject", "Photo floue du produit", NOW, CTX);
     expect(notices).toEqual([
       expect.objectContaining({
@@ -441,6 +456,10 @@ describe("ProductModerationService (S6-T02)", () => {
         reason: "Photo floue du produit",
       }),
     ]);
+    // Refusé : pas une nouveauté
+    expect(published).toEqual([]);
+    await moderation.decide(moderator, PRODUCT, "approve", null, NOW, CTX);
+    expect(published).toEqual([PRODUCT]);
   });
 
   it("jamais pour un produit de sa propre boutique (UUID en majuscules compris)", async () => {
@@ -478,6 +497,7 @@ describe("ProductModerationService (S6-T02)", () => {
         moderationImage: () => Promise.reject(new CatalogError("PHOTO_INTROUVABLE", "x")),
       },
       { add: () => Promise.reject(new Error("jamais appelé")) },
+      { published: () => Promise.reject(new Error("jamais appelé")) },
     );
     expect(await codeOf(failing.get(PRODUCT))).toBe("PRODUIT_INTROUVABLE");
     expect(await codeOf(failing.image(PRODUCT, IMAGE, "large"))).toBe("PHOTO_INTROUVABLE");

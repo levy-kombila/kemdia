@@ -18,6 +18,8 @@ import {
   type VendorsTransaction,
   VENDOR_NOTICE_OUTBOX,
   type VendorNoticeOutbox,
+  SHOP_NEWS,
+  type ShopNewsLog,
 } from "./ports.js";
 import { shortText, type VendorProductStatus } from "./vendor-product.service.js";
 
@@ -54,6 +56,7 @@ export class ProductModerationService {
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(VendorCatalog) private readonly catalog: ModerationCatalogPort,
     @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "add">,
+    @Inject(SHOP_NEWS) private readonly news: ShopNewsLog,
   ) {}
 
   async queue(query: {
@@ -127,6 +130,9 @@ export class ProductModerationService {
         },
         context,
       });
+      // Nouveauté pour les clients qui suivent la boutique (S9-T17)
+      if (product.status === "PUBLISHED")
+        await this.news.published(product.shopId, product.id, now);
       // Pas d'avis pour la boutique Kemdia : elle n'a pas de propriétaire
       if (shop?.ownerAccountId)
         await this.notices.add(

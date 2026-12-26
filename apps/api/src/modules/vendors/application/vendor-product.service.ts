@@ -21,6 +21,8 @@ import {
   type VendorsTransaction,
   VENDOR_NOTICE_OUTBOX,
   type VendorNoticeOutbox,
+  SHOP_NEWS,
+  type ShopNewsLog,
 } from "./ports.js";
 
 export type VendorProductStatus = VendorProductRecord["status"];
@@ -79,6 +81,7 @@ export class VendorProductService {
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
     @Inject(VendorCatalog) private readonly catalog: VendorCatalogPort,
     @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "cancel">,
+    @Inject(SHOP_NEWS) private readonly news: ShopNewsLog,
   ) {}
 
   create(
@@ -265,7 +268,9 @@ export class VendorProductService {
     context: AuditContext,
   ): Promise<VendorProductRecord> {
     return this.inShop(accountId, async (shop) => {
-      const offer = await this.catalog.createOffer(shop.id, listingId, lines, this.clock());
+      const now = this.clock();
+      const offer = await this.catalog.createOffer(shop.id, listingId, lines, now);
+      if (offer.status === "PUBLISHED") await this.news.published(shop.id, offer.id, now);
       await this.audit.record({
         action: "offer.created",
         actor: { type: "account", id: accountId },

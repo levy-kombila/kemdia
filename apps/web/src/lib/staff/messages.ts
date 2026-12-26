@@ -138,6 +138,8 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
   DECLINAISON_INTROUVABLE: "Déclinaison introuvable sur cette fiche.",
   FUSION_IMPOSSIBLE: "Fusion impossible : vérifiez les boutiques et les déclinaisons.",
   CORRECTION_INTROUVABLE: "Proposition introuvable.",
+  TROP_DE_BOUTIQUES_SUIVIES: "Trop de boutiques suivies.",
+  LIEN_ARRET_INVALIDE: "Ce lien n'est plus valable.",
   TROP_DE_CORRECTIONS: "Trop de propositions en attente pour cette boutique.",
 };
 

@@ -16,6 +16,7 @@ import { marketingPaths } from "../modules/marketing/interface/marketing.openapi
 import { catalogImportPaths } from "../modules/vendors/interface/catalog-import.openapi.js";
 import {
   productImagePaths,
+  shopFollowPaths,
   shopImagePaths,
   vendorOrderPaths,
   vendorProductPaths,
@@ -23,7 +24,7 @@ import {
 } from "../modules/vendors/interface/vendors.openapi.js";
 
 /** Version du contrat HTTP (indépendante de la version de l'image) : à augmenter à chaque changement de l'API. */
-export const API_CONTRACT_VERSION = "2.12.1";
+export const API_CONTRACT_VERSION = "2.13.0";
 
 /** Document OpenAPI complet de l'API, généré à partir des schémas réellement utilisés. */
 export function buildOpenApiDocument(): Record<string, unknown> {
@@ -205,6 +206,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       ...paymentPaths,
       ...vendorsPaths,
       ...shopImagePaths,
+      ...shopFollowPaths,
       ...vendorProductPaths,
       ...vendorOrderPaths,
       ...productImagePaths,

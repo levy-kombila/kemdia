@@ -576,6 +576,8 @@ export const SHOP_IMAGE_LIMITS = {
   logo: { minWidth: 200, minHeight: 200, width: 400, height: 400 },
   cover: { minWidth: 800, minHeight: 200, width: 1600, height: 400 },
 } as const;
+/** Boutiques suivies par un client (S9-T17). */
+export const MAX_FOLLOWED_SHOPS = 200;
 /** Boutiques par page (administration). */
 export const SHOP_PAGE_DEFAULT = 50;
 export const SHOP_PAGE_MAX = 100;
@@ -726,6 +728,9 @@ export const VENDOR_ERROR_CODES = [
   "IMAGE_BOUTIQUE_INTROUVABLE",
   // L'image a changé depuis que l'équipe l'a vue, ou a déjà été examinée
   "IMAGE_BOUTIQUE_MODIFIEE",
+  // Boutiques suivies (S9-T17)
+  "TROP_DE_BOUTIQUES_SUIVIES",
+  "LIEN_ARRET_INVALIDE",
   // Import du catalogue (S8-T03) : corps qui n'est pas un fichier CSV en texte
   "FICHIER_IMPORT_INVALIDE",
   // Un seul import à la fois ; écriture de plus de 2 minutes annulée (fichier à découper)

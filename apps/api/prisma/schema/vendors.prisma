@@ -222,3 +222,44 @@ model VendorNotice {
   @@map("vendor_notices")
   @@schema("vendors")
 }
+
+/// Client qui suit des boutiques (S9-T17, ADR-0080) : réglage des e-mails et dernier envoi.
+model Follower {
+  accountId        String    @id @map("account_id") @db.Uuid
+  emails           Boolean   @default(true)
+  /// Lien « ne plus recevoir » des e-mails : ne permet que cela
+  unsubscribeToken String    @unique @map("unsubscribe_token") @db.Uuid
+  newsUntil        DateTime  @map("news_until") @db.Timestamptz(3)
+  lastEmailAt      DateTime? @map("last_email_at") @db.Timestamptz(3)
+  createdAt        DateTime  @map("created_at") @db.Timestamptz(3)
+
+  follows ShopFollow[]
+
+  @@index([lastEmailAt])
+  @@map("followers")
+  @@schema("vendors")
+}
+
+model ShopFollow {
+  accountId String   @map("account_id") @db.Uuid
+  shopId    String   @map("shop_id") @db.Uuid
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  follower Follower @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+
+  @@id([accountId, shopId])
+  @@index([shopId])
+  @@map("shop_follows")
+  @@schema("vendors")
+}
+
+/// Première mise en ligne d'un produit (`catalog.products`, sans relation).
+model ShopNews {
+  shopId      String   @map("shop_id") @db.Uuid
+  productId   String   @id @map("product_id") @db.Uuid
+  publishedAt DateTime @map("published_at") @db.Timestamptz(3)
+
+  @@index([shopId, publishedAt])
+  @@map("shop_news")
+  @@schema("vendors")
+}

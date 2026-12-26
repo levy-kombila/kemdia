@@ -59,6 +59,7 @@
 | **4.48** | 2026-12-26 | S9     | Publicités : même format 16:5 sur tous les écrans (ADR-0077) : §3.51 (nouvelle)                                                                                                                                                                                                                                                                                               |
 | **4.49** | 2026-12-26 | S9     | E-mails des décisions aux vendeurs (ADR-0078) : §3.52 (nouvelle), table `vendors.vendor_notices`                                                                                                                                                                                                                                                                              |
 | **4.50** | 2026-12-26 | S9     | Présentation du site dans Google (ADR-0079) : §3.53 (nouvelle)                                                                                                                                                                                                                                                                                                                |
+| **4.51** | 2026-12-26 | S9     | Suivre une boutique et e-mail des nouveautés (ADR-0080) : §3.54 (nouvelle), tables `followers`, `shop_follows`, `shop_news`, contrat 2.13.0                                                                                                                                                                                                                                   |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1457,6 +1458,20 @@ avis, sans passage régulier (la base peut dormir), et `VendorNotifier` envoie u
 Décision : [ADR-0079](adr/0079-presentation-google.md). `app/favicon.ico` et `app/apple-icon.png` ; logo marqué
 `data-nosnippet` ; accueil avec un titre `h1` et les données `WebSite` et `Organization` (`lib/structured-data.ts`) ; une
 description et une adresse canonique par page d'information (`infoDescription`).
+
+### 3.54 Suivre une boutique (S9-T17)
+
+Décision : [ADR-0080](adr/0080-suivre-une-boutique.md). Tables du schéma `vendors` : `followers` (réglage et dernier envoi),
+`shop_follows`, `shop_news` (première mise en ligne d'un produit, une seule ligne par produit).
+
+| Route                                       | Pour qui                                            |
+| ------------------------------------------- | --------------------------------------------------- |
+| `GET`, `PATCH /shop-follows`                | Client : ses boutiques, recevoir ou non les e-mails |
+| `GET`, `PUT`, `DELETE /shop-follows/{slug}` | Client : suivre ou non ; 200 boutiques au plus      |
+| `POST /shop-follows/unsubscribe`            | Lien d'un e-mail, sans session                      |
+| `GET /vendors/shop/followers`               | Vendeur : un nombre, jamais des noms                |
+
+`FollowNotifier` passe chaque heure, de 8 h à 20 h : un e-mail par client et par semaine, 100 par jour pour tout le site.
 
 ## 4. Choix technologiques
 
