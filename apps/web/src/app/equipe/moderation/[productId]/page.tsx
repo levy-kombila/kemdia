@@ -11,7 +11,7 @@ import { first } from "@/lib/search-params";
 import { decideProductAction } from "@/lib/staff/actions";
 import { PRODUCT_STATUS, SHOP_STATUS } from "@/lib/staff/labels";
 import { staffErrorFromParam, staffErrorMessage } from "@/lib/staff/messages";
-import { categoryPathOf, staffImageSrc } from "@/lib/staff/moderation-view";
+import { categoryPathOf, staffImageSrc, strongDiscountOf } from "@/lib/staff/moderation-view";
 import { requireVerifiedStaff, staffApi } from "@/lib/staff/staff";
 
 export const metadata: Metadata = { title: "Produit à modérer" };
@@ -60,6 +60,7 @@ export default async function ModerationProductPage({
     .map((path) => staffImageSrc(product.id, path))
     .filter((src): src is string => src !== null);
   const category = categoryPathOf(tree, product.categoryId);
+  const discount = strongDiscountOf(product.variants);
   const decidable = product.status === "pending" && product.submittedAt !== null;
   const hidden = { productId: product.id, submittedAt: product.submittedAt ?? "" };
   const L = VENDOR_PRODUCT_LIMITS;
@@ -102,6 +103,26 @@ export default async function ModerationProductPage({
           <span className="text-ink-500">· envoyé le {formatDateTime(product.submittedAt)}</span>
         )}
       </div>
+
+      {discount !== null && (
+        <FormAlert tone="info">
+          Remise de {discount} % à vérifier : demandez au vendeur si le prix barré a vraiment été
+          pratiqué.
+          {product.status === "published" && (
+            <>
+              {" "}
+              S&apos;il est faux, vous pouvez{" "}
+              <Link
+                href={`/equipe/fiches/${product.listing.id}`}
+                className="font-semibold underline"
+              >
+                retirer son offre
+              </Link>
+              .
+            </>
+          )}
+        </FormAlert>
+      )}
 
       <section aria-labelledby="photos" className="rounded-xl bg-white p-4 sm:p-6">
         <h2 id="photos" className="mb-3 text-lg font-extrabold">

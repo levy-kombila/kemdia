@@ -1,5 +1,7 @@
 import type { CategoryNode } from "@kemdia/contracts";
+import { isStrongDiscount } from "@kemdia/contracts/constants";
 import { parseVendorImageFile, isVendorImage } from "@/lib/catalog/vendor-image";
+import { discountPercent } from "@/lib/format";
 
 /**
  * Photo d'un produit vue par la modération (S6-T05) : jamais l'adresse publique (elle ne sert que les produits
@@ -24,4 +26,14 @@ export function categoryPathOf(tree: readonly CategoryNode[], id: string): strin
     return null;
   };
   return walk(tree, [])?.join(" › ") ?? null;
+}
+
+/** Plus forte remise à vérifier parmi les variantes en vente (S9-T19), en pourcentage ; `null` : rien à signaler. */
+export function strongDiscountOf(
+  variants: readonly { price: number; compareAtPrice: number | null; isActive: boolean }[],
+): number | null {
+  const percents = variants
+    .filter((v) => v.isActive && isStrongDiscount(v.price, v.compareAtPrice))
+    .map((v) => discountPercent(v.price, v.compareAtPrice) ?? 0);
+  return percents.length > 0 ? Math.max(...percents) : null;
 }

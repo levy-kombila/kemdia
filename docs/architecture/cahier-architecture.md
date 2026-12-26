@@ -61,6 +61,7 @@
 | **4.50** | 2026-12-26 | S9     | Présentation du site dans Google (ADR-0079) : §3.53 (nouvelle)                                                                                                                                                                                                                                                                                                                |
 | **4.51** | 2026-12-26 | S9     | Suivre une boutique et e-mail des nouveautés (ADR-0080) : §3.54 (nouvelle), tables `followers`, `shop_follows`, `shop_news`, contrat 2.13.0                                                                                                                                                                                                                                   |
 | **4.52** | 2026-12-26 | S9     | Site installable sur le téléphone (ADR-0081) : §3.55 (nouvelle)                                                                                                                                                                                                                                                                                                               |
+| **4.53** | 2026-12-26 | S9     | Fortes remises signalées à l'équipe, ventes flash sans produit épuisé (ADR-0082) : §3.56 (nouvelle), contrat 2.14.0                                                                                                                                                                                                                                                           |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1479,6 +1480,12 @@ Décision : [ADR-0080](adr/0080-suivre-une-boutique.md). Tables du schéma `vend
 Décision : [ADR-0081](adr/0081-site-installable.md). `app/manifest.ts` (fiche lue par le téléphone, textes selon les ventes),
 icônes `public/images/application-*.png`, `lib/install-prompt.ts` (garde la proposition de Chrome) et `InstallAppLink` dans le
 pied de page. Pas de service worker : rien n'est gardé dans le téléphone.
+
+### 3.56 Fortes remises (S9-T19)
+
+Décision : [ADR-0082](adr/0082-fortes-remises-ventes-flash.md). `GET /moderation/products?status=published&discount=strong` :
+produits en ligne dont une variante en vente a une remise de 70 % ou plus (`isStrongDiscount` du contrat, même calcul en SQL),
+triés par date de création. Rien n'est bloqué. Accueil : `getDeals` demande seulement des produits en stock.
 
 ## 4. Choix technologiques
 

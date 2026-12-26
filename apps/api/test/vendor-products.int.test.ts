@@ -432,6 +432,89 @@ describe("Produits des vendeurs et modération (PostgreSQL, HTTP)", () => {
     expect(codeOf((await moderate(kemdia.id, "approve", 404)).body)).toBe("PRODUIT_INTROUVABLE");
   });
 
+  it("fortes remises (S9-T19) : produit en ligne dont le prix a changé APRÈS sa validation", async () => {
+    /** Toutes les pages, une par une (le curseur doit marcher avec ce filtre aussi). */
+    const strong = async (status = "published") => {
+      const ids: string[] = [];
+      let after: string | null = null;
+      do {
+        const page: ModerationProductPage = matches(
+          ModerationProductPageSchema,
+          (
+            await call(
+              "get",
+              `/api/v1/moderation/products?status=${status}&discount=strong&limit=1${after ? `&after=${after}` : ""}`,
+              moderator.token,
+            ).expect(200)
+          ).body,
+        );
+        ids.push(...page.items.map((p) => p.id));
+        after = page.nextCursor;
+      } while (after);
+      return ids;
+    };
+    const setPrice = (product: { id: string; variants: { id: string }[] }, body: object) =>
+      call(
+        "patch",
+        `/api/v1/vendors/products/${product.id}/variants/${product.variants[0]!.id}`,
+        vendor.token,
+      )
+        .send(body)
+        .expect(200);
+
+    const [first, second, normal] = [await create(), await create(), await create()];
+    for (const product of [first, second, normal]) await moderate(product.id, "approve", 200);
+    expect(await strong()).not.toContain(first.id);
+
+    // Sans nouvelle modération : -92 %, puis des montants qui dépasseraient un entier de 4 octets une fois × 100
+    await setPrice(first, { price: 7_500, compareAtPrice: 90_000 });
+    await setPrice(second, { price: 30_500_000, compareAtPrice: 100_000_000 });
+    await setPrice(normal, { price: 30_501, compareAtPrice: 100_000 });
+    const found = await strong();
+    expect(found).toEqual(expect.arrayContaining([first.id, second.id]));
+    expect(found).not.toContain(normal.id);
+    expect(new Set(found).size).toBe(found.length);
+    expect(await strong("pending")).not.toContain(first.id);
+
+    // Archivé puis remis en vente (sans date d'envoi) : toujours signalé
+    await call("post", `/api/v1/vendors/products/${first.id}/archive`, vendor.token).expect(200);
+    expect(await strong()).not.toContain(first.id);
+    await call("post", `/api/v1/vendors/products/${first.id}/restore`, vendor.token).expect(200);
+    const restored = await prisma.product.findUniqueOrThrow({ where: { id: first.id } });
+    expect(restored).toMatchObject({ status: "PUBLISHED", submittedAt: null });
+    expect(await strong()).toContain(first.id);
+
+    // Offre d'une autre boutique sur une fiche déjà en ligne : jamais modérée, signalée quand même
+    const rival = await openVendor();
+    const offer = (
+      await call("post", `/api/v1/vendors/listings/${normal.listing.id}/offer`, rival.session.token)
+        .send({
+          variants: [
+            {
+              listingVariantId: normal.listing.variants[0]!.id,
+              price: 7_500,
+              compareAtPrice: 90_000,
+              stock: 1,
+            },
+          ],
+        })
+        .expect(201)
+    ).body as { id: string };
+    expect(await strong()).toContain(offer.id);
+
+    // Boutique suspendue : cachée des clients, donc plus dans la liste
+    await call("post", `/api/v1/admin/shops/${rival.shopId}/suspend`, admin.token)
+      .send({ reason: "Prix barrés inventés" })
+      .expect(200);
+    expect(await strong()).not.toContain(offer.id);
+
+    // Variante retirée de la vente : plus rien à vérifier ; valeur inconnue : refusée ; vendeur : interdit
+    await setPrice(first, { isActive: false });
+    expect(await strong()).not.toContain(first.id);
+    await call("get", "/api/v1/moderation/products?discount=x", moderator.token).expect(400);
+    await call("get", "/api/v1/moderation/products?discount=strong", vendor.token).expect(403);
+  });
+
   it("saisie vérifiée : catégorie inconnue, variantes en double, prix barré", async () => {
     const send = (body: object) =>
       call("post", "/api/v1/vendors/products", vendor.token).send(body);

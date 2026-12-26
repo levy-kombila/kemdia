@@ -61,6 +61,8 @@ export class ProductModerationService {
 
   async queue(query: {
     status: VendorProductStatus;
+    /** Seulement les produits avec une forte remise sur une variante en vente (S9-T19) */
+    strongDiscount?: boolean | undefined;
     limit: number;
     after?: VendorProductCursor | undefined;
   }): Promise<{ items: ModeratedProduct[]; next: VendorProductCursor | null }> {

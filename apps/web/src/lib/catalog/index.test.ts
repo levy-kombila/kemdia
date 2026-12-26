@@ -86,7 +86,7 @@ describe("catalogue des pages", () => {
         "/api/v1/products?sort=ventes&pageSize=5&badge=bestseller",
         "/api/v1/products?pageSize=4&badge=featured",
         "/api/v1/products?sort=nouveautes&pageSize=4&badge=new",
-        "/api/v1/products?pageSize=4&scope=promotions",
+        "/api/v1/products?pageSize=4&inStock=1&scope=promotions",
       ]);
     });
 

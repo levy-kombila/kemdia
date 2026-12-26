@@ -77,6 +77,7 @@ import {
   PRODUCT_IMAGE_LIMITS,
   VENDOR_PRODUCT_PAGE_DEFAULT,
   VENDOR_PRODUCT_PAGE_MAX,
+  STRONG_DISCOUNT_PERCENT,
   VENDOR_PRODUCT_STATUSES,
   VENDOR_ORDER_PAGE_DEFAULT,
   VENDOR_ORDER_PAGE_MAX,
@@ -2228,6 +2229,12 @@ export const ModerationListParamsSchema = z.strictObject({
     .enum(["pending", "published", "rejected"])
     .default("pending")
     .describe("pending (par défaut) : la file à examiner"),
+  discount: z
+    .enum(["strong"])
+    .optional()
+    .describe(
+      `strong : seulement les produits avec une remise de ${STRONG_DISCOUNT_PERCENT} % ou plus`,
+    ),
   limit: z.coerce
     .number()
     .int()

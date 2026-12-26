@@ -632,6 +632,20 @@ export const VENDOR_IMAGE_PATH_PATTERN =
 export const MAX_PENDING_PRODUCTS_PER_SHOP = 50;
 export const VENDOR_PRODUCT_PAGE_DEFAULT = 50;
 export const VENDOR_PRODUCT_PAGE_MAX = 100;
+/**
+ * Forte remise (S9-T19, ADR-0082) : à partir de ce pourcentage, l'équipe vérifie que le prix barré est vrai. Rien n'est
+ * bloqué : une vraie liquidation peut dépasser ce seuil.
+ */
+export const STRONG_DISCOUNT_PERCENT = 70;
+/**
+ * La remise AFFICHÉE au client (arrondie, « -70 % ») atteint-elle le seuil ? Calcul en nombres entiers, le même que la
+ * requête SQL de l'API : arrondi ≥ S ⇔ remise ≥ S - 0,5 ⇔ prix × 200 ≤ prix barré × (201 - 2 S).
+ */
+export function isStrongDiscount(price: number, compareAtPrice: number | null): boolean {
+  return (
+    compareAtPrice !== null && price * 200 <= compareAtPrice * (201 - 2 * STRONG_DISCOUNT_PERCENT)
+  );
+}
 
 // --- Commandes des vendeurs (S6-T07, ADR-0038) ---
 
