@@ -926,7 +926,12 @@ export class VendorCatalog {
     variantMap: Readonly<Record<string, string>>,
     now: Date,
     moderatorId: string,
-  ): Promise<{ source: ListingRecord; target: ListingRecord; moved: number }> {
+  ): Promise<{
+    source: ListingRecord;
+    target: ListingRecord;
+    moved: number;
+    rejected: VendorProductRecord[];
+  }> {
     if (!UUID.test(sourceId) || !UUID.test(targetId)) throw listingNotFound();
     const from = sourceId.toLowerCase();
     const to = targetId.toLowerCase();
@@ -985,6 +990,7 @@ export class VendorCatalog {
     await this.listings.merge(source.id, target.id, map, now);
     // Relecture S7.5-T02 : une offre déplacée qui n'est pas en ligne (refusée, archivée, en attente) ne doit pas
     // revenir en ligne sans modération sur la fiche cible (où la remise en vente serait immédiate)
+    const rejected: VendorProductRecord[] = [];
     for (const offer of sourceOffers.filter((o) => o.status !== "PUBLISHED")) {
       const moved = await this.products.lockById(offer.id);
       if (!moved) continue;
@@ -1000,8 +1006,11 @@ export class VendorCatalog {
               reviewedAt: now,
             };
       await this.write({ ...moved, ...next, updatedAt: now });
+      // Attendait une décision : son vendeur doit savoir qu'elle est refusée (S9-T15)
+      if (moved.status === "PENDING" && next.status === "REJECTED")
+        rejected.push({ ...moved, ...next });
     }
-    return { source, target, moved: sourceOffers.length };
+    return { source, target, moved: sourceOffers.length, rejected };
   }
 
   /** Verrouille une offre pour son retrait par l'équipe. */

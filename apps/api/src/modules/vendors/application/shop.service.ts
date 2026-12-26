@@ -11,6 +11,7 @@ import {
   type ShopDecision,
   type ShopStatus,
 } from "../domain/shop.js";
+import type { VendorNoticeKind } from "../domain/vendor-notice.js";
 import { VendorsError } from "../domain/vendors-error.js";
 import { resolveShopPlace } from "./shop-place.js";
 import {
@@ -24,6 +25,8 @@ import {
   type ShopRepository,
   type VendorsRandom,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 
 /** L'administrateur qui décide, tel que la session l'a authentifié (rôles relus à chaque requête). */
@@ -51,6 +54,12 @@ const AUDIT_ACTION: Record<ShopDecision, AuditAction> = {
   approve: "shop.approved",
   reject: "shop.rejected",
   suspend: "shop.suspended",
+};
+
+const NOTICE: Record<ShopDecision, VendorNoticeKind> = {
+  approve: "shop_approved",
+  reject: "shop_rejected",
+  suspend: "shop_suspended",
 };
 
 /** Longueur maximale d'un détail du journal d'audit (MAX_DETAIL_LENGTH du module audit). */
@@ -92,6 +101,7 @@ export class ShopService {
     @Inject(RoleService) private readonly roles: Pick<RoleService, "grant" | "revoke">,
     @Inject(VENDORS_RANDOM) private readonly random: VendorsRandom,
     @Inject(SHOP_LISTING) private readonly listing: Omit<ShopListing, "setSellerImage">,
+    @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "add">,
   ) {}
 
   /** Demande d'ouverture (ou nouvelle demande après un refus) par le compte connecté. */
@@ -127,6 +137,7 @@ export class ShopService {
         details: existing ? { name: shop.name, previousName: existing.name } : { name: shop.name },
         context,
       });
+      await this.notices.add(shop.id, { kind: "shop_requested", topic: "shop" }, now);
       return shop;
     });
   }
@@ -228,6 +239,16 @@ export class ShopService {
         },
         context,
       });
+      // E-mail au vendeur (S9-T15), écrit avec la décision et envoyé ensuite
+      await this.notices.add(
+        shop.id,
+        {
+          kind: shop.status === "suspended" ? "shop_reopened" : NOTICE[decision],
+          topic: "shop",
+          reason: next.statusReason,
+        },
+        now,
+      );
       return next;
     });
   }

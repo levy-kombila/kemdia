@@ -25,6 +25,8 @@ async function login(page: Page, account: { email: string; password: string }, r
 }
 
 async function expectAccessible(page: Page) {
+  // Juste après un changement de page, le titre peut manquer un instant : on attend la page complète
+  await expect(page).toHaveTitle(/\S/);
   const a11y = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(a11y.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual(
     [],

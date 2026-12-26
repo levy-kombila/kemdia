@@ -28,6 +28,8 @@ import {
   type ShopRepository,
   type VendorsRandom,
   type VendorsTransaction,
+  VENDOR_NOTICE_OUTBOX,
+  type VendorNoticeOutbox,
 } from "./ports.js";
 
 export type KycInput = Parameters<typeof validateKyc>[0];
@@ -63,6 +65,7 @@ export class KycService {
     @Inject(VENDORS_TRANSACTION) private readonly tx: VendorsTransaction,
     @Inject(VENDORS_RANDOM) private readonly random: VendorsRandom,
     @Inject(AuditLog) private readonly audit: Pick<AuditLog, "record">,
+    @Inject(VENDOR_NOTICE_OUTBOX) private readonly notices: Pick<VendorNoticeOutbox, "add">,
   ) {}
 
   // --- Vendeur ---
@@ -263,6 +266,12 @@ export class KycService {
         details: next.rejectionReason ? { reason: short(next.rejectionReason) } : {},
         context: ctx,
       });
+      // Sans le motif : il peut parler d'une pièce d'identité
+      await this.notices.add(
+        shop.id,
+        { kind: decision === "approve" ? "kyc_approved" : "kyc_rejected", topic: "kyc" },
+        now,
+      );
       return next;
     });
   }

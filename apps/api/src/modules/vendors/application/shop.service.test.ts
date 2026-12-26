@@ -76,6 +76,7 @@ function setup(options: { roleError?: IdentityError } = {}) {
   const audit: AuditEntry[] = [];
   const roleCalls: string[] = [];
   const listing: string[] = [];
+  const notices: string[] = [];
   let ids = 0;
   let suffixes = 0;
   const service = new ShopService(
@@ -107,9 +108,13 @@ function setup(options: { roleError?: IdentityError } = {}) {
         return Promise.resolve();
       },
     },
+    {
+      add: (_shopId, notice) =>
+        Promise.resolve(void notices.push(`${notice.kind} ${notice.reason ?? ""}`.trim())),
+    },
   );
   service.clock = () => new Date("2026-10-15T20:00:00.000Z");
-  return { service, shops, audit, roleCalls, listing };
+  return { service, shops, audit, roleCalls, listing, notices };
 }
 
 const codeOf = async (promise: Promise<unknown>) =>
@@ -271,6 +276,24 @@ describe("ShopService : décisions de l'administration (S6-T01)", () => {
     );
     expect(shops.rows.get(shop.id)?.status).toBe("pending");
     expect(audit.map((entry) => entry.action)).toEqual(["shop.requested"]);
+  });
+
+  it("un avis au vendeur pour chaque étape, avec le motif (S9-T15)", async () => {
+    const { service, notices } = setup();
+    const shop = await service.apply(AWA, APPLICATION, CTX);
+    await service.decide(admin, shop.id, "reject", "Description trop vague", CTX);
+    await service.apply(AWA, APPLICATION, CTX);
+    await service.decide(admin, shop.id, "approve", null, CTX);
+    await service.decide(admin, shop.id, "suspend", "Produits contrefaits", CTX);
+    await service.decide(admin, shop.id, "approve", null, CTX);
+    expect(notices).toEqual([
+      "shop_requested",
+      "shop_rejected Description trop vague",
+      "shop_requested",
+      "shop_approved",
+      "shop_suspended Produits contrefaits",
+      "shop_reopened",
+    ]);
   });
 
   it("personne ne décide pour sa propre boutique", async () => {

@@ -183,3 +183,42 @@ model ShopImage {
   @@map("shop_images")
   @@schema("vendors")
 }
+
+enum VendorNoticeKind {
+  SHOP_REQUESTED
+  SHOP_APPROVED
+  SHOP_REOPENED
+  SHOP_REJECTED
+  SHOP_SUSPENDED
+  PRODUCT_APPROVED
+  PRODUCT_REJECTED
+  OFFER_WITHDRAWN
+  CORRECTION_CLOSED
+  KYC_APPROVED
+  KYC_REJECTED
+  IMAGE_APPROVED
+  IMAGE_REJECTED
+
+  @@map("vendor_notice_kind")
+  @@schema("vendors")
+}
+
+/// Avis à envoyer au vendeur par e-mail (S9-T15, ADR-0078) : écrit avec la décision, effacé une fois envoyé.
+model VendorNotice {
+  shopId    String           @map("shop_id") @db.Uuid
+  /// « shop », « product:<id> », « kyc », « image:logo »… : la dernière décision remplace la précédente
+  topic     String           @db.VarChar(80)
+  id        String           @unique @db.Uuid
+  kind      VendorNoticeKind
+  /// Titre du produit
+  subject   String?          @db.VarChar(120)
+  reason    String?          @db.VarChar(300)
+  attempts  Int              @default(0) @db.SmallInt
+  nextAt    DateTime         @map("next_at") @db.Timestamptz(3)
+  createdAt DateTime         @map("created_at") @db.Timestamptz(3)
+
+  @@id([shopId, topic])
+  @@index([nextAt])
+  @@map("vendor_notices")
+  @@schema("vendors")
+}

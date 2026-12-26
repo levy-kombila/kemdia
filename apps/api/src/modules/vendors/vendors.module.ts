@@ -24,10 +24,16 @@ import {
   SHOP_IMAGE_REPOSITORY,
   SHOP_LISTING,
   SHOP_REPOSITORY,
+  VENDOR_NOTICE_MAILER,
+  VENDOR_NOTICE_OUTBOX,
   VENDOR_ORDER_MAILER,
   VENDORS_RANDOM,
   VENDORS_TRANSACTION,
 } from "./application/ports.js";
+import { VendorNotifier } from "./application/vendor-notifier.service.js";
+import { VendorNoticeScheduler } from "./infrastructure/vendor-notice-emails.js";
+import { PrismaVendorNotices } from "./infrastructure/prisma-vendor-notices.js";
+import { MailVendorNoticeMailer } from "./infrastructure/vendor-notice-mailer.js";
 import { VendorOrderNotifier } from "./application/vendor-order-notifier.service.js";
 import { VendorOrderService } from "./application/vendor-order.service.js";
 import { VendorOrderEmailScheduler } from "./infrastructure/vendor-order-emails.js";
@@ -110,6 +116,20 @@ const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     // Commandes des vendeurs (S6-T07) : décisions, e-mail « nouvelle commande »
     VendorOrderService,
     VendorOrderNotifier,
+    // Avis des décisions de l'équipe (S9-T15, ADR-0078)
+    VendorNotifier,
+    VendorNoticeScheduler,
+    PrismaVendorNotices,
+    { provide: VENDOR_NOTICE_OUTBOX, useExisting: PrismaVendorNotices },
+    {
+      provide: VENDOR_NOTICE_MAILER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) =>
+        new MailVendorNoticeMailer(
+          createMailTransport(config),
+          config.PUBLIC_SITE_URL ? new URL(config.PUBLIC_SITE_URL).origin : null,
+        ),
+    },
     VendorOrderEmailScheduler,
     KycService,
     KycPurgeScheduler,

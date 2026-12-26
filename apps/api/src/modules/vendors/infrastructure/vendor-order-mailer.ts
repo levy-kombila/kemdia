@@ -1,14 +1,14 @@
 import type { MailTransport } from "../../../mail/mail-transport.js";
 import type { NewOrderNotice, VendorOrderMailer } from "../application/ports.js";
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
 
 /** Texte d'un champ saisi par une personne (prénom, nom de boutique) : sans caractère de contrôle ni retour à la ligne. */
-const clean = (s: string, max: number) =>
+export const clean = (s: string, max: number) =>
   s
     .replace(/[\p{Cc}\p{Cf}]+/gu, " ")
     .replace(/\s+/g, " ")
