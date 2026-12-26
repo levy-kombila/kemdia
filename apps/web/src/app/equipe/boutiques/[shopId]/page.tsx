@@ -1,13 +1,13 @@
 import { SHOP_LIMITS } from "@kemdia/contracts/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ApproveForm, ReasonForm } from "@/components/staff/DecisionForms";
+import { ApproveForm, DeleteForm, ReasonForm } from "@/components/staff/DecisionForms";
 import { StaffShell, StatusBadge } from "@/components/staff/StaffShell";
 import { FormAlert } from "@/components/ui/Field";
 import { formatGabonPhone } from "@/lib/auth/validation";
 import { formatDateTime } from "@/lib/format";
 import { first } from "@/lib/search-params";
-import { decideShopAction } from "@/lib/staff/actions";
+import { decideShopAction, deleteShopAction } from "@/lib/staff/actions";
 import { SHOP_STATUS } from "@/lib/staff/labels";
 import { staffErrorFromParam, staffErrorMessage, staffNotice } from "@/lib/staff/messages";
 import { requireVerifiedStaff, staffApi } from "@/lib/staff/staff";
@@ -27,7 +27,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /**
  * Une boutique et les décisions possibles selon son statut (ADR-0032) : à examiner → valider ou refuser ; active →
- * suspendre ; suspendue → réactiver ; refusée → rien (le vendeur peut redemander). La boutique Kemdia : aucune.
+ * suspendre ; suspendue → réactiver ; refusée → rien (le vendeur peut redemander). Suspendue ou refusée : un
+ * administrateur peut aussi la supprimer définitivement (S9-T20). La boutique Kemdia : aucune.
  */
 export default async function ShopPage({
   params,
@@ -130,6 +131,18 @@ export default async function ShopPage({
           Demande refusée : le vendeur peut corriger et redemander depuis son compte.
         </p>
       )}
+      {partner &&
+        (shop.status === "suspended" || shop.status === "rejected") &&
+        account.roles.includes("admin") && (
+          <section aria-label="Suppression définitive">
+            <DeleteForm
+              action={deleteShopAction}
+              hidden={hidden}
+              name={shop.name}
+              max={SHOP_LIMITS.nameMax * 2}
+            />
+          </section>
+        )}
     </StaffShell>
   );
 }

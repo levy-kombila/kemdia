@@ -38,6 +38,7 @@ const api = vi.hoisted(() => ({
   verifySecondFactor: vi.fn(),
   regenerateRecoveryCodes: vi.fn(),
   decideShop: vi.fn(),
+  deleteShop: vi.fn(),
   decideProduct: vi.fn(),
   decideKyc: vi.fn(),
   shipmentStep: vi.fn(),
@@ -692,5 +693,35 @@ describe("Finance (S7.5-T05)", () => {
       zones: ["zone_1"],
       maxTotal: 200_000,
     });
+  });
+});
+
+describe("fermeture définitive d'une boutique (S9-T20)", () => {
+  beforeEach(() => {
+    api.deleteShop.mockReset();
+    jar.set(SESSION_COOKIE, TOKEN);
+  });
+
+  it("nom transmis tel quel à l'API ; retour à la liste", async () => {
+    api.deleteShop.mockResolvedValue({ ok: true, data: {} });
+    expect(
+      await redirectOf(actions.deleteShopAction(form({ shopId: SHOP, name: "Chez Awa" }))),
+    ).toBe("/equipe/boutiques?ok=boutique-supprimee");
+    expect(api.deleteShop).toHaveBeenCalledWith(TOKEN, SHOP, "Chez Awa");
+  });
+
+  it("refus de l'API : retour à la boutique avec la raison ; champ vide ou identifiant faux : aucun appel", async () => {
+    api.deleteShop.mockResolvedValue({ ok: false, code: "BOUTIQUE_A_GARDER" });
+    expect(await redirectOf(actions.deleteShopAction(form({ shopId: SHOP, name: "X" })))).toBe(
+      `/equipe/boutiques/${SHOP}?erreur=BOUTIQUE_A_GARDER`,
+    );
+    api.deleteShop.mockClear();
+    expect(await redirectOf(actions.deleteShopAction(form({ shopId: SHOP })))).toBe(
+      `/equipe/boutiques/${SHOP}?erreur=NOM_DE_CONFIRMATION_FAUX`,
+    );
+    expect(await redirectOf(actions.deleteShopAction(form({ shopId: "x", name: "X" })))).toBe(
+      "/equipe/boutiques",
+    );
+    expect(api.deleteShop).not.toHaveBeenCalled();
   });
 });

@@ -61,4 +61,6 @@ export type { Orderability, Product, ProductStatus, Variant } from "./domain/pro
 /** Fiches vues par le module reviews (S8-T01) : fiche publiée, titres, note moyenne */
 /** Produits visibles, pour l'e-mail des nouveautés (module vendors, S9-T17) */
 export { VisibleOffers } from "./infrastructure/visible-offers.js";
+/** Fermeture définitive d'une boutique (module vendors, S9-T20) */
+export { CatalogShopRemoval } from "./infrastructure/shop-removal.js";
 export { ListingRatings } from "./infrastructure/listing-ratings.js";

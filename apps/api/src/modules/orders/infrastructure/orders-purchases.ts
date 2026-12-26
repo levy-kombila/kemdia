@@ -9,6 +9,15 @@ import { TransactionContext } from "../../../database/transaction-context.js";
 export class OrdersPurchases {
   constructor(private readonly tx: TransactionContext) {}
 
+  /** La boutique figure-t-elle dans une commande, quel que soit son état (S9-T20) ? */
+  async existForShop(shopId: string): Promise<boolean> {
+    const found = await this.tx.db.orderShopPart.findFirst({
+      where: { shopId },
+      select: { orderId: true },
+    });
+    return found !== null;
+  }
+
   async hasDelivered(accountId: string, productIds: readonly string[]): Promise<boolean> {
     if (!productIds.length) return false;
     const found = await this.tx.db.order.findFirst({

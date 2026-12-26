@@ -35,6 +35,9 @@ const MESSAGES: Record<VendorErrorCode, string> = {
   NOM_BOUTIQUE_PRIS: "Ce nom de boutique est déjà pris. Choisissez-en un autre.",
   BOUTIQUE_INTROUVABLE: "Vous n'avez pas encore de boutique.",
   STATUT_BOUTIQUE_INCOMPATIBLE: "Votre boutique ne permet pas cette action pour le moment.",
+  // Fermeture définitive (S9-T20) : action de l'équipe, jamais reçue par un vendeur
+  NOM_DE_CONFIRMATION_FAUX: "Le nom saisi n'est pas celui de la boutique.",
+  BOUTIQUE_A_GARDER: "Cette boutique ne peut pas être supprimée.",
   BOUTIQUE_SUR_SOI_INTERDITE: "Action impossible sur votre propre boutique.",
   PROPRIETAIRE_INACTIF: "Votre compte n'est pas actif.",
   BOUTIQUE_OCCUPEE:

@@ -1679,6 +1679,29 @@ export const ShopDecisionReasonSchema = z
   .meta({ id: "ShopDecisionReason", description: "Motif d'un refus ou d'une suspension" });
 export type ShopDecisionReason = z.infer<typeof ShopDecisionReasonSchema>;
 
+export const ShopDeletionRequestSchema = z
+  .strictObject({
+    name: z
+      .string()
+      .max(SHOP_LIMITS.nameMax * 2)
+      .describe("Nom exact de la boutique, retapé par l'administrateur pour confirmer"),
+  })
+  .meta({ id: "ShopDeletionRequest", description: "Confirmation d'une fermeture définitive" });
+export type ShopDeletionRequest = z.infer<typeof ShopDeletionRequestSchema>;
+
+export const ShopDeletionSchema = z
+  .object({
+    id: uuid,
+    name: z.string(),
+    products: z.int().nonnegative().describe("Offres de la boutique retirées"),
+    sharedListings: z
+      .int()
+      .nonnegative()
+      .describe("Fiches gardées avec leurs photos : une autre boutique les vend aussi"),
+  })
+  .meta({ id: "ShopDeletion", description: "Boutique supprimée définitivement" });
+export type ShopDeletion = z.infer<typeof ShopDeletionSchema>;
+
 // --- Logo et couverture d'une boutique (S9-T12, ADR-0075) ---
 
 const shopImageKind = z.enum(SHOP_IMAGE_KINDS);

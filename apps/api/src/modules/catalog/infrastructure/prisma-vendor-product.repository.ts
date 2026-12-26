@@ -310,7 +310,8 @@ export class PrismaVendorProductRepository implements VendorProductRepository {
 
   async listForListing(listingId: string): Promise<VendorProductRecord[]> {
     const rows = await this.tx.db.product.findMany({
-      where: { listingId },
+      // Sans les garde-photos d'une boutique fermée (`shop_id = id`, S9-T20) : ce ne sont pas des offres
+      where: { listingId, NOT: { shopId: { equals: this.tx.db.product.fields.id } } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       include: withVariants,
     });

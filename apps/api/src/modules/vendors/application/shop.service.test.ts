@@ -50,6 +50,10 @@ class InMemoryShops implements ShopRepository {
     this.rows.set(shop.id, { ...shop });
     return Promise.resolve(true);
   };
+  delete = (shopId: string) => {
+    this.rows.delete(shopId);
+    return Promise.resolve();
+  };
   list = (query: { limit: number; after?: ShopCursor | undefined }) =>
     Promise.resolve({ items: [...this.rows.values()].slice(0, query.limit), next: null });
   private copy(shop: Shop | undefined): Shop | null {
