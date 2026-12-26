@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { InstallAppLink } from "@/components/layout/InstallAppLink";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { cn } from "@/lib/cn";
 import { ALL_SHOPS_HREF } from "@/lib/shops";
@@ -27,6 +28,13 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
   const pathname = usePathname();
   const megaId = useId();
   const navRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  /** Au clavier, on revient sur le bouton « Menu », pas en haut de la page (S9-T25) */
+  function closeDrawer() {
+    setDrawerOpen(false);
+    menuButton.current?.focus();
+  }
 
   // Ferme les menus quand on change de page
   const [lastPath, setLastPath] = useState(pathname);
@@ -42,6 +50,7 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
       if (e.key === "Escape") {
         setMegaOpen(false);
         setDrawerOpen(false);
+        if (drawerOpen) menuButton.current?.focus();
       }
     };
     const onClick = (e: MouseEvent) => {
@@ -67,6 +76,7 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
       <div className="container-page flex h-12 items-center gap-1">
         {/* Mobile : bouton tiroir */}
         <button
+          ref={menuButton}
           type="button"
           className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold hover:bg-white/10 lg:hidden"
           onClick={() => setDrawerOpen(true)}
@@ -238,14 +248,14 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
             type="button"
             className="bg-ink-900/60 absolute inset-0"
             aria-label="Fermer le menu"
-            onClick={() => setDrawerOpen(false)}
+            onClick={closeDrawer}
           />
           <div className="text-ink-900 absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-xl">
             <div className="border-ink-100 flex items-center justify-between border-b px-4 py-3">
               <p className="font-display text-lg font-bold">Catégories</p>
               <button
                 type="button"
-                onClick={() => setDrawerOpen(false)}
+                onClick={closeDrawer}
                 className="hover:bg-ink-50 rounded-lg p-2"
                 aria-label="Fermer le menu"
               >
@@ -261,6 +271,11 @@ export function CategoryNav({ tree }: { tree: NavCategory[] }) {
               >
                 <Store className="text-brand-600 size-5" aria-hidden /> Toutes les boutiques
               </Link>
+              <InstallAppLink
+                className="border-ink-100 flex items-center gap-3 border-b px-4 py-3 font-medium"
+                iconClassName="text-brand-600 size-5"
+                onChosen={closeDrawer}
+              />
               {tree.map((c) => (
                 <details key={c.slug} className="border-ink-100 group border-b">
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-medium">

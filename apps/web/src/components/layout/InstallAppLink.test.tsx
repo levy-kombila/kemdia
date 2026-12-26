@@ -10,11 +10,13 @@ function offer(prompt = vi.fn(() => Promise.resolve())) {
 }
 
 const push = vi.fn();
+const onChosen = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 describe("« Installer l'application » (S9-T18)", () => {
   beforeEach(() => {
-    render(<InstallAppLink />);
+    onChosen.mockClear();
+    render(<InstallAppLink onChosen={onChosen} />);
   });
   afterEach(() => {
     window.dispatchEvent(new Event("appinstalled"));
@@ -41,6 +43,7 @@ describe("« Installer l'application » (S9-T18)", () => {
     const { event, prompt } = offer();
     expect(event.defaultPrevented).toBe(true);
     expect(click()).toBe(false);
+    expect(onChosen).toHaveBeenCalledOnce(); // le menu du téléphone se ferme
     expect(prompt).toHaveBeenCalledOnce();
     expect(askToInstall(vi.fn())).toBe(false);
   });
@@ -48,6 +51,7 @@ describe("« Installer l'application » (S9-T18)", () => {
   it("nouvel onglet (Ctrl) : la fenêtre ne s'ouvre pas", () => {
     const { prompt } = offer();
     click({ ctrlKey: true });
+    expect(onChosen).not.toHaveBeenCalled();
     expect(prompt).not.toHaveBeenCalled();
   });
 
