@@ -67,6 +67,9 @@ function Probe() {
       <button type="button" onClick={() => cart.setQuantity(A, 4)}>
         A à 4
       </button>
+      <button type="button" onClick={() => cart.clear()}>
+        vider
+      </button>
     </div>
   );
 }
@@ -238,5 +241,136 @@ describe("<CartProvider /> (S5-T01)", () => {
     });
     await waitFor(() => expect(screen.getByTestId("etat")).toHaveTextContent("local:"));
     expect(screen.getByTestId("etat").textContent).toBe("local:");
+  });
+
+  describe("modification avant la fin du chargement du panier (S9-T28)", () => {
+    /** Lecture du panier du compte qui ne répond que quand le test le décide (réseau lent) */
+    function slowSync() {
+      let answer!: (result: unknown) => void;
+      actions.syncCart.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      return (result: unknown) => act(async () => answer(result));
+    }
+    const signedInWith = (lines: [string, number][]) => ({
+      status: "signed-in",
+      cart: serverCart(lines),
+      ignored: 0,
+    });
+    const click = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+    const etat = () => screen.getByTestId("etat").textContent;
+
+    it("article ajouté : gardé, puis envoyé au compte une seule fois", async () => {
+      const answer = slowSync();
+      actions.addToServerCart.mockResolvedValue({
+        ok: true,
+        cart: serverCart([
+          [A, 1],
+          [B, 1],
+        ]),
+      });
+      renderCart(true);
+      await click("ajouter B");
+      expect(actions.addToServerCart).not.toHaveBeenCalled();
+      await answer(signedInWith([[A, 1]]));
+      await waitFor(() => expect(etat()).toBe("server:1×1,2×1"));
+      expect(actions.addToServerCart).toHaveBeenCalledTimes(1);
+      expect(actions.addToServerCart).toHaveBeenCalledWith(B, 1);
+      expect(stored()?.lines ?? []).toEqual([]);
+    });
+
+    it("juste après la connexion : le panier du navigateur est réuni une fois, l'ajout ne le renvoie pas", async () => {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ lines: [localLine(A, 2)] }));
+      const answer = slowSync();
+      const after = serverCart([
+        [A, 2],
+        [B, 1],
+      ]);
+      actions.addToServerCart.mockResolvedValue({ ok: true, cart: after });
+      const view = renderCart(false);
+      await waitFor(() => expect(etat()).toBe("local:1×2"));
+      view.rerender(
+        <ToastProvider>
+          <CartProvider signedIn>
+            <Probe />
+          </CartProvider>
+        </ToastProvider>,
+      );
+      await click("ajouter B");
+      expect(etat()).toBe("local:1×2,2×1");
+      // Pas encore dans le panier du navigateur : il serait réuni une seconde fois
+      expect(stored()?.lines.map((l) => l.variantId)).toEqual([A]);
+      await answer(signedInWith([[A, 2]]));
+      await waitFor(() => expect(etat()).toBe("server:1×2,2×1"));
+      expect(actions.addToServerCart).toHaveBeenCalledTimes(1);
+      expect(stored()?.lines ?? []).toEqual([]);
+    });
+
+    it.each(["unavailable", "guest"])(
+      "lecture sans réponse utile (%s) : l'ajout reste dans le panier du navigateur",
+      async (status) => {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ lines: [localLine(A, 2)] }));
+        const answer = slowSync();
+        renderCart(true);
+        await click("ajouter B");
+        await answer({ status });
+        await waitFor(() => expect(etat()).toBe("local:1×2,2×1"));
+        expect(stored()?.lines.map((l) => l.variantId)).toEqual([A, B]);
+        expect(actions.addToServerCart).not.toHaveBeenCalled();
+      },
+    );
+
+    it("« vider » : retire les articles affichés, pas ceux du compte que le client n'a pas encore vus", async () => {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ lines: [localLine(A, 2)] }));
+      const answer = slowSync();
+      actions.removeFromServerCart.mockResolvedValue({ ok: true, cart: serverCart([[B, 3]]) });
+      renderCart(true);
+      await click("vider");
+      await answer(
+        signedInWith([
+          [A, 2],
+          [B, 3],
+        ]),
+      );
+      await waitFor(() => expect(etat()).toBe("server:2×3"));
+      expect(actions.removeFromServerCart).toHaveBeenCalledExactlyOnceWith(A);
+      expect(actions.clearServerCart).not.toHaveBeenCalled();
+    });
+
+    it("quantité choisie pendant l'attente : c'est elle qui est envoyée au compte", async () => {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ lines: [localLine(A, 2)] }));
+      const answer = slowSync();
+      actions.setServerCartQuantity.mockResolvedValue({ ok: true, cart: serverCart([[A, 4]]) });
+      renderCart(true);
+      await click("A à 4");
+      await answer(signedInWith([[A, 5]]));
+      await waitFor(() => expect(etat()).toBe("server:1×4"));
+      expect(actions.setServerCartQuantity).toHaveBeenCalledExactlyOnceWith(A, 4);
+    });
+
+    it("déconnexion pendant l'attente : l'ajout reste au navigateur, le panier du compte n'y entre jamais", async () => {
+      const answer = slowSync();
+      const view = renderCart(true);
+      await click("ajouter B");
+      view.rerender(
+        <ToastProvider>
+          <CartProvider signedIn={false}>
+            <Probe />
+          </CartProvider>
+        </ToastProvider>,
+      );
+      await answer(signedInWith([[A, 1]]));
+      await waitFor(() => expect(etat()).toBe("local:2×1"));
+      expect(stored()?.lines.map((l) => l.variantId)).toEqual([B]);
+      expect(actions.addToServerCart).not.toHaveBeenCalled();
+    });
+
+    it("refus du serveur au moment de l'envoi : message et panier du compte", async () => {
+      const answer = slowSync();
+      actions.addToServerCart.mockResolvedValue({ ok: false, code: "PRODUIT_INDISPONIBLE" });
+      renderCart(true);
+      await click("ajouter B");
+      await answer(signedInWith([[A, 1]]));
+      expect(await screen.findByText(/n'est plus disponible/)).toBeInTheDocument();
+      expect(etat()).toBe("server:1×1");
+    });
   });
 });

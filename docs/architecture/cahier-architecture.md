@@ -71,6 +71,7 @@
 | **4.60** | 2026-12-26 | S9     | Caddy sur 127.0.0.1 dans la CI (ADR-0089) : §3.61                                                                                                                                                                                                                                                                                                                             |
 | **4.61** | 2026-12-26 | S9     | Espace vendeur : tableau de bord et tableaux (ADR-0090) : §3.63 (nouvelle), contrat 2.17.0                                                                                                                                                                                                                                                                                    |
 | **4.62** | 2026-12-26 | S9     | Espace de l'équipe : menu par thème, ventes, tableaux (ADR-0091) : §3.64 (nouvelle), contrat 2.18.0                                                                                                                                                                                                                                                                           |
+| **4.63** | 2026-12-26 | S9     | Modifications du panier pendant son chargement (ADR-0092) : §3.65 (nouvelle)                                                                                                                                                                                                                                                                                                  |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1541,6 +1542,12 @@ réunit `VendorOrders.activity` (à traiter, ventes par jour de Libreville), `Ve
 
 Décision : [ADR-0091](adr/0091-espace-equipe.md). `StaffMenu` : liens par thème, filtrés par rôle. `GET /admin/sales`
 (`SalesService`, module `orders`, rôle finance) : ventes de tout Kemdia par jour, même calcul des jours que §3.63.
+
+### 3.65 Panier modifié pendant son chargement (S9-T28)
+
+Décision : [ADR-0092](adr/0092-panier-modifications-en-attente.md). `CartProvider` a un état interne `syncing` entre la demande du
+panier du compte et sa réponse : les modifications s'affichent et attendent, puis partent vers le compte, ou vers le panier du
+navigateur si la lecture échoue. Pendant ce temps, le panier du navigateur n'est pas réécrit.
 
 ## 4. Choix technologiques
 
