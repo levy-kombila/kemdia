@@ -76,6 +76,11 @@ export function PrivacyPolicy() {
         </li>
         <li>Photos des pièces d&apos;identité des vendeurs : 30 jours après la décision.</li>
         <li>
+          Boutique fermée : effacée avec son dossier de vérification. Si elle a eu des commandes,
+          son nom, sa ville et le total de ses ventes restent {RETENTION.invoiceYears} ans, avec les
+          commandes.
+        </li>
+        <li>
           Journal des actions sensibles (connexions, changements de mot de passe, décisions de
           l&apos;équipe, avec l&apos;adresse IP et parfois une courte note de l&apos;équipe) : 1 an,
           même après la suppression du compte.

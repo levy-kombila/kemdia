@@ -49,9 +49,10 @@ export class ListingRatings {
    * Verrouille la fiche jusqu'à la fin de la transaction : deux changements d'avis simultanés sur la même fiche
    * s'attendent, et le second recalcule la note en voyant le premier (relecture de sécurité S8-T01).
    */
-  async lock(listingId: string): Promise<void> {
-    await this.tx.db.$queryRaw`
+  async lock(listingId: string): Promise<boolean> {
+    const rows = await this.tx.db.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "catalog"."listings" WHERE "id" = ${listingId}::uuid FOR UPDATE`;
+    return rows.length > 0;
   }
 
   async describe(
@@ -69,7 +70,7 @@ export class ListingRatings {
   }
 
   async setRating(listingId: string, average: number, count: number): Promise<void> {
-    await this.tx.db.listing.update({
+    await this.tx.db.listing.updateMany({
       where: { id: listingId },
       data: { rating: average, reviewCount: count },
     });

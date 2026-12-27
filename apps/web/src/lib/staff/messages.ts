@@ -3,6 +3,7 @@ import {
   SHIPPING_LIMITS,
   COUPON_PERCENT_MAX,
   BANNER_LIMITS,
+  SHOP_CLOSURE_WAIT_DAYS,
   type BannerErrorCode,
   type CouponErrorCode,
   type IdentityErrorCode,
@@ -109,7 +110,10 @@ const VENDOR_MESSAGES: Record<VendorErrorCode, string> = {
   NOM_DE_CONFIRMATION_FAUX:
     "Rien n'a été supprimé : le nom saisi n'est pas exactement celui de la boutique.",
   BOUTIQUE_A_GARDER:
-    "Rien n'a été supprimé : cette boutique figure dans des commandes, à garder pour la comptabilité. Laissez-la suspendue : ses produits restent cachés.",
+    "Rien n'a été supprimé : une commande de cette boutique n'est pas terminée, ou son paiement à la livraison n'est pas encore noté comme encaissé.",
+  LIVRAISON_RECENTE: `Rien n'a été supprimé : la dernière livraison date de moins de ${SHOP_CLOSURE_WAIT_DAYS} jours, un client peut encore retourner son article.`,
+  VERSEMENT_A_CONFIRMER:
+    "Rien n'a été supprimé : cette boutique a vendu. Payez au vendeur ce qui lui est dû, puis cochez la case.",
   BOUTIQUE_SUR_SOI_INTERDITE: "Vous ne pouvez pas décider pour votre propre boutique.",
   PROPRIETAIRE_INACTIF:
     "Le compte du vendeur n'est pas actif : la boutique ne peut pas être validée.",

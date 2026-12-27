@@ -18,6 +18,17 @@ export interface ShopCursor {
   id: string;
 }
 
+export interface ClosedShop {
+  shopId: string;
+  name: string;
+  city: string;
+  orders: number;
+  deliveredOrders: number;
+  deliveredAmount: number;
+  closedBy: string;
+  closedAt: Date;
+}
+
 export interface ShopRepository {
   findById(id: string): Promise<Shop | null>;
   findByOwner(accountId: string): Promise<Shop | null>;
@@ -53,6 +64,8 @@ export interface ShopRepository {
    * couverture, avis en attente, nouveautés, abonnements des clients.
    */
   delete(shopId: string): Promise<void>;
+  /** Trace d'une boutique effacée qui a eu des commandes (S9-T31). */
+  recordClosed(closed: ClosedShop): Promise<void>;
   list(query: {
     status?: ShopStatus | undefined;
     limit: number;
@@ -91,13 +104,26 @@ export interface ShopListing {
 /** Fermeture définitive (S9-T20) : offres, fiches et photos d'une boutique, dans le catalogue. */
 export const SHOP_CATALOG = Symbol("SHOP_CATALOG");
 export interface ShopCatalog {
-  deleteShop(shopId: string): Promise<{ products: number; sharedListings: number }>;
+  /** `removedListings` : fiches effacées avec elle (plus aucun vendeur). */
+  deleteShop(
+    shopId: string,
+  ): Promise<{ products: number; sharedListings: number; removedListings: string[] }>;
 }
 
-/** Commandes passées d'une boutique (S9-T20) : gardées pour la comptabilité, elles empêchent de la supprimer. */
+/** Commandes d'une boutique qui ferme (S9-T31) : elles sont gardées, et doivent toutes être terminées. */
 export const SHOP_ORDERS = Symbol("SHOP_ORDERS");
+export interface ShopOrdersSummary {
+  /** Toutes, annulées comprises */
+  orders: number;
+  /** En cours, ou livrées sans que l'argent soit encaissé */
+  unfinished: number;
+  delivered: number;
+  /** Montant de SES articles dans les commandes livrées (FCFA) */
+  deliveredAmount: number;
+  lastDeliveredAt: Date | null;
+}
 export interface ShopOrders {
-  existForShop(shopId: string): Promise<boolean>;
+  summaryForShop(shopId: string): Promise<ShopOrdersSummary>;
 }
 
 /** Transaction de la base, partagée avec le module identity (rôle) et le journal d'audit. */
@@ -332,7 +358,10 @@ export interface KycImageProcessor {
   process(bytes: Uint8Array): Promise<Uint8Array>;
 }
 
-/** Fusion de fiches : les avis de la fiche fusionnée rejoignent la cible, notes recalculées (S8-T01). */
+/** Avis des fiches fusionnées (S8-T01) ou effacées (S9-T31). */
 export interface ListingReviews {
+  /** Fiches effacées : leurs avis n'ont plus de page où s'afficher. */
+  removeReviews(listingIds: readonly string[]): Promise<void>;
+  /** Fusion : les avis de la fiche fusionnée rejoignent la cible, notes recalculées. */
   moveReviews(sourceId: string, targetId: string): Promise<void>;
 }

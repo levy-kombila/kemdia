@@ -75,6 +75,7 @@
 | **4.64** | 2026-12-26 | S9     | Helmet 9, NestJS 12.7, Next 16.5 ; Prisma reste en 7 (ADR-0093) : §3.66 (nouvelle), §4                                                                                                                                                                                                                                                                                        |
 | **4.65** | 2026-12-27 | S9     | Une seule adresse publique, www.kemdia.com (ADR-0094) : §3.67 (nouvelle)                                                                                                                                                                                                                                                                                                      |
 | **4.66** | 2026-12-27 | S9     | Nouveau numéro du service client (ADR-0095) : §3.68 (nouvelle)                                                                                                                                                                                                                                                                                                                |
+| **4.67** | 2026-12-27 | S9     | Départ d'un vendeur qui a eu des commandes (ADR-0096) : §3.69 (nouvelle), table `vendors.closed_shops` ; contrat 2.19.0                                                                                                                                                                                                                                                       |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1566,6 +1567,14 @@ désactivée ; celle de l'API reste, c'est la seule qu'elle a.
 
 Décision : [ADR-0095](adr/0095-numero-service-client.md). Le numéro est écrit à un seul endroit, `SITE.supportPhone`
 (`apps/web/src/lib/site.ts`) ; le pied de page, l'aide, le contact, les mentions légales et les données pour Google le lisent là.
+
+### 3.69 Départ d'un vendeur qui a eu des commandes (S9-T31)
+
+Décision : [ADR-0096](adr/0096-depart-vendeur-avec-commandes.md). La fermeture définitive
+([ADR-0083](adr/0083-fermeture-definitive-boutique.md)) accepte une boutique qui a eu des commandes, si elles sont toutes terminées et
+encaissées, si la dernière livraison date de plus de 30 jours, et si l'administrateur confirme que le vendeur a été payé. Commandes et
+factures ne changent pas ; `vendors.closed_shops` garde le nom, la ville et le total des ventes. Le module orders donne ce résumé par
+`OrdersPurchases.summaryForShop` ; le module reviews retire les avis des fiches effacées.
 
 ## 4. Choix technologiques
 

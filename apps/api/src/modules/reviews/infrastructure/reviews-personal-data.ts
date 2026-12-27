@@ -34,10 +34,13 @@ export class ReviewsPersonalData {
   }
 
   async erase(accountId: string): Promise<void> {
+    // Fiches d'abord, dans l'ordre, puis les avis : même ordre que la fermeture d'une boutique et la fusion (S9-T31)
+    const mine = await this.reviews.ofAccount(accountId);
+    for (const id of [...new Set(mine.map((r) => r.listingId))].sort())
+      await this.listings.lock(id);
     const listingIds = await this.reviews.deleteOfAccount(accountId);
     // L'une après l'autre : une transaction n'exécute qu'une requête à la fois
     for (const listingId of listingIds) {
-      await this.listings.lock(listingId);
       const { count, average } = averageOf((await this.reviews.summary(listingId)).distribution);
       await this.listings.setRating(listingId, average, count);
     }

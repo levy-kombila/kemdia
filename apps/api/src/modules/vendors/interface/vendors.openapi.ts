@@ -202,11 +202,27 @@ export const vendorsPaths = {
     "suspendShop",
     true,
   ),
+  "/api/v1/admin/shops/{shopId}/closure": {
+    get: {
+      tags: ["Boutiques"],
+      summary: "Commandes d'une boutique, avant de la supprimer",
+      description: `**Administrateur** seulement. ${ADMIN_RULES}\n\nCe qui reste à terminer, et le montant vendu à régler au vendeur (S9-T31).`,
+      operationId: "getShopClosure",
+      security: bearer,
+      parameters: [shopIdParam],
+      responses: {
+        "200": json("ShopClosurePreview", "Ses commandes en chiffres"),
+        "400": problem("Identifiant invalide"),
+        ...adminErrors,
+        "404": problem("`BOUTIQUE_INTROUVABLE`"),
+      },
+    },
+  },
   "/api/v1/admin/shops/{shopId}/delete": {
     post: {
       tags: ["Boutiques"],
       summary: "Supprimer définitivement une boutique suspendue ou refusée",
-      description: `**Administrateur** seulement. ${ADMIN_RULES}\n\nIrréversible : boutique, dossier de vérification, offres, photos et abonnés effacés (S9-T20). Une fiche vendue aussi par une autre boutique reste en ligne avec ses photos. 5 par minute.`,
+      description: `**Administrateur** seulement. ${ADMIN_RULES}\n\nIrréversible : boutique, dossier de vérification, offres, photos et abonnés effacés (S9-T20). Une fiche vendue aussi par une autre boutique reste en ligne avec ses photos.\n\nBoutique qui a eu des commandes (S9-T31) : elles doivent être terminées et encaissées, la dernière livraison dater de plus de 30 jours, et \`settled\` confirmer que le vendeur a été payé. Les commandes restent, avec le nom et la ville de la boutique. 5 par minute.`,
       operationId: "deleteShop",
       security: bearer,
       parameters: [shopIdParam],
@@ -219,7 +235,7 @@ export const vendorsPaths = {
         "400": problem("Corps ou identifiant invalide"),
         ...decisionErrors,
         "409": problem(
-          "`STATUT_BOUTIQUE_INCOMPATIBLE` (à suspendre d'abord, ou boutique Kemdia), `BOUTIQUE_A_GARDER` (des commandes la concernent) ou `BOUTIQUE_OCCUPEE`",
+          "`STATUT_BOUTIQUE_INCOMPATIBLE` (à suspendre d'abord, ou boutique Kemdia), `BOUTIQUE_A_GARDER` (une commande n'est pas terminée ou encaissée), `LIVRAISON_RECENTE`, `VERSEMENT_A_CONFIRMER` ou `BOUTIQUE_OCCUPEE`",
         ),
         "422": problem("`NOM_DE_CONFIRMATION_FAUX` : le nom retapé n'est pas celui de la boutique"),
       },

@@ -172,6 +172,8 @@ test.describe("espace de l'équipe : parcours complet", () => {
     await expect(page).toHaveURL(/\?ok=boutique-suspendue$/);
     const confirmDeletion = async (name: string) => {
       await page.getByText("Supprimer définitivement…").click();
+      // Ses commandes en chiffres, avant de décider (S9-T31)
+      await expect(page.getByText("Cette boutique n'a eu aucune commande.")).toBeVisible();
       await page.getByLabel(/Pour confirmer, tapez le nom de la boutique/).fill(name);
       await expectAccessible(page);
       await page.getByRole("button", { name: "Supprimer définitivement", exact: true }).click();

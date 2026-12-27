@@ -13,8 +13,12 @@ export type VendorsErrorCode =
   | "BOUTIQUE_SUR_SOI_INTERDITE"
   /** Fermeture définitive (S9-T20) : le nom retapé n'est pas celui de la boutique. */
   | "NOM_DE_CONFIRMATION_FAUX"
-  /** Fermeture définitive : la boutique figure dans des commandes, à garder. */
+  /** Fermeture définitive : une de ses commandes n'est pas terminée (en cours, ou livrée mais pas encore encaissée). */
   | "BOUTIQUE_A_GARDER"
+  /** Fermeture définitive (S9-T31) : dernière livraison trop récente, un retour est encore possible. */
+  | "LIVRAISON_RECENTE"
+  /** Fermeture définitive (S9-T31) : elle a vendu, et l'administrateur n'a pas confirmé avoir tout réglé au vendeur. */
+  | "VERSEMENT_A_CONFIRMER"
   /** Le compte du vendeur est fermé ou n'existe plus : la boutique ne peut pas être validée. */
   | "PROPRIETAIRE_INACTIF"
   /** Une autre opération verrouille la boutique ou la demande : réessayer dans un instant. */

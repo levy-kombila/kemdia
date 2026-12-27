@@ -267,3 +267,23 @@ model ShopNews {
   @@map("shop_news")
   @@schema("vendors")
 }
+
+/// Boutique effacée qui avait eu des commandes (S9-T31, ADR-0096) : de quoi savoir qui a vendu, pour la comptabilité.
+/// Ni le vendeur, ni son téléphone, ni son dossier de vérification.
+model ClosedShop {
+  /// Identifiant qu'avait la boutique : celui que portent les commandes (module orders)
+  shopId          String   @id @map("shop_id") @db.Uuid
+  name            String   @db.VarChar(60)
+  city            String   @db.VarChar(60)
+  /// Commandes où elle figure, annulées comprises
+  orders          Int
+  /// Commandes livrées, et montant de ses articles dans celles-ci (FCFA)
+  deliveredOrders Int      @map("delivered_orders")
+  deliveredAmount BigInt   @map("delivered_amount")
+  /// Administrateur (module identity, UUID)
+  closedBy        String   @map("closed_by") @db.Uuid
+  closedAt        DateTime @map("closed_at") @db.Timestamptz(3)
+
+  @@map("closed_shops")
+  @@schema("vendors")
+}

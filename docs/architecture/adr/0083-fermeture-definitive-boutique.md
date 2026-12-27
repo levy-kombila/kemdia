@@ -14,7 +14,8 @@ supprimé. Une commande et sa facture se gardent dix ans, et une fiche peut êtr
 1. **Deux temps** : suspendre (ou refuser) d'abord, supprimer ensuite, en retapant le nom exact.
 2. **Administrateur seulement**, double authentification récente, 5 suppressions par minute, jamais sa propre boutique ni
    celle de Kemdia. L'équipe Catalogue peut seulement suspendre.
-3. **Une boutique qui figure dans une commande, même annulée, ne se supprime pas** : elle reste suspendue.
+3. **Une boutique qui figure dans une commande, même annulée, ne se supprime pas** : elle reste suspendue. (Remplacé par
+   l'[ADR-0096](0096-depart-vendeur-avec-commandes.md).)
 4. Tout ou rien, dans une transaction : boutique, dossier de vérification, images, avis, abonnés, offres, photos, fiches.
    Une ligne reste au journal d'audit.
 5. **Fiche vendue aussi par une autre boutique** : gardée en ligne avec ses photos. Une photo ne peut pas changer de produit :

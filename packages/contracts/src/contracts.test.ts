@@ -271,6 +271,7 @@ describe("schémas", () => {
       "ShipmentList",
       "Shop",
       "ShopApplicationRequest",
+      "ShopClosurePreview",
       "ShopDecisionReason",
       "ShopDeletion",
       "ShopDeletionRequest",

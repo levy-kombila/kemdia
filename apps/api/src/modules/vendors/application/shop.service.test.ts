@@ -50,6 +50,7 @@ class InMemoryShops implements ShopRepository {
     this.rows.set(shop.id, { ...shop });
     return Promise.resolve(true);
   };
+  recordClosed = () => Promise.reject(new Error("non utilisé"));
   delete = (shopId: string) => {
     this.rows.delete(shopId);
     return Promise.resolve();

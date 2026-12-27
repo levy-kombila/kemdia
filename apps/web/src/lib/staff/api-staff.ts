@@ -7,7 +7,9 @@ import {
   SHOP_IMAGE_LIMITS,
   type PendingShopImageList,
   type ShopImageDecision,
+  ShopClosurePreviewSchema,
   ShopDeletionSchema,
+  type ShopClosurePreview,
   type ShopDeletion,
   type ShopImageKind,
   AdminBannerListSchema,
@@ -419,15 +421,27 @@ export function createStaffApi(options: StaffApiOptions) {
       );
     },
 
-    /** Fermeture définitive (S9-T20), administrateurs : `name` est le nom retapé. */
+    /** Ses commandes en chiffres, avant la fermeture (S9-T31), administrateurs. */
+    shopClosure: (token: string, shopId: string): Promise<StaffResult<ShopClosurePreview>> => {
+      const shop = id(shopId);
+      return shop
+        ? call("GET", `/admin/shops/${shop}/closure`, token, ShopClosurePreviewSchema)
+        : Promise.resolve(notFound("BOUTIQUE_INTROUVABLE"));
+    },
+
+    /** Fermeture définitive (S9-T20), administrateurs : `name` est le nom retapé ; `settled` : vendeur payé (S9-T31). */
     deleteShop: (
       token: string,
       shopId: string,
       name: string,
+      settled: boolean,
     ): Promise<StaffResult<ShopDeletion>> => {
       const shop = id(shopId);
       return shop
-        ? call("POST", `/admin/shops/${shop}/delete`, token, ShopDeletionSchema, { name })
+        ? call("POST", `/admin/shops/${shop}/delete`, token, ShopDeletionSchema, {
+            name,
+            ...(settled ? { settled } : {}),
+          })
         : Promise.resolve(notFound("BOUTIQUE_INTROUVABLE"));
     },
 
