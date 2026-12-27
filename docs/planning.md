@@ -360,6 +360,7 @@ le client n'a pas décidé.
 | S9-T26 | Mises à jour majeures testées à part : Helmet 9, NestJS 12.7, Next 16.5 ; Prisma 8 refusé, on reste en 7 - ADR-0093                                                              | ✅                       |
 | S9-T27 | Contrôles ZAP : port 443 occupé par un programme de GitHub, cause trouvée et corrigée - ADR-0089                                                                                 | ✅                       |
 | S9-T28 | Panier : article ajouté pendant le chargement gardé (réseau lent), quantités plus doublées juste après la connexion - ADR-0092                                                   | ✅                       |
+| S9-T29 | Render : variables du site relues, une seule adresse www.kemdia.com, guide de production corrigé - ADR-0094                                                                      | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                               | ⏳ décision du client    |
 | S9-??  | Déploiement : un environnement GitHub par cible (staging, production), secrets séparés, production protégée                                                                      | à faire avant le serveur |
 | S9-??  | Informations légales : mentions, CGV, confidentialité, responsable des traitements (n° 10)                                                                                       | ⏳ en attente du client  |

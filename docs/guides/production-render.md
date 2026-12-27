@@ -1,4 +1,4 @@
-# Guide — Mise en production en vitrine (Render + Neon)
+# Guide - Mise en production en vitrine (Render + Neon)
 
 But : passer kemdia.com de la **démo** à la **vraie production**, en vitrine (S9-T05,
 [ADR-0068](../architecture/adr/0068-vitrine-production-render.md)). Les visiteurs voient les vrais produits des vendeurs ;
@@ -43,7 +43,7 @@ Range la valeur dans ton gestionnaire de mots de passe. **Perdue, l'équipe ne p
 > **L'ordre compte.** Tant que la commande est `start-demo.js`, brancher la base neuve y mettrait les 50 produits fictifs.
 > Donc : réglages d'abord, puis **toutes les variables en un seul enregistrement**.
 
-**D'abord — Settings** :
+**D'abord - Settings** :
 
 | Réglage            | Valeur                                     | Pourquoi                                                                  |
 | ------------------ | ------------------------------------------ | ------------------------------------------------------------------------- |
@@ -53,15 +53,15 @@ Range la valeur dans ton gestionnaire de mots de passe. **Perdue, l'équipe ne p
 
 Le déploiement qui suit échoue exprès (`Préparation refusée : APP_ENV…`) : l'ancienne version reste en ligne.
 
-**Ensuite — Environment** : note d'abord les anciennes valeurs de `APP_ENV` et `DATABASE_URL`, puis :
+**Ensuite - Environment** : note d'abord les anciennes valeurs de `APP_ENV` et `DATABASE_URL`, puis :
 
 | Variable                                               | Valeur                    | Effet                                                                  |
 | ------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------- |
 | `APP_ENV`                                              | `production`              | Fin de la démo : ni produits fictifs, ni paiement simulé               |
 | `SALES_OPEN`                                           | `false`                   | Vitrine : l'API refuse toute commande                                  |
-| `DATABASE_URL`                                         | l'adresse de l'étape 1    | **Secret** — base neuve                                                |
-| `TOTP_ENCRYPTION_KEY`                                  | la clé de l'étape 2       | **Secret** — obligatoire pour ouvrir l'espace de l'équipe              |
-| `PUBLIC_SITE_URL`                                      | `https://kemdia.com`      | Liens dans les e-mails                                                 |
+| `DATABASE_URL`                                         | l'adresse de l'étape 1    | **Secret** - base neuve                                                |
+| `TOTP_ENCRYPTION_KEY`                                  | la clé de l'étape 2       | **Secret** - obligatoire pour ouvrir l'espace de l'équipe              |
+| `PUBLIC_SITE_URL`                                      | `https://www.kemdia.com`  | Liens dans les e-mails                                                 |
 | `API_INTERNAL_KEY`, `EMAIL_*`, `BREVO_API_KEY`, `PORT` | **ne pas changer**        |                                                                        |
 | `KYC_ENCRYPTION_KEY`                                   | **à retirer** si présente | Pas de pièce d'identité tant qu'il n'y a ni vente ni sauvegarde solide |
 
@@ -71,24 +71,28 @@ produit », puis « API Kemdia … (production) ». Si tu lis « cette base cont
 
 ## 4. Service du site (`kemdia-1`)
 
-| Variable             | Valeur               | Effet                                                               |
-| -------------------- | -------------------- | ------------------------------------------------------------------- |
-| `APP_ENV`            | `production`         | Retire le bandeau de démo ; **autorise Google** (`robots.txt`)      |
-| `SALES_OPEN`         | `false`              | Commande et livraison grisées                                       |
-| `SITE_URL`           | `https://kemdia.com` | Adresse unique pour Google, le plan du site et les aperçus WhatsApp |
-| `CATALOG_TIMEOUT_MS` | `15000`              | L'API ne dort plus ; laisse le temps à la base de se réveiller      |
+| Variable             | Valeur                   | Effet                                                               |
+| -------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `APP_ENV`            | `production`             | Retire le bandeau de démo ; **autorise Google** (`robots.txt`)      |
+| `SALES_OPEN`         | `false`                  | Commande et livraison grisées                                       |
+| `SITE_URL`           | `https://www.kemdia.com` | Adresse unique pour Google, le plan du site et les aperçus WhatsApp |
+| `CATALOG_TIMEOUT_MS` | `15000`                  | L'API ne dort plus ; laisse le temps à la base de se réveiller      |
 
 Ne change ni `API_URL`, ni `API_INTERNAL_KEY`, ni `CLIENT_IP_HEADER`.
 
-> Le site est encore sur l'offre gratuite : après 15 min sans visite il s'endort, et le visiteur suivant attend environ
-> une minute. C'est la première chose que verrait un investisseur : passer **aussi** ce service à l'offre payante.
+> Offre de Render, constatée le 2026-12-27 : `kemdia-1` affiche `0.5c-512mb`, l'offre payante (7 $ par mois) ; le site ne
+> s'endort plus. Avec l'offre gratuite (`free`), il s'endort après 15 min sans visite et le visiteur suivant attend environ
+> une minute. Garder ou non cette offre : décision du propriétaire.
 
-## 5. Une seule adresse : kemdia.com
+## 5. Une seule adresse : www.kemdia.com
 
-1. GitHub → **Settings → Secrets and variables → Actions → Variables** : `DEMO_URL` = `https://kemdia.com` (la CI vérifie
+Fait le 2026-12-27. L'ordre compte : sinon, le déploiement suivant est signalé en échec.
+
+1. GitHub → **Settings → Secrets and variables → Actions → Variables** : `DEMO_URL` = `https://www.kemdia.com` (la CI vérifie
    le site à cette adresse après chaque fusion).
 2. Render → site → **Settings → Custom Domains** : désactive l'adresse `onrender.com`. **Seulement pour le site** : l'API
-   n'a pas d'autre adresse.
+   n'a pas d'autre adresse. Render demande de recopier `sudo subdomain web service kemdia-1` : c'est une simple
+   confirmation, pas une commande à lancer.
 
 ## 6. Créer l'administrateur
 
@@ -98,24 +102,21 @@ double authentification.
 
 ## 7. Vérifier
 
-- `https://kemdia.com/api/health` : `"environment":"production"`.
-- `https://kemdia.com/robots.txt` : `Allow: /` et `Sitemap: https://kemdia.com/sitemap.xml`.
+- `https://www.kemdia.com/api/health` : `"environment":"production"`.
+- `https://www.kemdia.com/robots.txt` : `Allow: /` et `Sitemap: https://www.kemdia.com/sitemap.xml`.
 - Un vendeur ouvre sa boutique, ajoute un produit ; tu le valides dans `/equipe` : il apparaît sur le site.
 - La fiche du produit affiche un bouton gris « Bientôt disponible ».
 
 ## 8. Google
 
-**D'abord, une seule adresse.** Ouvre `https://kemdia.com` et regarde la barre d'adresse. Le 2026-12-25, Render envoyait
-vers `https://www.kemdia.com`. `SITE_URL` doit être **exactement** l'adresse qui reste affichée, sinon le plan du site
-donne à Google des pages qui redirigent. Le plus simple : Render → `kemdia-1` → **Environment** →
-`SITE_URL` = `https://www.kemdia.com`. Pour garder l'adresse sans `www`, il faudrait retirer puis rajouter le domaine
-dans Render en commençant par `kemdia.com` (site coupé quelques minutes).
+L'adresse à donner à Google est `https://www.kemdia.com` : c'est celle de `SITE_URL` et du plan du site (vérifié le
+2026-12-27).
 
 Propriété à choisir dans Search Console : **Domaine** (`kemdia.com`), vérifiée par un enregistrement TXT chez LWS. Elle
 couvre les deux adresses.
 
 Search Console → **Sitemaps** : envoie l'adresse de `SITE_URL` suivie de `/sitemap.xml`. Puis **Inspection de l'URL** →
-`https://kemdia.com/` → **Demander une indexation**. Compter de quelques jours à quelques semaines.
+`https://www.kemdia.com/` → **Demander une indexation**. Compter de quelques jours à quelques semaines.
 
 ## Revenir en arrière
 
@@ -125,7 +126,7 @@ Sur l'**API**, dans cet ordre (sinon les produits fictifs iraient dans la base d
 2. seulement après : Pre-Deploy Command vidée, Docker Command `node dist/database/start-demo.js`.
 
 Sur le **site** : `APP_ENV=demo` (sinon Google verrait les produits fictifs), `SALES_OPEN` retirée,
-`CATALOG_TIMEOUT_MS=90000`. Si l'adresse `onrender.com` est désactivée, laisse `DEMO_URL` sur kemdia.com.
+`CATALOG_TIMEOUT_MS=90000`. L'adresse `onrender.com` est désactivée : laisse `DEMO_URL` sur `https://www.kemdia.com`.
 
 ## Limites à connaître
 
@@ -134,7 +135,7 @@ Sur le **site** : `APP_ENV=demo` (sinon Google verrait les produits fictifs), `S
 - **Photos** : elles sont rangées dans la base, limitée à **1 Go** en gratuit. Au-delà, plus aucun ajout n'est possible.
 - **Sauvegardes** : l'offre gratuite ne garde que 6 heures d'historique. Une fois par semaine :
   `pg_dump` de la base, gardé hors de ton PC de travail et jamais dans Git (il contient les données des vendeurs).
-- **Surveillance** : sonder `https://kemdia.com/api/health`, pas `?complet=1` (il réveille la base).
+- **Surveillance** : sonder `https://www.kemdia.com/api/health`, pas `?complet=1` (il réveille la base).
 
 ## Ouvrir les ventes plus tard
 
