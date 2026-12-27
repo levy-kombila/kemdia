@@ -40,6 +40,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: eslint
         update-types: ["version-update:semver-major"]
+      # Prisma 8 est un autre outil (plus de PrismaClient, de `generate` ni de `migrate deploy`) : on reste sur Prisma 7 (ADR-0093)
+      - dependency-name: prisma
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
 
   # Met aussi à jour les SHA épinglés des actions GitHub (une seule PR groupée)
   - package-ecosystem: github-actions

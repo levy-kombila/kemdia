@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   output: "standalone", // image Docker minimale (voir Dockerfile)
   poweredByHeader: false, // ne pas annoncer la techno utilisée
   reactStrictMode: true,
+  // Rappels de mise à jour de Next coupés (S9-T26) : ils modifient AGENTS.md et peuvent interrompre `next build` ;
+  // Dependabot et `pnpm audit` font déjà ce travail
+  experimental: { agentUpgrade: false },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75],

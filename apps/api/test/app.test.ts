@@ -177,6 +177,18 @@ describe("API - socle HTTP", () => {
         .send('{"nom": ')
         .expect(400);
       expect(res.body).toMatchObject({ title: "Requête invalide", status: 400 });
+      expect(res.body).not.toHaveProperty("detail");
+    });
+
+    it("corps compressé dans un format inconnu : 415, l'en-tête du client n'est pas recopié", async () => {
+      const res = await request(app.getHttpServer())
+        .post("/api/v1/essai/echo")
+        .set("Content-Type", "application/json")
+        .set("Content-Encoding", "zzz")
+        .send('{"nom":"a"}')
+        .expect(415);
+      expect(res.body).not.toHaveProperty("detail");
+      expect(res.text).not.toContain("zzz");
     });
 
     it("corps trop volumineux (> 100 Ko) : 413", async () => {
@@ -185,6 +197,8 @@ describe("API - socle HTTP", () => {
         .send({ texte: "x".repeat(120_000) })
         .expect(413);
       expect(res.body).toMatchObject({ title: "Requête trop volumineuse", status: 413 });
+      // Pas de message technique en anglais (NestJS 12.7 le transmettait)
+      expect(res.body).not.toHaveProperty("detail");
     });
 
     it("un corps raisonnable est accepté", async () => {

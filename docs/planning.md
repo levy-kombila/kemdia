@@ -357,7 +357,7 @@ le client n'a pas décidé.
 | S9-T23 | Mises à jour Dependabot regroupées (PR 127, 123, 117, 116, 113) et port 443 occupé des contrôles ZAP - ADR-0087                                                                  | ✅                       |
 | S9-T24 | Tiret simple au lieu du tiret cadratin, dans le code et les textes du site ; contrat 2.16.2 - ADR-0086 - Demande du 2026-12-26                                                   | ✅                       |
 | S9-T25 | Lien « Installer l'application » dans le menu du téléphone et la page « Compte » - ADR-0088 - Question du 2026-12-26                                                             | ✅                       |
-| S9-T26 | Mises à jour majeures à tester à part : Prisma 8, Helmet 9, NestJS 12.7, Next 16.5 (PR 157, 158, 159)                                                                            | ⏳                       |
+| S9-T26 | Mises à jour majeures testées à part : Helmet 9, NestJS 12.7, Next 16.5 ; Prisma 8 refusé, on reste en 7 - ADR-0093                                                              | ✅                       |
 | S9-T27 | Contrôles ZAP : port 443 occupé par un programme de GitHub, cause trouvée et corrigée - ADR-0089                                                                                 | ✅                       |
 | S9-T28 | Panier : article ajouté pendant le chargement gardé (réseau lent), quantités plus doublées juste après la connexion - ADR-0092                                                   | ✅                       |
 | S9-??  | Hébergement payant (serveur ou offre payante de Render), nom de domaine, e-mails depuis le domaine                                                                               | ⏳ décision du client    |
