@@ -707,7 +707,12 @@ describe("fermeture définitive d'une boutique (S9-T20)", () => {
     expect(
       await redirectOf(actions.deleteShopAction(form({ shopId: SHOP, name: "Chez Awa" }))),
     ).toBe("/equipe/boutiques?ok=boutique-supprimee");
-    expect(api.deleteShop).toHaveBeenCalledWith(TOKEN, SHOP, "Chez Awa");
+    expect(api.deleteShop).toHaveBeenCalledWith(TOKEN, SHOP, "Chez Awa", false);
+    // Case « tout est payé au vendeur » (S9-T31)
+    await redirectOf(
+      actions.deleteShopAction(form({ shopId: SHOP, name: "Chez Awa", settled: "on" })),
+    );
+    expect(api.deleteShop).toHaveBeenLastCalledWith(TOKEN, SHOP, "Chez Awa", true);
   });
 
   it("refus de l'API : retour à la boutique avec la raison ; champ vide ou identifiant faux : aucun appel", async () => {

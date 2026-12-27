@@ -56,6 +56,11 @@ export default async function ShopPage({
   const shop = result.data;
   const hidden = { shopId: shop.id };
   const partner = shop.kind === "partner";
+  const deletable =
+    partner &&
+    (shop.status === "suspended" || shop.status === "rejected") &&
+    account.roles.includes("admin");
+  const past = deletable ? await staffApi().shopClosure(token, shop.id) : null;
   const reason = { min: SHOP_LIMITS.reasonMin, max: SHOP_LIMITS.reasonMax };
 
   return (
@@ -123,7 +128,10 @@ export default async function ShopPage({
       {partner && shop.status === "active" && (
         <section aria-label="Décision" className="space-y-3">
           <p className="text-ink-700 text-sm">
-            Suspendre cache tous les produits de la boutique et retire le rôle vendeur du compte.
+            Suspendre cache tous les produits de la boutique et retire le rôle vendeur du compte. Le
+            vendeur ne peut plus répondre à ses commandes : sans réponse sous 24 heures, elles sont
+            annulées. S&apos;il veut partir, laissez-le d&apos;abord archiver ses produits et finir
+            ses commandes.
           </p>
           <ReasonForm
             action={decideShopAction}
@@ -148,18 +156,17 @@ export default async function ShopPage({
           Demande refusée : le vendeur peut corriger et redemander depuis son compte.
         </p>
       )}
-      {partner &&
-        (shop.status === "suspended" || shop.status === "rejected") &&
-        account.roles.includes("admin") && (
-          <section aria-label="Suppression définitive">
-            <DeleteForm
-              action={deleteShopAction}
-              hidden={hidden}
-              name={shop.name}
-              max={SHOP_LIMITS.nameMax * 2}
-            />
-          </section>
-        )}
+      {deletable && (
+        <section aria-label="Suppression définitive">
+          <DeleteForm
+            action={deleteShopAction}
+            hidden={hidden}
+            name={shop.name}
+            past={past?.ok ? past.data : null}
+            max={SHOP_LIMITS.nameMax * 2}
+          />
+        </section>
+      )}
     </StaffShell>
   );
 }

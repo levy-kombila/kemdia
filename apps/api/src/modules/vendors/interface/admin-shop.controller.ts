@@ -20,6 +20,7 @@ import {
   type AdminShop,
   type AdminShopPage,
   type ShopDecisionReason,
+  type ShopClosurePreview,
   type ShopDeletion,
   type ShopDeletionRequest,
   type ShopListParams,
@@ -138,6 +139,19 @@ export class AdminShopController {
 export class AdminShopClosureController {
   constructor(private readonly closure: ShopClosureService) {}
 
+  /** Ses commandes en chiffres, avant de la supprimer (S9-T31). */
+  @Get(":shopId/closure")
+  @AccountRateLimit(30)
+  @Header("Cache-Control", "no-store")
+  async preview(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param({ schema: ShopIdParamsSchema }) params: { shopId: string },
+  ): Promise<ShopClosurePreview> {
+    const actor = { accountId: session.account.id, roles: session.account.roles };
+    const past = await withVendorsErrors(() => this.closure.preview(actor, params.shopId));
+    return { ...past, lastDeliveredAt: past.lastDeliveredAt?.toISOString() ?? null };
+  }
+
   @Post(":shopId/delete")
   @HttpCode(HttpStatus.OK)
   @Header("Cache-Control", "no-store")
@@ -149,7 +163,12 @@ export class AdminShopClosureController {
   ): Promise<ShopDeletion> {
     const actor = { accountId: session.account.id, roles: session.account.roles };
     return withVendorsErrors(() =>
-      this.closure.delete(actor, params.shopId, body.name, auditContextOf(req)),
+      this.closure.delete(
+        actor,
+        params.shopId,
+        { name: body.name, settled: body.settled === true },
+        auditContextOf(req),
+      ),
     );
   }
 }

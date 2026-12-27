@@ -53,7 +53,7 @@ export const AUDIT_ACTIONS = [
   "shop.rejected",
   /** Boutique suspendue ; le rôle vendeur est retiré à part (détails : name, from, to, reason) - S6-T01 */
   "shop.suspended",
-  /** Boutique supprimée définitivement (détails : name, from, products, sharedListings) - S9-T20 */
+  /** Boutique supprimée définitivement (détails : name, from, products, sharedListings, orders, et si elle a vendu deliveredAmount, settled) - S9-T20, S9-T31 */
   "shop.deleted",
   /** « Ma boutique » : le vendeur change ville, quartier ou description (détails : city, neighborhood, previousCity, descriptionChanged) - S7.5-T07 */
   "shop.profile_updated",

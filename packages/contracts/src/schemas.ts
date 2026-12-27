@@ -1716,9 +1716,33 @@ export const ShopDeletionRequestSchema = z
       .string()
       .max(SHOP_LIMITS.nameMax * 2)
       .describe("Nom exact de la boutique, retapé par l'administrateur pour confirmer"),
+    settled: z
+      .boolean()
+      .optional()
+      .describe(
+        "L'administrateur confirme que le vendeur a reçu tout ce qui lui est dû ; exigé si la boutique a déjà vendu",
+      ),
   })
   .meta({ id: "ShopDeletionRequest", description: "Confirmation d'une fermeture définitive" });
 export type ShopDeletionRequest = z.infer<typeof ShopDeletionRequestSchema>;
+
+/** Commandes d'une boutique, montrées avant de la supprimer (S9-T31) */
+export const ShopClosurePreviewSchema = z
+  .object({
+    orders: z.int().nonnegative().describe("Toutes ses commandes, annulées comprises"),
+    unfinished: z
+      .int()
+      .nonnegative()
+      .describe("En cours, ou livrées sans paiement noté comme encaissé"),
+    delivered: z.int().nonnegative(),
+    deliveredAmount: z
+      .int()
+      .nonnegative()
+      .describe("Montant de SES articles dans les commandes livrées (FCFA), avant commission"),
+    lastDeliveredAt: z.iso.datetime().nullable(),
+  })
+  .meta({ id: "ShopClosurePreview", description: "Commandes d'une boutique qui ferme" });
+export type ShopClosurePreview = z.infer<typeof ShopClosurePreviewSchema>;
 
 export const ShopDeletionSchema = z
   .object({

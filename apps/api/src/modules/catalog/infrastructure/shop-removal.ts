@@ -16,7 +16,9 @@ import { CatalogError } from "../domain/catalog-error.js";
 export class CatalogShopRemoval {
   constructor(private readonly tx: TransactionContext) {}
 
-  async deleteShop(shopId: string): Promise<{ products: number; sharedListings: number }> {
+  async deleteShop(
+    shopId: string,
+  ): Promise<{ products: number; sharedListings: number; removedListings: string[] }> {
     if (!this.tx.active) throw new Error("suppression d'une boutique hors transaction");
     if (shopId === KEMDIA_SHOP_ID) throw new Error("la boutique Kemdia ne se supprime pas");
     const db = this.tx.db;
@@ -89,6 +91,6 @@ export class CatalogShopRemoval {
       data: { createdByShopId: KEMDIA_SHOP_ID },
     });
     await db.seller.deleteMany({ where: { shopId } });
-    return { products: products.length, sharedListings: shared.size };
+    return { products: products.length, sharedListings: shared.size, removedListings: goneIds };
   }
 }

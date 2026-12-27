@@ -1,3 +1,4 @@
+import { SHOP_CLOSURE_WAIT_DAYS } from "@kemdia/contracts/constants";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { salesOpen } from "@/lib/sales";
@@ -76,6 +77,20 @@ export function HelpCenter() {
       <>
         Lisez <A href="/vendre">Vendre sur Kemdia</A>, puis envoyez votre demande de boutique. Vous
         recevez un e-mail quand l&apos;équipe a décidé.
+      </>,
+    ],
+    [
+      "Comment fermer ma boutique ?",
+      <>
+        Appelez le {SITE.supportPhone} : l&apos;équipe Kemdia la ferme avec vous.
+        {salesOpen() && (
+          <>
+            {" "}
+            Avant, archivez vos produits et terminez vos commandes. La fermeture définitive se fait{" "}
+            {SHOP_CLOSURE_WAIT_DAYS} jours après votre dernière livraison, une fois vos ventes
+            payées.
+          </>
+        )}
       </>,
     ],
     [

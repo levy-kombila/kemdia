@@ -572,6 +572,11 @@ export const SHOP_LIMITS = {
   landmarkMin: 5,
   landmarkMax: 200,
 } as const;
+/**
+ * Départ d'un vendeur (S9-T31, ADR-0096) : jours à attendre après la dernière livraison avant d'effacer sa boutique
+ * (14 jours pour retourner un article, et le temps de régler le retour).
+ */
+export const SHOP_CLOSURE_WAIT_DAYS = 30;
 /** Cadre du Gabon, un peu élargi (S9-T21) : une position en dehors est une erreur de saisie. */
 export const GABON_BOUNDS = { latMin: -4.2, latMax: 2.5, lngMin: 8.4, lngMax: 14.7 } as const;
 /** Logo et couverture d'une boutique (S9-T12, ADR-0075) : 5 Mo au plus, réencodés à ces tailles. */
@@ -723,6 +728,9 @@ export const VENDOR_ERROR_CODES = [
   // Fermeture définitive (S9-T20)
   "NOM_DE_CONFIRMATION_FAUX",
   "BOUTIQUE_A_GARDER",
+  // Départ d'un vendeur qui a eu des commandes (S9-T31)
+  "LIVRAISON_RECENTE",
+  "VERSEMENT_A_CONFIRMER",
   "PROPRIETAIRE_INACTIF",
   // Une autre opération verrouille la boutique : réessayer dans un instant
   "BOUTIQUE_OCCUPEE",

@@ -49,13 +49,13 @@ export interface ReviewListings {
   ): Promise<{ listingId: string; title: string; offerIds: string[] } | null>;
   /** Fiche par son adresse quel que soit son état, en suivant une fusion (voir ou retirer son avis). */
   findAny(slug: string): Promise<{ listingId: string; published: boolean } | null>;
-  /** Verrouille la fiche jusqu'à la fin de la transaction (changements d'avis simultanés). */
-  lock(listingId: string): Promise<void>;
+  /** Verrouille la fiche jusqu'à la fin de la transaction (changements d'avis simultanés) ; `false` : elle n'existe plus. */
+  lock(listingId: string): Promise<boolean>;
   /** Titre et adresse de fiches (file de l'équipe), même non publiées. */
   describe(
     listingIds: readonly string[],
   ): Promise<Map<string, { title: string; slug: string; image: string | null }>>;
-  /** Note moyenne et nombre d'avis publiés, montrés sur les cartes et la fiche. */
+  /** Note moyenne et nombre d'avis publiés, montrés sur les cartes et la fiche ; sans effet si la fiche n'existe plus. */
   setRating(listingId: string, average: number, count: number): Promise<void>;
 }
 

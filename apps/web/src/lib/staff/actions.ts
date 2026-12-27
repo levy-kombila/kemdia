@@ -189,7 +189,7 @@ export async function deleteShopAction(form: FormData): Promise<never> {
   if (!token) redirect(`/connexion?retour=${encodeURIComponent(page)}`);
   const name = field(form, "name", SHOP_LIMITS.nameMax * 2);
   if (!name) redirect(`${page}?erreur=NOM_DE_CONFIRMATION_FAUX`);
-  const result = await staffApi().deleteShop(token, shopId, name);
+  const result = await staffApi().deleteShop(token, shopId, name, form.get("settled") === "on");
   if (!result.ok) return afterFailure(token, result, page);
   const notice: StaffNotice = "boutique-supprimee";
   redirect(`/equipe/boutiques?ok=${notice}`);

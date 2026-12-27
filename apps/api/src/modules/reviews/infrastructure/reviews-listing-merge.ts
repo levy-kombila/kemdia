@@ -9,7 +9,7 @@ import {
 } from "../application/ports.js";
 
 /**
- * Fusion de deux fiches (S7.5-T02) côté avis (relecture de sécurité S8-T01) : les avis de la fiche fusionnée
+ * Avis des fiches qui changent hors du module. Fusion de deux fiches (S7.5-T02) côté avis (relecture de sécurité S8-T01) : les avis de la fiche fusionnée
  * rejoignent la fiche cible. Un client qui avait un avis sur les deux garde le plus récent (un avis par client et
  * par fiche). Les deux notes sont recalculées. Appelé dans la transaction de la fusion.
  */
@@ -20,6 +20,13 @@ export class ReviewsListingMerge {
     @Inject(REVIEW_REPOSITORY) private readonly reviews: ReviewRepository,
     @Inject(REVIEW_LISTINGS) private readonly listings: ReviewListings,
   ) {}
+
+  /** Fiches effacées avec leur dernier vendeur (S9-T31) ; appelé APRÈS leur effacement, dans la même transaction. */
+  async removeReviews(listingIds: readonly string[]): Promise<void> {
+    if (!listingIds.length) return;
+    await this.tx.db.$executeRaw`
+      DELETE FROM "reviews"."reviews" WHERE "listing_id" = ANY(${[...listingIds]}::uuid[])`;
+  }
 
   async moveReviews(sourceId: string, targetId: string): Promise<void> {
     if (sourceId === targetId) return;

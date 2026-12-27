@@ -1,5 +1,8 @@
+import { SHOP_CLOSURE_WAIT_DAYS } from "@kemdia/contracts/constants";
+import type { ShopClosurePreview } from "@kemdia/contracts";
 import { Check, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { formatDate, formatFCFA } from "@/lib/format";
 
 /**
  * Formulaires de décision de l'équipe (S6-T05) : de simples formulaires HTML envoyés à une action serveur. Ils
@@ -97,11 +100,14 @@ export function DeleteForm({
   hidden,
   name,
   max,
+  past,
 }: {
   action: Action;
   hidden: Hidden;
   name: string;
   max: number;
+  /** Ses commandes en chiffres (S9-T31) ; `null` : pas pu être lues, l'API vérifie de toute façon */
+  past: ShopClosurePreview | null;
 }) {
   return (
     <details className="border-ink-200 rounded-xl border-2 bg-white">
@@ -115,8 +121,37 @@ export function DeleteForm({
             La boutique, ses offres, ses photos, son dossier de vérification et ses abonnés sont
             effacés. <strong>Impossible à annuler.</strong>
           </p>
+          {past && (
+            <p className="bg-ink-50 rounded-lg p-3">
+              {past.orders === 0 ? (
+                "Cette boutique n'a eu aucune commande."
+              ) : (
+                <>
+                  Commandes : {past.orders}, dont {past.unfinished} à terminer ou à encaisser et{" "}
+                  {past.delivered} livrée{past.delivered > 1 ? "s" : ""}.
+                  {past.delivered > 0 && (
+                    <>
+                      {" "}
+                      Articles livrés : <strong>{formatFCFA(past.deliveredAmount)}</strong>, avant
+                      commission.
+                    </>
+                  )}
+                  {past.lastDeliveredAt && (
+                    <> Dernière livraison : {formatDate(past.lastDeliveredAt)}.</>
+                  )}
+                </>
+              )}
+            </p>
+          )}
           <ul className="list-disc space-y-1 pl-5">
-            <li>Une boutique qui a déjà eu une commande ne peut pas être supprimée.</li>
+            <li>
+              Ses commandes doivent être terminées et encaissées, et la dernière livraison dater de
+              plus de {SHOP_CLOSURE_WAIT_DAYS} jours. Elles restent gardées pour la comptabilité.
+            </li>
+            <li>
+              Son dossier de vérification disparaît, compte de versement compris : payez le vendeur
+              avant.
+            </li>
             <li>Un produit vendu aussi par une autre boutique reste en ligne, avec ses photos.</li>
             <li>
               Le vendeur n&apos;est prévenu que par l&apos;e-mail de suspension : attendez quelques
@@ -137,6 +172,19 @@ export function DeleteForm({
             className="border-ink-200 focus:border-brand-600 focus:ring-brand-100 w-full rounded-xl border bg-white px-4 py-3 text-base outline-none focus:ring-4"
           />
         </label>
+        {(!past || past.delivered > 0) && (
+          <label className="text-ink-800 flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              name="settled"
+              className="accent-brand-600 mt-0.5 size-5 shrink-0"
+            />
+            <span>
+              {past ? "Je" : "Si la boutique a déjà vendu : je"} confirme que le vendeur a reçu tout
+              ce que Kemdia lui doit.
+            </span>
+          </label>
+        )}
         <button
           type="submit"
           className="bg-brand-600 hover:bg-brand-700 rounded-full px-6 py-2.5 font-semibold text-white"

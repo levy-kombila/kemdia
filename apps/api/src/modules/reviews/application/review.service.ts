@@ -103,7 +103,8 @@ export class ReviewService {
     }
     const now = this.clock();
     return this.tx.run(async () => {
-      await this.listings.lock(listing.listingId);
+      // Effacée entre-temps, avec la boutique qui la vendait (S9-T31)
+      if (!(await this.listings.lock(listing.listingId))) throw notFound();
       const previous = await this.reviews.findMine(listing.listingId, author.accountId);
       const review = writeReview(
         previous,

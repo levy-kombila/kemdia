@@ -589,23 +589,151 @@ describe("Commandes des vendeurs (PostgreSQL, HTTP)", () => {
     });
   });
 
-  it("boutique avec une commande, même annulée : jamais supprimée, et rien n'est effacé (S9-T20)", async () => {
-    const vendor = await openVendor();
-    const order = await placeOrder([vendor.variantId]);
-    await refuse(vendor, order.reference).expect(200);
-    const { name } = await prisma.shop.findUniqueOrThrow({ where: { id: vendor.shopId } });
-    await call("post", `/api/v1/admin/shops/${vendor.shopId}/suspend`, admin.token)
-      .send({ reason: "Le vendeur s'en va" })
-      .expect(200);
-    const res = await call("post", `/api/v1/admin/shops/${vendor.shopId}/delete`, admin.token).send(
-      { name },
-    );
-    expect(res.status).toBe(409);
-    expect(codeOf(res.body)).toBe("BOUTIQUE_A_GARDER");
-    // Transaction annulée : produits, copie publique et boutique toujours là
-    expect(await stockOf(vendor.variantId)).toBe(10);
-    expect(await prisma.seller.count({ where: { shopId: vendor.shopId } })).toBe(1);
-    expect(await prisma.shop.count({ where: { id: vendor.shopId } })).toBe(1);
+  describe("départ d'un vendeur qui a eu des commandes (S9-T31)", () => {
+    const DAY = 24 * 3_600_000;
+    const suspend = (vendor: Vendor) =>
+      call("post", `/api/v1/admin/shops/${vendor.shopId}/suspend`, admin.token)
+        .send({ reason: "Le vendeur s'en va" })
+        .expect(200);
+    const close = async (vendor: Vendor, settled?: boolean) => {
+      const shop = await prisma.shop.findUniqueOrThrow({ where: { id: vendor.shopId } });
+      const res = await call(
+        "post",
+        `/api/v1/admin/shops/${vendor.shopId}/delete`,
+        admin.token,
+      ).send({ name: shop.name, ...(settled === undefined ? {} : { settled }) });
+      return { res, shop };
+    };
+    /** Livrée il y a `days` jours ; `paid` : espèces encaissées. */
+    const deliver = async (reference: string, days: number, paid = true) => {
+      const { id } = await orderRow(reference);
+      const at = new Date(Date.now() - days * DAY);
+      const { status: current } = await orderRow(reference);
+      for (const status of ["PREPARING", "SHIPPED", "DELIVERED"] as const) {
+        if (status !== current) await prisma.order.update({ where: { id }, data: { status } });
+      }
+      await prisma.orderStatusChange.create({
+        data: { id: randomUUID(), orderId: id, status: "DELIVERED", at },
+      });
+      if (paid) await prisma.order.update({ where: { id }, data: { paidAt: at } });
+    };
+    const refused = async (vendor: Vendor, code: string, settled?: boolean) => {
+      const { res } = await close(vendor, settled);
+      expect([res.status, codeOf(res.body)]).toEqual([409, code]);
+      // Transaction annulée : produits, copie publique et boutique toujours là
+      expect(await prisma.productVariant.count({ where: { id: vendor.variantId } })).toBe(1);
+      expect(await prisma.seller.count({ where: { shopId: vendor.shopId } })).toBe(1);
+      expect(await prisma.closedShop.count({ where: { shopId: vendor.shopId } })).toBe(0);
+    };
+
+    it("commande en cours, pas encaissée, livrée depuis peu ou vendeur pas payé : refus, rien n'est effacé", async () => {
+      const vendor = await openVendor();
+      const order = await placeOrder([vendor.variantId]);
+      await accept(vendor, order.reference).expect(200);
+      await suspend(vendor);
+      await refused(vendor, "BOUTIQUE_A_GARDER", true);
+      await deliver(order.reference, 40, false);
+      await refused(vendor, "BOUTIQUE_A_GARDER", true);
+      await prisma.order.update({
+        where: { reference: order.reference },
+        data: { paidAt: new Date() },
+      });
+      await refused(vendor, "VERSEMENT_A_CONFIRMER");
+      await refused(vendor, "VERSEMENT_A_CONFIRMER", false);
+    });
+
+    it("livraison de moins de 30 jours : refus ; la plus récente compte", async () => {
+      const vendor = await openVendor(5_000);
+      const [old, recent] = [
+        await placeOrder([vendor.variantId]),
+        await placeOrder([vendor.variantId], "cod", await openSession()),
+      ];
+      for (const order of [old, recent]) await accept(vendor, order.reference).expect(200);
+      await deliver(old.reference, 60);
+      await deliver(recent.reference, 29);
+      await suspend(vendor);
+      await refused(vendor, "LIVRAISON_RECENTE", true);
+    });
+
+    it("tout est réglé : boutique effacée, commande et trace gardées, avis retirés, le vendeur peut redemander", async () => {
+      const vendor = await openVendor();
+      const order = await placeOrder([kemdiaVariant, vendor.variantId]);
+      await accept(vendor, order.reference).expect(200);
+      await deliver(order.reference, 31);
+      const { listingId } = await prisma.product.findFirstOrThrow({
+        where: { shopId: vendor.shopId },
+      });
+      const now = new Date();
+      await prisma.review.create({
+        data: {
+          id: randomUUID(),
+          listingId,
+          accountId: client.accountId,
+          rating: 5,
+          authorName: "Awa N.",
+          status: "PUBLISHED",
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+      await suspend(vendor);
+      const preview = `/api/v1/admin/shops/${vendor.shopId}/closure`;
+      await call("get", preview, moderator.token).expect(403);
+      expect((await call("get", preview, admin.token).expect(200)).body).toMatchObject({
+        orders: 1,
+        unfinished: 0,
+        delivered: 1,
+        deliveredAmount: vendor.price,
+      });
+      const { res, shop } = await close(vendor, true);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ id: shop.id, name: shop.name, products: 1, sharedListings: 0 });
+
+      expect(await prisma.shop.count({ where: { id: vendor.shopId } })).toBe(0);
+      expect(await prisma.review.count({ where: { listingId } })).toBe(0);
+      expect(
+        await prisma.closedShop.findUniqueOrThrow({ where: { shopId: vendor.shopId } }),
+      ).toMatchObject({
+        name: shop.name,
+        city: "Libreville",
+        orders: 1,
+        deliveredOrders: 1,
+        deliveredAmount: BigInt(vendor.price),
+        closedBy: admin.accountId,
+      });
+      // Le client revoit toujours sa commande, avec l'article de la boutique partie
+      const seen = matches(
+        OrderSchema,
+        (await call("get", `/api/v1/orders/${order.reference}`, client.token).expect(200)).body,
+      );
+      expect(seen.total).toBe(order.total);
+      expect(seen.lines.map((l) => l.variantId)).toContain(vendor.variantId);
+      const audit = await prisma.auditEvent.findFirstOrThrow({
+        where: { action: "shop.deleted", targetId: vendor.shopId },
+      });
+      expect(audit.details).toMatchObject({ orders: 1, settled: "oui" });
+      // Même compte, même nom : nouvelle demande possible
+      await call("post", "/api/v1/vendors/shop", vendor.session.token)
+        .send({
+          name: shop.name,
+          city: "Libreville",
+          phone: "066 12 34 56",
+          description: "Pagnes, robes et chemises cousus sur commande.",
+        })
+        .expect(201);
+    });
+
+    it("seulement des commandes annulées : rien à payer, donc rien à confirmer", async () => {
+      const vendor = await openVendor();
+      const order = await placeOrder([vendor.variantId]);
+      await refuse(vendor, order.reference).expect(200);
+      await suspend(vendor);
+      expect((await close(vendor)).res.status).toBe(200);
+      expect(
+        await prisma.closedShop.findUniqueOrThrow({ where: { shopId: vendor.shopId } }),
+      ).toMatchObject({ orders: 1, deliveredOrders: 0, deliveredAmount: 0n });
+      expect((await orderRow(order.reference)).status).toBe("CANCELLED");
+    });
   });
 
   it("liste : filtres et pages, de la plus récente à la plus ancienne", async () => {

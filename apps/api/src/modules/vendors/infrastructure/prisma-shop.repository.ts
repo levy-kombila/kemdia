@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { TransactionContext } from "../../../database/transaction-context.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { ShopCursor, ShopRepository } from "../application/ports.js";
+import type { ClosedShop, ShopCursor, ShopRepository } from "../application/ports.js";
 import type { Shop, ShopKind, ShopStatus } from "../domain/shop.js";
 
 type ShopRow = Prisma.ShopGetPayload<object>;
@@ -173,6 +173,10 @@ export class PrismaShopRepository implements ShopRepository {
     await db.shopNews.deleteMany({ where });
     await db.shopFollow.deleteMany({ where });
     await db.shop.delete({ where: { id: shopId } });
+  }
+
+  async recordClosed(closed: ClosedShop): Promise<void> {
+    await this.tx.db.closedShop.create({ data: closed });
   }
 
   async list(query: {

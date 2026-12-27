@@ -92,6 +92,7 @@ describe("Description OpenAPI", () => {
       "/api/v1/admin/shops",
       "/api/v1/admin/shops/{shopId}",
       "/api/v1/admin/shops/{shopId}/approve",
+      "/api/v1/admin/shops/{shopId}/closure",
       "/api/v1/admin/shops/{shopId}/delete",
       "/api/v1/admin/shops/{shopId}/reject",
       "/api/v1/admin/shops/{shopId}/suspend",
