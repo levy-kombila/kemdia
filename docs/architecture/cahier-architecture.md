@@ -74,6 +74,7 @@
 | **4.63** | 2026-12-26 | S9     | Modifications du panier pendant son chargement (ADR-0092) : §3.65 (nouvelle)                                                                                                                                                                                                                                                                                                  |
 | **4.64** | 2026-12-26 | S9     | Helmet 9, NestJS 12.7, Next 16.5 ; Prisma reste en 7 (ADR-0093) : §3.66 (nouvelle), §4                                                                                                                                                                                                                                                                                        |
 | **4.65** | 2026-12-27 | S9     | Une seule adresse publique, www.kemdia.com (ADR-0094) : §3.67 (nouvelle)                                                                                                                                                                                                                                                                                                      |
+| **4.66** | 2026-12-27 | S9     | Nouveau numéro du service client (ADR-0095) : §3.68 (nouvelle)                                                                                                                                                                                                                                                                                                                |
 | **3.9**  | 2026-10-16 | S6     | Produits des vendeurs et modération (ADR-0033) : §3.3, §3.6 visibilité, §3.7 routes et contrat 1.15.0, §3.10 actions d'audit, §3.17 (nouvelle), §6.4                                                                                                                                                                                                                          |
 | **3.8**  | 2026-10-15 | S6     | Boutiques des vendeurs (ADR-0032) : §3.3 module `vendors`, §3.5 schéma `vendors`, §3.7 routes et contrat 1.14.0, §3.10 actions d'audit, §3.16 (nouvelle), §6.4                                                                                                                                                                                                                |
 | **3.7**  | 2026-10-15 | S6     | Kemdia en ligne depuis Docker Desktop par un tunnel Cloudflare (ADR-0031) : §8.1 (nouvelle)                                                                                                                                                                                                                                                                                   |
@@ -1560,6 +1561,11 @@ en 7 : la version 8 est un autre outil, Dependabot ne la propose plus. Les rappe
 
 Décision : [ADR-0094](adr/0094-adresse-unique-www.md). Le site répond à `https://www.kemdia.com`. L'adresse `onrender.com` du site est
 désactivée ; celle de l'API reste, c'est la seule qu'elle a.
+
+### 3.68 Numéro du service client (S9-T30)
+
+Décision : [ADR-0095](adr/0095-numero-service-client.md). Le numéro est écrit à un seul endroit, `SITE.supportPhone`
+(`apps/web/src/lib/site.ts`) ; le pied de page, l'aide, le contact, les mentions légales et les données pour Google le lisent là.
 
 ## 4. Choix technologiques
 

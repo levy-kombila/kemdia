@@ -7,8 +7,8 @@ export const SITE = {
   description:
     "Kemdia, votre boutique en ligne au Gabon : high-tech, mode, maison, beauté et sport. Paiement Mobile Money, livraison à Libreville et dans tout le pays.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  /** Numéro du service client (donné par le propriétaire le 2026-12-24) */
-  supportPhone: "+241 77 36 30 49",
+  /** Numéro du service client (donné par le propriétaire le 2026-12-27) */
+  supportPhone: "+241 60 07 63 77",
   supportEmail: "support@kemdia.com",
   locale: "fr_GA",
 } as const;
